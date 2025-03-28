@@ -1,43 +1,36 @@
 import React from 'react';
-import { api } from '@/api';
-import { Tax } from '@/types';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
-import { getErrorMessage } from '@/utils/errors';
-import { useDebounce } from '@/hooks/other/useDebounce';
-import { useTranslation } from 'react-i18next';
-import { useTaxWithholdingManager } from './hooks/useTaxWithholdingManager';
-import { DataTable } from './data-table/data-table';
-import { TaxWithholdingUpdateDialog } from './dialogs/TaxWithholdingUpdateDialog';
-import { TaxWithholdingDeleteDialog } from './dialogs/TaxWithholdingDeleteDialog';
-import { TaxWithholdingActionsContext } from './data-table/ActionDialogContext';
-import { getTaxWithholdingColumns } from './data-table/columns';
-import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
-import ContentSection from '@/components/common/ContentSection';
-import { cn } from '@/lib/utils';
+import { useRouter } from 'next/router';
+import { useTranslation } from 'react-i18next';
+import { useDebounce } from '@/hooks/other/useDebounce';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { api } from '@/api';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/errors';
+import { DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useInvoiceManager } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/invoice/hooks/useInvoiceManager';
+import { InvoiceActionsContext } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/invoice/data-table/ActionsContext';
+import { DataTable } from './data-table/data-table';
+import { getInvoiceColumns } from './data-table/columns';
 
-interface TaxWithholdingMainProps {
+interface InvoiceMainProps {
   className?: string;
 }
 
-const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) => {
-  //next-router
+export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   const router = useRouter();
-  const { t: tSettings } = useTranslation('settings');
   const { t: tCommon } = useTranslation('common');
-
-  //set page title in the breadcrumb
+  const { t: tInvoicing } = useTranslation('invoicing');
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
       { title: tCommon('menu.buying'), href: '/buying' },
-      { title: tCommon('Withholding') },
+      { title: tCommon('Withholding') }
     ]);
   }, [router.locale]);
 
-  const taxWithholdingManger = useTaxWithholdingManager();
+  const invoiceManager = useInvoiceManager();
 
   const [page, setPage] = React.useState(1);
   const { value: debouncedPage, loading: paging } = useDebounce<number>(page, 500);
@@ -54,18 +47,18 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
   const [searchTerm, setSearchTerm] = React.useState('');
   const { value: debouncedSearchTerm, loading: searching } = useDebounce<string>(searchTerm, 500);
 
-  const [createDialog, setCreateDialog] = React.useState(false);
-  const [updateDialog, setUpdateDialog] = React.useState(false);
   const [deleteDialog, setDeleteDialog] = React.useState(false);
+  const [duplicateDialog, setDuplicateDialog] = React.useState(false);
+  // const [downloadDialog, setDownloadDialog] = React.useState(false);
 
   const {
     isPending: isFetchPending,
     error,
-    data: taxWithholdingsResp,
-    refetch: refetchTaxWithholdings
+    data: invoicesResp,
+    refetch: refetchInvoices
   } = useQuery({
     queryKey: [
-      'tax-withholdings',
+      'invoices',
       debouncedPage,
       debouncedSize,
       debouncedSortDetails.order,
@@ -73,29 +66,30 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
       debouncedSearchTerm
     ],
     queryFn: () =>
-      api.taxWithholding.findPaginated(
+      api.buyingInvoice.findPaginated(
         debouncedPage,
         debouncedSize,
-        debouncedSortDetails.order ? 'DESC' : 'ASC',
+        debouncedSortDetails.order ? 'ASC' : 'DESC',
         debouncedSortDetails.sortKey,
-        debouncedSearchTerm
+        debouncedSearchTerm,
+        ['firm', 'interlocutor', 'currency', 'payments']
       )
   });
 
-  const taxWithholdings = React.useMemo(() => {
-    return taxWithholdingsResp?.data || [];
-  }, [taxWithholdingsResp]);
+  const invoices = React.useMemo(() => {
+    return invoicesResp?.data || [];
+  }, [invoicesResp]);
 
   const context = {
     //dialogs
-    openCreateDialog: () => setCreateDialog(true),
-    openUpdateDialog: () => setUpdateDialog(true),
     openDeleteDialog: () => setDeleteDialog(true),
+    openDuplicateDialog: () => setDuplicateDialog(true),
+    //   openDownloadDialog: () => setDownloadDialog(true),
     //search, filtering, sorting & paging
     searchTerm,
     setSearchTerm,
     page,
-    totalPageCount: taxWithholdingsResp?.meta.pageCount || 1,
+    totalPageCount: invoicesResp?.meta.pageCount || 1,
     setPage,
     size,
     setSize,
@@ -104,102 +98,88 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
     setSortDetails: (order: boolean, sortKey: string) => setSortDetails({ order, sortKey })
   };
 
-
-
-  //update tax-withholding
-  const { mutate: updateTaxWithholding, isPending: isUpdatePending } = useMutation({
-    mutationFn: (data: Tax) => api.taxWithholding.update(data),
+  //Remove Invoice
+  const { mutate: removeInvoice, isPending: isDeletePending } = useMutation({
+    mutationFn: (id: number) => api.buyingInvoice.remove(id),
     onSuccess: () => {
-      toast.success('Retenue à la source modifiée avec succès');
-      refetchTaxWithholdings();
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('', error, 'Erreur lors de la modification du Retenue à la source')
-      );
-    }
-  });
-
-  //remove tax-withholding
-  const { mutate: removeTaxWithholding, isPending: isDeletePending } = useMutation({
-    mutationFn: (id: number) => api.taxWithholding.remove(id),
-    onSuccess: () => {
-      if (taxWithholdings?.length == 1 && page > 1) setPage(page - 1);
-      toast.success('Retenue à la source supprimée avec succès');
-      refetchTaxWithholdings();
+      if (invoices?.length == 1 && page > 1) setPage(page - 1);
+      toast.success(tInvoicing('invoice.action_remove_success'));
+      refetchInvoices();
       setDeleteDialog(false);
     },
     onError: (error) => {
+      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
+    }
+  });
+
+  //Duplicate Invoice
+  const { mutate: duplicateInvoice, isPending: isDuplicationPending } = useMutation({
+    mutationFn: (duplicateInvoiceDto: DuplicateBuyingInvoiceDto) =>
+      api.buyingInvoice.duplicate(duplicateInvoiceDto),
+    onSuccess: async (data) => {
+      toast.success(tInvoicing('invoice.action_duplicate_success'));
+      await router.push('/buying/invoice/' + data.id);
+      setDuplicateDialog(false);
+    },
+    onError: (error) => {
       toast.error(
-        getErrorMessage('', error, 'Erreur lors de la suppression du Retenue à la source')
+        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
       );
     }
   });
 
-
-
-  const handleTaxUpdateSubmit = () => {
-    const tax = taxWithholdingManger.getTax();
-    const validation = api.taxWithholding.validate(tax);
-    if (validation.message) {
-      toast.error(validation.message);
-      return false;
-    } else {
-      updateTaxWithholding(tax);
-      return true;
+  //Download Invoice
+  /*
+  const { mutate: downloadInvoice, isPending: isDownloadPending } = useMutation({
+    mutationFn: (data: { id: number; template: string }) =>
+      api.buyingInvoice.download(data.id, data.template),
+    onSuccess: () => {
+      toast.success(tInvoicing('invoice.action_download_success'));
+      setDownloadDialog(false);
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
+      );
     }
-  };
+  });*/
 
-  const isPending =
-    isFetchPending ||
-    isUpdatePending ||
-    isDeletePending ||
-    paging ||
-    resizing ||
-    searching ||
-    sorting;
+  const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
 
   if (error) return 'An error has occurred: ' + error.message;
   return (
-    <TaxWithholdingActionsContext.Provider value={context}>
-  
-      <TaxWithholdingUpdateDialog
-        open={updateDialog}
-        updateTaxWithholding={() => {
-          handleTaxUpdateSubmit() && setUpdateDialog(false);
+    <>
+
+
+      {/**
+             <InvoiceDownloadDialog
+        id={invoiceManager?.id || 0}
+        open={downloadDialog}
+        downloadInvoice={(template: string) => {
+          invoiceManager?.id && downloadInvoice({ id: invoiceManager?.id, template });
         }}
-        isUpdatePending={isUpdatePending}
-        onClose={() => {
-          setUpdateDialog(false);
-          taxWithholdingManger.reset();
-        }}
+        isDownloadPending={isDownloadPending}
+        onClose={() => setDownloadDialog(false)}
       />
-      <TaxWithholdingDeleteDialog
-        open={deleteDialog}
-        deleteTaxWithholding={() => {
-          taxWithholdingManger?.id && removeTaxWithholding(taxWithholdingManger?.id);
-        }}
-        isDeletionPending={isDeletePending}
-        label={taxWithholdingManger?.label}
-        onClose={() => {
-          setDeleteDialog(false);
-        }}
-      />
-      <ContentSection
-        title={tSettings('withholding.singular')}
-        desc={tSettings('withholding.card_description')}
-        className="w-full"
-        childrenClassName={cn('overflow-hidden', className)}>
-        <DataTable 
-          className="flex flex-col flex-1 overflow-hidden p-1"
-          containerClassName="overflow-auto"
-          data={taxWithholdings}
-          columns={getTaxWithholdingColumns(tSettings)}
-          isPending={isPending}
-        />
-      </ContentSection>
-    </TaxWithholdingActionsContext.Provider>
+       
+       */}
+
+      <InvoiceActionsContext.Provider value={context}>
+        <Card className={className}>
+          <CardHeader>
+            <CardTitle>{tInvoicing('Withholdings')}</CardTitle>
+            <CardDescription>{tInvoicing('You can find informations about your withholdings here :')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DataTable
+              className="my-5"
+              data={invoices}
+              columns={getInvoiceColumns(tInvoicing, router )}
+              isPending={isPending}
+            />
+          </CardContent>
+        </Card>
+      </InvoiceActionsContext.Provider>
+    </>
   );
 };
-
-export default TaxWithholdingMain;
