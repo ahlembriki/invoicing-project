@@ -54,7 +54,7 @@ const findPaginated = async (
     let filters: string=""
     let mainCondition = "";
     if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$cont||${interlocutorId}`:"";
+      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
     }
     filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
 

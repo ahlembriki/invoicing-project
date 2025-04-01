@@ -128,7 +128,16 @@
     "new": "Nouvel Interlocuteur",
     "update": "Mise à jour Interlocutor",
     "plural": "Interlocuteurs",
-    "singular": "Interlocuteur"
+    "singular": "Interlocuteur",
+    "detailmenu": {
+      "title": "Les détails de {{interlocutorName}}",
+      "description": "Vous pouvez éditer et inspecter tous les détails de {{interlocutorName}} ici.",
+      "overview": "Aperçu Général",
+      "firms": "Entreprises",
+      "chronological": "Chronologie",
+      "quotations": "Devis",
+      "invoices": "Factures"
+    }
   },
   "quotations":{
     "buying_quotations":"Devis d'Achats",
