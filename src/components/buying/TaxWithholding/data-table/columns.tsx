@@ -1,11 +1,8 @@
 /* eslint-disable prettier/prettier */
-import { Badge } from '@/components/ui/badge';
 import { ColumnDef } from '@tanstack/react-table';
 import { DataTableRowActions } from './data-table-row-actions';
 import { DataTableColumnHeader } from './data-table-column-header';
 import { transformDate, transformDateTime } from '@/utils/date.utils';
-import { TAX_WITHHOLDING_FILTER_ATTRIBUTES } from '@/constants/tax-withholding-attributes';
-import { TaxWithholding } from '@/types';
 
 import { NextRouter } from 'next/router';
 import { INVOICE_FILTER_ATTRIBUTES } from '@/constants/invoice.filter-attributes';
@@ -53,7 +50,7 @@ export const getInvoiceColumns = (
       ),
       cell: ({ row }) => (
         <div>
-          {row.original.taxWithholdingId ? 'Withholding ' : 'No Withholding'}
+          {row.original.taxWithholding?.label || ''}
         </div>
 
 
@@ -62,6 +59,28 @@ export const getInvoiceColumns = (
       enableHiding: true
 
     },
+
+    {
+      accessorKey: 'rate',
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={translate('Withholding Rate')}
+        />
+      ),
+      cell: ({ row }) => (
+        <div>
+          {row.original.taxWithholding?.rate?.toFixed(2)}
+          {row.original.taxWithholding?.rate && '%'}
+
+        </div>
+
+      ),
+      enableSorting: true,
+      enableHiding: true
+
+    },
+
     {
       accessorKey: 'withholding',
       header: ({ column }) => (
@@ -84,6 +103,7 @@ export const getInvoiceColumns = (
 
     },
 
+
     {
       accessorKey: 'created_at',
       header: ({ column }) => (
@@ -97,14 +117,14 @@ export const getInvoiceColumns = (
       enableSorting: true,
       enableHiding: true
     },
-    {
-      id: 'actions',
-      cell: ({ row }) => (
-        <div className="flex justify-end">
-          <DataTableRowActions row={row} />
-        </div>
-      )
-    }
+    /* {
+       id: 'actions',
+       cell: ({ row }) => (
+         <div className="flex justify-end">
+           <DataTableRowActions row={row} />
+         </div>
+       )
+     }*/
   ];
 
 

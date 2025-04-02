@@ -66,13 +66,13 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       debouncedSearchTerm
     ],
     queryFn: () =>
-      api.buyingInvoice.findPaginated(
+      api.buyingInvoice.findWithholdingPaginated(
         debouncedPage,
         debouncedSize,
         debouncedSortDetails.order ? 'ASC' : 'DESC',
         debouncedSortDetails.sortKey,
         debouncedSearchTerm,
-        ['firm', 'interlocutor', 'currency', 'payments']
+        ['firm', 'interlocutor', 'currency', 'payments', 'taxWithholding']
       )
   });
 
@@ -145,7 +145,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   });*/
 
   const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
-
+  console.log(invoices);
   if (error) return 'An error has occurred: ' + error.message;
   return (
     <>
@@ -173,8 +173,9 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
           <CardContent>
             <DataTable
               className="my-5"
+              //filter to show the exact thing u wanna see
               data={invoices}
-              columns={getInvoiceColumns(tInvoicing, router )}
+              columns={getInvoiceColumns(tInvoicing, router)}
               isPending={isPending}
             />
           </CardContent>

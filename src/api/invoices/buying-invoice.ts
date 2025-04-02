@@ -10,6 +10,7 @@ import { ToastValidation } from '@/types';
 
 import { DateRange } from 'react-day-picker';
 import { AxiosError } from 'axios';
+import { WITHHOLDING_FILTER_ATTRIBUTES } from '@/constants/withholding.filter-attributes';
 
 const factory = (): CreateBuyingInvoiceDto => {
   return {
@@ -33,8 +34,8 @@ const factory = (): CreateBuyingInvoiceDto => {
       taxSummary: []
     },
     files: [],
-    referenceDocId:0,
-    referenceDocFile:undefined,
+    referenceDocId: 0,
+    referenceDocFile: undefined,
   };
 };
 /*
@@ -85,12 +86,44 @@ const findPaginated = async (
       .join('||$or||')
     : '';
 
-    let filters: string=""
-    let mainCondition = "";
-    if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$cont||${interlocutorId}`:"";
-    }
-    filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
+  let filters: string = ""
+  let mainCondition = "";
+  if (firmId || interlocutorId) {
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId ? `interlocutorId||$cont||${interlocutorId}` : "";
+  }
+  filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
+
+  const response = await axios.get<PagedBuyingInvoice>(
+    new String().concat(
+      'public/buying-invoice/list?',
+      `sort=${sortKey},${order}&`,
+      `filter=${filters}&`,
+      `limit=${size}&page=${page}&`,
+      `join=${relations.join(',')}`
+    )
+  );
+  return response.data;
+};
+
+const findWithholdingPaginated = async (
+  page: number = 1,
+  size: number = 5,
+  order: 'ASC' | 'DESC' = 'ASC',
+  sortKey: string,
+  search: string = '',
+  relations: string[] = ['firm', 'interlocutor'],
+
+): Promise<PagedBuyingInvoice> => {
+  const generalFilter = search
+    ? Object.values(INVOICE_FILTER_ATTRIBUTES)
+      .map((key) => `${key}||$cont||${search}`)
+      .join('||$or||')
+    : '';
+
+  let filters: string = ""
+  let mainCondition = "";
+  mainCondition = `taxWithholdingId||!$isnull`;
+  filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
 
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
@@ -137,7 +170,7 @@ const uploadInvoiceFiles = async (files: File[]): Promise<number[]> => {
 };
 
 const create = async (invoice: CreateBuyingInvoiceDto, files: File[]): Promise<BuyingInvoice> => {
-  
+
   let referenceDocId = invoice.referenceDocId;
   if (invoice.referenceDocFile) {
     const [uploadId] = await uploadInvoiceFiles([invoice.referenceDocFile]);
@@ -179,7 +212,7 @@ const getInvoiceUploads = async (invoice: BuyingInvoice): Promise<BuyingInvoiceU
 
 const download = async (id: number): Promise<any> => {
   const invoice = await findOne(id, []);
-  console.log("id from api",id)
+  console.log("id from api", id)
   const response = await axios.get<string>(`public/buying-invoice/${id}/download`, {
     responseType: 'blob'
   });
@@ -201,22 +234,22 @@ const duplicate = async (duplicateInvoiceDto: DuplicateBuyingInvoiceDto): Promis
 const update = async (invoice: UpdateBuyingInvoiceDto, files: File[]): Promise<BuyingInvoice> => {
   let existInvoice;
 
-  if(invoice.id){
-    existInvoice=await findOne(invoice.id)
+  if (invoice.id) {
+    existInvoice = await findOne(invoice.id)
   }
   let referenceDocId
   let referenceDocFile = invoice.referenceDocFile;
-  if(referenceDocFile!=existInvoice?.referenceDocFile){
-    if(referenceDocFile) {
+  if (referenceDocFile != existInvoice?.referenceDocFile) {
+    if (referenceDocFile) {
       [referenceDocId] = await uploadInvoiceFiles([referenceDocFile]);
- 
+
     }
-    else{
-      referenceDocId=existInvoice?.referenceDocId
+    else {
+      referenceDocId = existInvoice?.referenceDocId
     }
   }
 
-  
+
   const uploadIds = await uploadInvoiceFiles(files);
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoice.id}`, {
     ...invoice,
@@ -236,7 +269,7 @@ const remove = async (id: number): Promise<BuyingInvoice> => {
   return response.data;
 };
 
-const existSequential = async (sequential: string, firmId: number)=> {
+const existSequential = async (sequential: string, firmId: number) => {
   try {
     return await axios.get(`public/buying-invoice/seq?sequential=${sequential}&firmId=${firmId}`);
 
@@ -247,12 +280,12 @@ const existSequential = async (sequential: string, firmId: number)=> {
         return false; // Invoice not found
       }
       console.error('Axios error checking sequential:', error.message);
-    } 
+    }
     throw new Error('Failed to check sequential');
   }
 };
 
-const validate = async(invoice: Partial<BuyingInvoice>, dateRange?: DateRange): Promise<ToastValidation> => {
+const validate = async (invoice: Partial<BuyingInvoice>, dateRange?: DateRange): Promise<ToastValidation> => {
   if (!invoice.date) return { message: 'La date est obligatoire' };
   const invoiceDate = new Date(invoice.date);
   if (
@@ -262,32 +295,32 @@ const validate = async(invoice: Partial<BuyingInvoice>, dateRange?: DateRange): 
   ) {
     return { message: `La date doit être après ou égale à ${dateRange.from.toLocaleDateString()}` };
   }
-    if ((!invoice.referenceDocId && !invoice.referenceDocFile ) || (!invoice.referenceDocFile)) {
+  if ((!invoice.referenceDocId && !invoice.referenceDocFile) || (!invoice.referenceDocFile)) {
     return { message: 'Le document de référence est obligatoire' };
   }
   if (!invoice.sequential) return { message: "Le numero de sequence est obligatoire" };
   if (!/^[A-Z0-9\-]+$/.test(invoice.sequential)) {
-    return{ message :"Le numéro séquentiel ne peut contenir que des lettres majuscules, des chiffres et des tirets."};
+    return { message: "Le numéro séquentiel ne peut contenir que des lettres majuscules, des chiffres et des tirets." };
   }
   if (invoice.sequential.length < 5) {
-    return{ message :"Le numéro séquentiel doit contenir au moins 5 caractères."};
+    return { message: "Le numéro séquentiel doit contenir au moins 5 caractères." };
   }
 
   // Vérifie la longueur maximale
   if (invoice.sequential.length > 20) {
-    return{ message :"Le numéro séquentiel ne peut pas dépasser 20 caractères."};
+    return { message: "Le numéro séquentiel ne peut pas dépasser 20 caractères." };
   }
 
   if (!invoice.firmId) return { message: "Le firm est obligatoire" };
 
-  const existInvoice=await existSequential(invoice.sequential,invoice.firmId)
+  const existInvoice = await existSequential(invoice.sequential, invoice.firmId)
 
 
-  if(existInvoice && existInvoice.data?.id!==invoice?.id){
-    return{ message :" Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 1"};
+  if (existInvoice && existInvoice.data?.id !== invoice?.id) {
+    return { message: " Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 1" };
   }
-  if(!invoice.id && existInvoice){
-    return{ message :" Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 2"};
+  if (!invoice.id && existInvoice) {
+    return { message: " Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 2" };
   }
   if (
     dateRange?.to &&
@@ -306,9 +339,9 @@ const validate = async(invoice: Partial<BuyingInvoice>, dateRange?: DateRange): 
     return { message: 'Entreprise et interlocuteur sont obligatoire' };
   }
 
-  if (invoice.articleInvoiceEntries?.length === 1){
+  if (invoice.articleInvoiceEntries?.length === 1) {
     console.log(invoice.articleInvoiceEntries[0]?.article?.title)
-    if(!invoice.articleInvoiceEntries[0]?.article?.title)
+    if (!invoice.articleInvoiceEntries[0]?.article?.title)
       return { message: 'Au moins un article est obligatoire' };
   }
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.article?.title))
@@ -318,25 +351,25 @@ const validate = async(invoice: Partial<BuyingInvoice>, dateRange?: DateRange): 
     return { message: 'La quantité est obligatoire' };
   if (invoice.articleInvoiceEntries?.some((entry) => entry.quantity && entry.quantity <= 0))
     return { message: 'La quantité doit être supérieure à 0' };
-  
-  
-  
+
+
+
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.unit_price))
     return { message: 'Le prix unitaire est obligatoire' };
   if (invoice.articleInvoiceEntries?.some((entry) => entry.unit_price && entry.unit_price <= 0))
     return { message: 'Le prix unitaire doit être supérieur à 0' };
 
 
-  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount  && entry.discount < 0))
+  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount < 0))
     return { message: 'La remise doit être supérieure ou égale à 0' };
 
-  if (invoice.articleInvoiceEntries?.some((entry) =>  entry.discount  && entry.discount_type==="PERCENTAGE"&& entry.discount > 100))
+  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount_type === "PERCENTAGE" && entry.discount > 100))
     return { message: 'La remise doit être inférieure à 100' };
 
-  if (invoice.discount  && invoice.discount < 0)
+  if (invoice.discount && invoice.discount < 0)
     return { message: 'La remise doit être supérieure ou égale à 0' };
 
-  if (invoice.discount && invoice.discount_type==="PERCENTAGE"&& invoice.discount >= 100)
+  if (invoice.discount && invoice.discount_type === "PERCENTAGE" && invoice.discount >= 100)
     return { message: 'La remise doit être inférieure à 100' };
   return { message: '' };
 };
@@ -345,6 +378,7 @@ const validate = async(invoice: Partial<BuyingInvoice>, dateRange?: DateRange): 
 export const buyingInvoice = {
   factory,
   findPaginated,
+  findWithholdingPaginated,
   findOne,
   create,
   download,

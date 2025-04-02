@@ -9,5 +9,5 @@ export const INVOICE_FILTER_ATTRIBUTES = {
   AMOUNT_PAID: 'amountPaid',
   TAX_WITHHOLDING: 'taxWithholdingAmount',
   TAX_WITHHOLOLDING_LABEL: 'taxWithholding',
-  CREATEDAT: 'createdAt'
+  CREATEDAT: 'createdAt',
 };
