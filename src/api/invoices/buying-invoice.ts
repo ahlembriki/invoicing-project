@@ -111,27 +111,27 @@ const findWithholdingPaginated = async (
   order: 'ASC' | 'DESC' = 'ASC',
   sortKey: string,
   search: string = '',
-  relations: string[] = ['firm', 'interlocutor'],
+  relations: string[] 
 
 ): Promise<PagedBuyingInvoice> => {
   const generalFilter = search
-    ? Object.values(INVOICE_FILTER_ATTRIBUTES)
+    ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
       .map((key) => `${key}||$cont||${search}`)
       .join('||$or||')
     : '';
 
   let filters: string = ""
-  let mainCondition = "";
-  mainCondition = `taxWithholdingId||!$isnull`;
-  filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
+  let mainCondition = `taxWithholdingId||!$isnull`;
+  filters = generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition ;
 
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
       'public/buying-invoice/list?',
       `sort=${sortKey},${order}&`,
-      `filter=${filters}&`,
       `limit=${size}&page=${page}&`,
-      `join=${relations.join(',')}`
+      `join=${relations.join(',')}&`,
+      `filter=${filters}`
+      
     )
   );
   return response.data;

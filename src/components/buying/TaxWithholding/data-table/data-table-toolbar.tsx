@@ -23,7 +23,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
       <div className="flex flex-1 items-center space-x-2">
         <Input
           placeholder={tCommon('table.filter_placeholder', {
-            entity: tInvoicing('invoice.plural')
+            entity: tInvoicing('withholding.plural')
           })}
           value={searchTerm?.toString()}
           onChange={(event) => {
@@ -39,15 +39,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
           </Button>
         )}
       </div>
-      <Button
-        className="h-8 px-2 lg:px-3"
-        variant="ghost"
-        onClick={() => {
-          router.push('/buying/new-invoice');
-        }}>
-        <PackagePlus className="h-6 w-6" />
-        {tInvoicing('invoice.add_button_label')}
-      </Button>
+     
       <DataTableViewOptions table={table} />
     </div>
   );
