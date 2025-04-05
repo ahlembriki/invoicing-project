@@ -80,19 +80,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedBuyingInvoice> => {
-  const generalFilter = search
-    ? Object.values(INVOICE_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
-      .join('||$or||')
-    : '';
-
-  let filters: string = ""
-  let mainCondition = "";
-  if (firmId || interlocutorId) {
-    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId ? `interlocutorId||$cont||${interlocutorId}` : "";
-  }
-  filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
-
+  let filters: string=""
+      let mainCondition = "";
+      if(firmId || interlocutorId){
+        mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+      }
+      const generalFilter = search
+        ? Object.values(INVOICE_FILTER_ATTRIBUTES)
+          .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+          .join('||$or||')
+        : '';
+     
+       
+        if(generalFilter){
+        filters = generalFilter;
+        }
+        else if(mainCondition){
+          filters = mainCondition;
+        }
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
       'public/buying-invoice/list?',
@@ -114,16 +119,19 @@ const findWithholdingPaginated = async (
   relations: string[] 
 
 ): Promise<PagedBuyingInvoice> => {
-  const generalFilter = search
-    ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
-      .join('||$or||')
-    : '';
 
   let filters: string = ""
   let mainCondition = `taxWithholdingId||!$isnull`;
-  filters = generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition ;
 
+  const generalFilter = search
+    ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
+    .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+    .join('||$or||')
+    : '';
+
+   filters = generalFilter ? generalFilter : mainCondition ;
+
+  
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
       'public/buying-invoice/list?',

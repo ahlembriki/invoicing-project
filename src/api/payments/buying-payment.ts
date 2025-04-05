@@ -31,19 +31,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedBuyingPayment> => {
-  const generalFilter = search
-    ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
-      .join('||$or||')
-    : '';
-
-    let filters: string=""
+  let filters: string=""
     let mainCondition = "";
     if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$cont||${interlocutorId}`:"";
+      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
     }
-    filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
-
+    const generalFilter = search
+      ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
+        .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+        .join('||$or||')
+      : '';
+   
+     
+      if(generalFilter){
+      filters = generalFilter;
+      }
+      else if(mainCondition){
+        filters = mainCondition;
+      }
   const response = await axios.get<PagedBuyingPayment>(
     new String().concat(
       'public/buying-payment/list?',
