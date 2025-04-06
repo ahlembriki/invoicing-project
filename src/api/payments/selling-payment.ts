@@ -61,6 +61,22 @@ const findPaginated = async (
   return response.data;
 };
 
+const download = async (id: number, template: string): Promise<any> => {
+  const payment = await findOne(id, []);
+  const response = await axios.get<string>(`public/selling-payment/${id}/download?template=${template}`, {
+    responseType: 'blob'
+  });
+  const blob = new Blob([response.data], { type: response.headers['content-type'] });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.download = `PAY-${payment.id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return response;
+};
+
+
 const uploadPaymentFiles = async (files: File[]): Promise<number[]> => {
   return files && files?.length > 0 ? await upload.uploadFiles(files) : [];
 };
@@ -129,4 +145,4 @@ const validate = (payment: Partial<Payment>, used: number, paid: number): ToastV
   return { message: '', position: 'bottom-right' };
 };
 
-export const payment = { findOne, findPaginated, create, update, remove, validate };
+export const payment = { findOne, findPaginated, create, update, remove, validate, download};

@@ -6,11 +6,11 @@ import { Upload } from '@/types/upload';
 import { BuyingInvoice } from '../invoices/buying-invoice';
 
 export enum BUYING_PAYMENT_MODE {
-    Cash = 'payment.payment_mode.cash',
-    CreditCard = 'payment.payment_mode.credit_card',
-    Check = 'payment.payment_mode.check',
-    BankTransfer = 'payment.payment_mode.bank_transfer',
-    WireTransfer = 'payment.payment_mode.wire_transfer'
+    Cash = 'cash',
+    CreditCard = 'credit_card',
+    Check = 'check',
+    BankTransfer = 'bank_transfer',
+    WireTransfer = 'wire_transfer'
 }
 
 export interface BuyingPaymentUpload extends DatabaseEntity {

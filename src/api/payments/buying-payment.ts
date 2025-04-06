@@ -76,6 +76,22 @@ const create = async (payment: CreateBuyingPaymentDto, files: File[] = []): Prom
   return response.data;
 };
 
+
+const download = async (id: number, template: string): Promise<any> => {
+  const payment = await findOne(id, []);
+  const response = await axios.get<string>(`public/buying-payment/${id}/download?template=${template}`, {
+    responseType: 'blob'
+  });
+  const blob = new Blob([response.data], { type: response.headers['content-type'] });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.download = `PAY-${payment.id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return response;
+};
+
 const getPaymentUploads = async (payment: BuyingPayment): Promise<BuyingPaymentUploadedFile[]> => {
   if (!payment?.uploads) return [];
 
@@ -129,4 +145,4 @@ const validate = (payment: Partial<BuyingPayment>, used: number, paid: number): 
   return { message: '', position: 'bottom-right' };
 };
 
-export const buyingPayment = { findOne, findPaginated, create, update, remove, validate };
+export const buyingPayment = { findOne, findPaginated, create, update, remove, validate , download };
