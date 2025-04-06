@@ -136,18 +136,7 @@ export const PaymentGeneralInformation = ({
             </Select>
           </SelectShimmer>
         </div>
-        {/* Convertion Rate */}
-        <div className="flex flex-col gap-2 w-1/3">
-          <Label>{tInvoicing('payment.attributes.convertion_rate')}</Label>
-          <Input
-            type="number"
-            placeholder="1"
-            value={paymentManager.convertionRate}
-            onChange={(e) => {
-              paymentManager.set('convertionRate', parseFloat(e.target.value));
-            }}
-          />
-        </div>
+       
         {/* Mode */}
         <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.mode')} (*)</Label>

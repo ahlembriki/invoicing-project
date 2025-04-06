@@ -28,13 +28,14 @@ export interface PaymentInvoiceEntry extends DatabaseEntity {
   paymentId?: number;
   payment?: Payment;
   amount?: number;
+  convertionRate?: number;
+
 }
 
 export interface Payment extends DatabaseEntity {
   id?: number;
   amount?: number;
   fee?: number;
-  convertionRate?: number;
   date?: string;
   mode?: PAYMENT_MODE;
   notes?: string;

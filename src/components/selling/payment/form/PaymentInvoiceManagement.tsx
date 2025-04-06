@@ -62,7 +62,6 @@ export const PaymentInvoiceManagement: React.FC<PaymentInvoiceManagementProps> =
           newIndex
         ),
         paymentManager.currency || ({} as Currency),
-        paymentManager.convertionRate
       );
     }
   }
@@ -100,7 +99,6 @@ export const PaymentInvoiceManagement: React.FC<PaymentInvoiceManagementProps> =
                       invoiceEntry={item.invoice}
                       onChange={(invoice) => invoiceManager.update(item.id, invoice)}
                       currency={paymentManager.currency}
-                      convertionRate={paymentManager.convertionRate}
                     />
                   </SortableLinks>
                 ))}

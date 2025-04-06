@@ -27,6 +27,7 @@ export interface BuyingPaymentInvoiceEntry extends DatabaseEntity {
     invoice?: BuyingInvoice;
     paymentId?: number;
     payment?: BuyingPayment;
+    convertionRate?: number;
     amount?: number;
 }
 
@@ -34,7 +35,6 @@ export interface BuyingPayment extends DatabaseEntity {
     id?: number;
     amount?: number;
     fee?: number;
-    convertionRate?: number;
     date?: string;
     mode?: BUYING_PAYMENT_MODE;
     notes?: string;
