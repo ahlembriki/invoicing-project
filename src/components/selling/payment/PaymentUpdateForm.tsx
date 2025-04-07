@@ -83,9 +83,8 @@ export const PaymentUpdateForm = ({ className, paymentId }: PaymentFormProps) =>
     paymentManager.setPayment({ ...data, firm: firms.find((firm) => firm.id === data.firmId) });
     //invoice article infos
     data?.invoices &&
-      data.convertionRate &&
       data.currency &&
-      invoiceManager.setInvoices(data?.invoices, data.currency, data.convertionRate, 'EDIT');
+      invoiceManager.setInvoices(data?.invoices, data.currency, 'EDIT');
   };
 
   const { isDisabled, globalReset } = useInitializedState({
@@ -128,7 +127,8 @@ export const PaymentUpdateForm = ({ className, paymentId }: PaymentFormProps) =>
       .getInvoices()
       .map((invoice: PaymentInvoiceEntry) => ({
         invoiceId: invoice.invoice?.id,
-        amount: invoice.amount
+        amount: invoice.amount,
+        convertionRate: invoice.convertionRate
       }));
     const used = invoiceManager.calculateUsedAmount();
     const paid = dinero({
@@ -143,7 +143,6 @@ export const PaymentUpdateForm = ({ className, paymentId }: PaymentFormProps) =>
       id: paymentManager.id,
       amount: paymentManager.amount,
       fee: paymentManager.fee,
-      convertionRate: paymentManager.convertionRate,
       date: paymentManager.date?.toString(),
       mode: paymentManager.mode,
       notes: paymentManager.notes,

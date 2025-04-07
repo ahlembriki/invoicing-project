@@ -1,5 +1,5 @@
 import { TAX_FILTER_ATTRIBUTES } from '@/constants/tax.filter-attributes';
-import axios from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/api/axios';
+
 import {
   CreateTaxWithholdingDto,
   PagedTaxWithholding,
@@ -7,6 +7,7 @@ import {
   ToastValidation,
   UpdateTaxWithholdingDto
 } from '@/types';
+import axios from '../axios';
 
 const factory = (): TaxWithholding => {
   return {

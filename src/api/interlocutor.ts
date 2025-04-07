@@ -35,7 +35,7 @@ const findPaginated = async (
   const queryFirm = firmId ? `firmsToInterlocutor.firmId||$eq||${firmId}` : '';
   const generalFilters = search
     ? Object.values(INTERLOCUTOR_FILTER_ATTRIBUTES)
-        .map((key) => `${key}||$cont||${encodeURIComponent(search)}`)
+        .map((key) => queryFirm ?`${key}||$cont||${encodeURIComponent(search)};${queryFirm}` : `${key}||$cont||${encodeURIComponent(search)}`)
         .join('||$or||')
     : '';
 
@@ -43,12 +43,11 @@ const findPaginated = async (
   if (sortKey) {
     requestUrl += `&sort=firmsToInterlocutor.isMain,DESC;${sortKey},${order}`;
   }
-  let combinedFilters = generalFilters;
-  if (queryFirm) {
-    combinedFilters = combinedFilters ? `${queryFirm}&&(${combinedFilters})` : queryFirm;
+  if (generalFilters) {
+    requestUrl += `&filter=${generalFilters}`;
   }
-  if (combinedFilters) {
-    requestUrl += `&filter=${combinedFilters}`;
+  else if (firmId) {
+    requestUrl += `&filter=${queryFirm}`;
   }
   const response = await axios.get<PagedInterlocutor>(requestUrl);
   return response.data;

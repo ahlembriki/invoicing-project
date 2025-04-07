@@ -53,14 +53,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-        {/* Duplicate */}
-        {/* <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            openDuplicateDialog();
-          }}>
-          <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
-        </DropdownMenuItem> */}
+
         <DropdownMenuItem onClick={() => router.push('/selling/payment/' + payment.id)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>

@@ -46,18 +46,25 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedBuyingQuotation> => {
+
+  let filters: string=""
+  let mainCondition = "";
+  if(firmId || interlocutorId){
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+  }
   const generalFilter = search
     ? Object.values(QUOTATION_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
+      .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
       .join('||$or||')
     : '';
  
-    let filters: string=""
-    let mainCondition = "";
-    if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+   
+    if(generalFilter){
+    filters = generalFilter;
     }
-    filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
+    else if(mainCondition){
+      filters = mainCondition;
+    }
 
   const response = await axios.get<PagedBuyingQuotation>(
     new String().concat(

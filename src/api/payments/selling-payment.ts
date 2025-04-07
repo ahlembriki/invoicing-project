@@ -31,19 +31,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedPayment> => {
+  let filters: string=""
+  let mainCondition = "";
+  if(firmId || interlocutorId){
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+  }
   const generalFilter = search
     ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
+      .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
       .join('||$or||')
     : '';
-
-    let filters: string=""
-    let mainCondition = "";
-    if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$cont||${interlocutorId}`:"";
+ 
+   
+    if(generalFilter){
+    filters = generalFilter;
     }
-    filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
-
+    else if(mainCondition){
+      filters = mainCondition;
+    }
   const response = await axios.get<PagedPayment>(
     new String().concat(
       'public/selling-payment/list?',
@@ -55,6 +60,22 @@ const findPaginated = async (
   );
   return response.data;
 };
+
+const download = async (id: number, template: string): Promise<any> => {
+  const payment = await findOne(id, []);
+  const response = await axios.get<string>(`public/selling-payment/${id}/download?template=${template}`, {
+    responseType: 'blob'
+  });
+  const blob = new Blob([response.data], { type: response.headers['content-type'] });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.download = `PAY-${payment.id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return response;
+};
+
 
 const uploadPaymentFiles = async (files: File[]): Promise<number[]> => {
   return files && files?.length > 0 ? await upload.uploadFiles(files) : [];
@@ -124,4 +145,4 @@ const validate = (payment: Partial<Payment>, used: number, paid: number): ToastV
   return { message: '', position: 'bottom-right' };
 };
 
-export const payment = { findOne, findPaginated, create, update, remove, validate };
+export const payment = { findOne, findPaginated, create, update, remove, validate, download};

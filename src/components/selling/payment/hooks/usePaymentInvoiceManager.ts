@@ -14,7 +14,6 @@ export type PaymentInvoiceManager = {
   setInvoices: (
     entries: PaymentInvoiceEntry[],
     currency: Currency,
-    convertionRate: number,
     mode?: 'EDIT' | 'NEW'
   ) => void;
   reset: () => void;
@@ -46,7 +45,6 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
   setInvoices: (
     entries: PaymentInvoiceEntry[],
     currency: Currency,
-    convertionRate: number,
     mode?: 'EDIT' | 'NEW'
   ) => {
     const actualEntries =
@@ -63,8 +61,8 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
               amount: dinero({
                 amount: createDineroAmountFromFloatWithDynamicCurrency(
                   currency.id != entry.invoice?.currencyId
-                    ? entryAmount / convertionRate
-                    : entryAmount,
+                  ? entryAmount / (entry.convertionRate || 1)
+                  : entryAmount,
                   currency.digitAfterComma || 3
                 ),
                 precision: currency.digitAfterComma || 3
@@ -91,6 +89,7 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
       ...i,
       invoice: {
         ...i.invoice,
+        convertionRate: 1,
         amount: 0
       }
     }));
