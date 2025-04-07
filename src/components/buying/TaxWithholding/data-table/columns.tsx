@@ -10,13 +10,10 @@ import { BuyingInvoice } from '@/types/invoices/buying-invoice';
 
 // Function to get the columns for the invoice data table
 export const getInvoiceColumns = (
-  t: Function, // Translation function
+  t: Function,
   router: NextRouter, // Next.js router
 ): ColumnDef<BuyingInvoice>[] => {
   const translationNamespace = 'invoicing';
-  // eslint-disable-next-line prettier/prettier
-
-  // Helper function for translations
   const translate = (value: string, namespace: string = '') => {
     return t(value, { ns: namespace || translationNamespace });
   };
@@ -27,11 +24,11 @@ export const getInvoiceColumns = (
   // Array of column definitions for the withholdinginfo data table
   const columns: ColumnDef<BuyingInvoice>[] = [
     {
-      accessorKey: 'number',
+      accessorKey: translate('withholding.attributes.number'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('invoice.attributes.number')}
+          title={translate('withholding.attributes.number')}
           attribute={INVOICE_FILTER_ATTRIBUTES.SEQUENTIAL}
         />
       ),
@@ -40,11 +37,11 @@ export const getInvoiceColumns = (
       enableHiding: true
     },
     {
-      accessorKey: 'withholding type',
+      accessorKey: translate('withholding.attributes.type'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('Withholding Type')}
+          title={translate('withholding.attributes.type')}
           attribute={INVOICE_FILTER_ATTRIBUTES.TAX_WITHHOLOLDING_LABEL}
         />
       ),
@@ -61,11 +58,11 @@ export const getInvoiceColumns = (
     },
 
     {
-      accessorKey: 'rate',
+      accessorKey: translate('withholding.attributes.rate'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('Withholding Rate')}
+          title={translate('withholding.attributes.rate')}
         />
       ),
       cell: ({ row }) => (
@@ -82,11 +79,11 @@ export const getInvoiceColumns = (
     },
 
     {
-      accessorKey: 'withholding',
+      accessorKey: translate('withholding.attributes.amount'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('Withholding Amount')}
+          title={translate('withholding.attributes.amount')}
           attribute={INVOICE_FILTER_ATTRIBUTES.TAX_WITHHOLDING}
         />
       ),
@@ -102,14 +99,12 @@ export const getInvoiceColumns = (
       enableHiding: true
 
     },
-
-
     {
-      accessorKey: 'created_at',
+      accessorKey: translate('withholding.attributes.created_at'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('invoice.attributes.created_at')}
+          title={translate('withholding.attributes.created_at')}
           attribute={INVOICE_FILTER_ATTRIBUTES.CREATEDAT}
         />
       ),
@@ -117,14 +112,14 @@ export const getInvoiceColumns = (
       enableSorting: true,
       enableHiding: true
     },
-    /* {
-       id: 'actions',
-       cell: ({ row }) => (
-         <div className="flex justify-end">
-           <DataTableRowActions row={row} />
-         </div>
-       )
-     }*/
+    {
+      id: 'actions',
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <DataTableRowActions row={row} />
+        </div>
+      )
+    }
   ];
 
 

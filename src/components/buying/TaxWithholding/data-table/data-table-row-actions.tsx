@@ -1,29 +1,72 @@
-import { BankAccount } from '@/types';
+import { useRouter } from 'next/router';
+import { BuyingInvoice, UpdateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuLabel,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import { Row } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
-import { Settings2, Trash2 } from 'lucide-react';
-import { useTaxWithholdingManager } from '../hooks/useTaxWithholdingManager';
-import { useTaxWithholdingActions } from './ActionDialogContext';
+import { Download, Settings2, Trash2 } from 'lucide-react';
+import { useInvoiceManager } from '@/components/buying/invoice/hooks/useInvoiceManager';
+import { useInvoiceActions } from '@/components/buying/invoice/data-table/ActionsContext';
+import { useMutation } from '@tanstack/react-query';
+import { api } from '@/api';
+import { getErrorMessage } from '@/utils/errors';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
-  row: Row<BankAccount>;
+  row: Row<BuyingInvoice>;
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
-  const tax = row.original;
+  const invoice = row.original;
   const { t: tCommon } = useTranslation('common');
-  const taxManager = useTaxWithholdingManager();
-  const { openUpdateDialog, openDeleteDialog } = useTaxWithholdingActions();
+  const { t: tInvoicing } = useTranslation('invoicing');
+  const router = useRouter();
+  const invoiceManager = useInvoiceManager();
+  const { openDownloadDialog, openDuplicateDialog } = useInvoiceActions();
+
+  const targetInvoice = () => {
+    invoiceManager.set('id', invoice.id);
+    invoiceManager.set('sequential', invoice.sequential);
+  };
+
+  const { mutate: downloadInvoice } = useMutation({
+    mutationFn: (data: { id: number }) =>
+      api.buyingInvoice.download(data.id),
+    onSuccess: () => {
+      toast.success(tInvoicing('invoice.action_download_success'));
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure')));
+    }
+  });
+
+  // New mutation for deleting/disabling tax withholding
+  const { mutate: deleteTaxWithholding } = useMutation({
+    mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
+    onSuccess: () => {
+      toast.success(tInvoicing('withholding.delete.success'));
+      router.push('/buying/invoices');
+
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure')));
+    }
+  });
+
+  const handleDeleteWithholding = () => {
+    // Directly call the new API function with the invoice id
+    if (invoice.id) {
+      deleteTaxWithholding(invoice.id);
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -32,20 +75,29 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-[160px]">
-        <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-center">
+          {tCommon('commands.actions')}
+        </DropdownMenuLabel>
+
         <DropdownMenuItem
           onClick={() => {
-            taxManager.setTax(tax);
-            openUpdateDialog();
-          }}>
+            targetInvoice();
+            invoice?.id && downloadInvoice({ id: invoice.id });
+          }}
+        >
+          <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+
         <DropdownMenuItem
           onClick={() => {
-            taxManager.setTax(tax);
-            openDeleteDialog();
-          }}>
+            targetInvoice();
+            handleDeleteWithholding();
+          }}
+        >
           <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>

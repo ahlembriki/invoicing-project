@@ -17,7 +17,7 @@ interface DataTableViewOptionsProps<TData> {
 
 export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps<TData>) {
   const { t: tCommon } = useTranslation('common');
-  const { t: tSettings } = useTranslation('settings');
+  const { t: tInvoicing } = useTranslation('invoicing');
 
   return (
     <DropdownMenu>
@@ -36,9 +36,10 @@ export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== 'undefined' && column.getCanHide())
           .map((column) => {
-            const translatedColumnTitle = tSettings(`tax.attributes.${column.id}`, {
+            const translatedColumnTitle = tInvoicing(`witholding.attributes.${column.id}`, {
               defaultValue: column.id
             });
+            console.log(translatedColumnTitle);
 
             return (
               <DropdownMenuCheckboxItem
