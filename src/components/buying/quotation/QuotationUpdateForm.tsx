@@ -1,11 +1,18 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
-
+import {
+  ArticleQuotationEntry,
+  QUOTATION_STATUS,
+  Quotation,
+  QuotationUploadedFile,
+  UpdateQuotationDto
+} from '@/types';
 import { Spinner } from '@/components/common';
 import { Card, CardContent } from '@/components/ui/card';
 import useTax from '@/hooks/content/useTax';
 import useFirmChoice from '@/hooks/content/useFirmChoice';
+import useBankAccount from '@/hooks/content/useBankAccount';
 import { toast } from 'sonner';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getErrorMessage } from '@/utils/errors';
@@ -32,9 +39,6 @@ import { QuotationFinancialInformation } from './form/QuotationFinancialInformat
 import { QuotationControlSection } from './form/QuotationControlSection';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
-import { BUYING_QUOTATION_STATUS, BuyingArticleQuotationEntry, BuyingQuotation, BuyingQuotationUploadedFile, UpdateBuyingQuotationDto } from '@/types/quotations/buying-quotation';
-import { QuotationReferenceDocument } from './form/QuotationReferenceDocument';
-import useFirmBankAccount from '@/hooks/content/useFirmBankAccount';
 
 interface QuotationFormProps {
   className?: string;
@@ -61,42 +65,26 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     refetch: refetchQuotation
   } = useQuery({
     queryKey: ['quotation', quotationId],
-    queryFn: async () => {
-      const quotation = await api.buyingQuotation.findOne(parseInt(quotationId));
-  
-      if (quotation.referenceDocId) {
-        const blob = await api.upload.fetchBlobById(quotation.referenceDocId);
-        if (!blob) {
-          throw new Error('Impossible de récupérer le fichier.');
-        }
-        const file=new File([blob], quotation.referenceDoc?.filename|| "referenceDoc", { type: blob.type })
-
-        quotationManager.set('referenceDocFile', file); 
-
-      }
-  
-      return quotation;
-    }
+    queryFn: () => api.quotation.findOne(parseInt(quotationId))
   });
   const quotation = React.useMemo(() => {
     return quotationResp || null;
   }, [quotationResp]);
 
-  
   //set page title in the breadcrumb
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
-    if (quotation?.sequential || quotation?.id)
+    if (quotation?.sequential)
       setRoutes([
         { title: tCommon('menu.buying'), href: '/buying' },
         { title: tInvoicing('quotation.plural'), href: '/buying/quotations' },
-        { title: quotation?.sequential ? tInvoicing('quotation.singular') + ' N° ' + quotation?.sequential : tInvoicing('quotation.add_button_label') }
+        { title: tInvoicing('quotation.singular') + ' N° ' + quotation?.sequential }
       ]);
   }, [router.locale, quotation?.sequential]);
 
   //recognize if the form can be edited
   const editMode = React.useMemo(() => {
-    const editModeStatuses = [BUYING_QUOTATION_STATUS.Validated, BUYING_QUOTATION_STATUS.Draft];
+    const editModeStatuses = [QUOTATION_STATUS.Validated, QUOTATION_STATUS.Draft];
     return quotation?.status && editModeStatuses.includes(quotation?.status);
   }, [quotation]);
 
@@ -110,7 +98,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   ]);
   const { taxes, isFetchTaxesPending } = useTax();
   const { currencies, isFetchCurrenciesPending } = useCurrency();
-  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount();
+  const { bankAccounts, isFetchBankAccountsPending } = useBankAccount();
   const { defaultCondition, isFetchDefaultConditionPending } = useDefaultCondition(
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.QUOTATION
@@ -120,7 +108,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     isFetchFirmsPending ||
     isFetchTaxesPending ||
     isFetchCurrenciesPending ||
-    isFetchFirmBankAccountsPending ||
+    isFetchBankAccountsPending ||
     isFetchDefaultConditionPending ||
     !commonReady ||
     !invoicingReady;
@@ -179,19 +167,15 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   }, [articleManager.articles, quotationManager.discount, quotationManager.discountType]);
 
   //full quotation setter across multiple stores
-  const setQuotationData = (data: Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>) => {
+  const setQuotationData = (data: Partial<Quotation & { files: QuotationUploadedFile[] }>) => {
     //quotation infos
-
-    data && quotationManager.setQuotation({
-      ...data,
-      referenceDoc: data.referenceDoc,
-      referenceDocId: data.referenceDocId,
-      referenceDocFile: data.referenceDocFile,
-    }, firms, firmBankAccounts);
+    data && quotationManager.setQuotation(data, firms, bankAccounts);
 
     //quotation meta infos
     controlManager.setControls({
       isBankAccountDetailsHidden: !data?.quotationMetaData?.hasBankingDetails,
+      isInvoiceAddressHidden: !data?.quotationMetaData?.showInvoiceAddress,
+      isDeliveryAddressHidden: !data?.quotationMetaData?.showDeliveryAddress,
       isArticleDescriptionHidden: !data?.quotationMetaData?.showArticleDescription,
       isGeneralConditionsHidden: !data?.quotationMetaData?.hasGeneralConditions
     });
@@ -201,15 +185,15 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
 
   //initialized value to detect changement whiie modifying the quotation
   const { isDisabled, globalReset } = useInitializedState({
-    data: quotation || ({} as Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>),
+    data: quotation || ({} as Partial<Quotation & { files: QuotationUploadedFile[] }>),
     getCurrentData: () => {
       return {
         quotation: quotationManager.getQuotation(),
         articles: articleManager.getArticles(),
-        controls: controlManager.getControls(),
+        controls: controlManager.getControls()
       };
     },
-    setFormData: (data: Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>) => {
+    setFormData: (data: Partial<Quotation & { files: QuotationUploadedFile[] }>) => {
       setQuotationData(data);
     },
     resetData: () => {
@@ -222,16 +206,14 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
 
   //update quotation mutator
   const { mutate: updateQuotation, isPending: isUpdatingPending } = useMutation({
-    mutationFn: (data: { quotation: UpdateBuyingQuotationDto; files: File[] }) =>
-      api.buyingQuotation.update(data.quotation, data.files),
+    mutationFn: (data: { quotation: UpdateQuotationDto; files: File[] }) =>
+      api.quotation.update(data.quotation, data.files),
     onSuccess: (data) => {
-      if (data.status == BUYING_QUOTATION_STATUS.Invoiced) {
+      if (data.status == QUOTATION_STATUS.Invoiced) {
         toast.success('Devis facturé avec succès');
-        router.push(`/buying/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
+        // router.push(`/buying/invoice/${data.invoiceId}`);
       } else {
         toast.success('Devis modifié avec succès');
-        router.push('/buying/quotations');
-
       }
       refetchQuotation();
     },
@@ -242,8 +224,8 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   });
 
   //update handler
-  const onSubmit = async (status: BUYING_QUOTATION_STATUS) => {
-    const articlesDto: BuyingArticleQuotationEntry[] = articleManager.getArticles()?.map((article) => ({
+  const onSubmit = (status: QUOTATION_STATUS) => {
+    const articlesDto: ArticleQuotationEntry[] = articleManager.getArticles()?.map((article) => ({
       article: {
         title: article?.article?.title,
         description: controlManager.isArticleDescriptionHidden ? '' : article?.article?.description
@@ -256,9 +238,8 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
       taxes: article?.articleQuotationEntryTaxes?.map((entry) => entry?.tax?.id) || []
     }));
 
-    const quotation: UpdateBuyingQuotationDto = {
+    const quotation: UpdateQuotationDto = {
       id: quotationManager?.id,
-      sequential:quotationManager?.sequential,
       date: quotationManager?.date?.toString(),
       dueDate: quotationManager?.dueDate?.toString(),
       object: quotationManager?.object,
@@ -281,17 +262,15 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
           ? DISCOUNT_TYPE.PERCENTAGE
           : DISCOUNT_TYPE.AMOUNT,
       quotationMetaData: {
-
+        showDeliveryAddress: !controlManager?.isDeliveryAddressHidden,
+        showInvoiceAddress: !controlManager?.isInvoiceAddressHidden,
         showArticleDescription: !controlManager?.isArticleDescriptionHidden,
         hasBankingDetails: !controlManager.isBankAccountDetailsHidden,
         hasGeneralConditions: !controlManager.isGeneralConditionsHidden
       },
-      referenceDocId: quotationManager.referenceDocId,
-      referenceDocFile: quotationManager.referenceDocFile,
-
       uploads: quotationManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
     };
-    const validation = await api.buyingQuotation.validate(quotation);
+    const validation = api.quotation.validate(quotation);
     if (validation.message) {
       toast.error(validation.message, { position: validation.position || 'bottom-right' });
     } else {
@@ -313,12 +292,11 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
               <CardContent className="p-5">
-                {/* Reference Document */}
-                <QuotationReferenceDocument edit={editMode} />
-                {/* General Information */}
                 <QuotationGeneralInformation
                   className="my-5"
                   firms={firms}
+                  isInvoicingAddressHidden={controlManager.isInvoiceAddressHidden}
+                  isDeliveryAddressHidden={controlManager.isDeliveryAddressHidden}
                   edit={editMode}
                   loading={debounceFetching}
                 />
@@ -364,12 +342,15 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                 <QuotationControlSection
                   status={quotationManager.status}
                   isDataAltered={isDisabled}
-                  bankAccounts={firmBankAccounts}
+                  bankAccounts={bankAccounts}
                   currencies={currencies}
                   invoices={quotation?.invoices || []}
                   handleSubmit={() => onSubmit(quotationManager.status)}
-                  handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
-                  handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
+                  handleSubmitDraft={() => onSubmit(QUOTATION_STATUS.Draft)}
+                  handleSubmitValidated={() => onSubmit(QUOTATION_STATUS.Validated)}
+                  handleSubmitSent={() => onSubmit(QUOTATION_STATUS.Sent)}
+                  handleSubmitAccepted={() => onSubmit(QUOTATION_STATUS.Accepted)}
+                  handleSubmitRejected={() => onSubmit(QUOTATION_STATUS.Rejected)}
                   loading={debounceFetching}
                   refetch={refetchQuotation}
                   reset={globalReset}

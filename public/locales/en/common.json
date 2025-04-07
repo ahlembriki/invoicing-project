@@ -152,7 +152,7 @@
   },
   "table": {
     "delete_prompt": "Are you sure you want to delete",
-    "filter_placeholder": "Filter the {{entity}} ...",
+    "filter_placeholder": "the {{entity}} ...",
     "no_results": "No results",
     "visible_cols": "Visible Columns",
     "loading": "Loading Data, Please wait..."

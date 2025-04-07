@@ -80,24 +80,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedBuyingInvoice> => {
-  let filters: string=""
-      let mainCondition = "";
-      if(firmId || interlocutorId){
-        mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
-      }
-      const generalFilter = search
-        ? Object.values(INVOICE_FILTER_ATTRIBUTES)
-          .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
-          .join('||$or||')
-        : '';
-     
-       
-        if(generalFilter){
-        filters = generalFilter;
-        }
-        else if(mainCondition){
-          filters = mainCondition;
-        }
+  let filters: string = ""
+  let mainCondition = "";
+  if (firmId || interlocutorId) {
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId ? `interlocutorId||$eq||${interlocutorId}` : "";
+  }
+  const generalFilter = search
+    ? Object.values(INVOICE_FILTER_ATTRIBUTES)
+      .map((key) => mainCondition ? `${key}||$cont||${search};${mainCondition}` : `${key}||$cont||${search}`)
+      .join('||$or||')
+    : '';
+
+
+  if (generalFilter) {
+    filters = generalFilter;
+  }
+  else if (mainCondition) {
+    filters = mainCondition;
+  }
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
       'public/buying-invoice/list?',
@@ -116,7 +116,7 @@ const findWithholdingPaginated = async (
   order: 'ASC' | 'DESC' = 'ASC',
   sortKey: string,
   search: string = '',
-  relations: string[] 
+  relations: string[]
 
 ): Promise<PagedBuyingInvoice> => {
 
@@ -125,13 +125,13 @@ const findWithholdingPaginated = async (
 
   const generalFilter = search
     ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
-    .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
-    .join('||$or||')
+      .map((key) => mainCondition ? `${key}||$cont||${search};${mainCondition}` : `${key}||$cont||${search}`)
+      .join('||$or||')
     : '';
 
-   filters = generalFilter ? generalFilter : mainCondition ;
+  filters = generalFilter ? generalFilter : mainCondition;
 
-  
+
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
       'public/buying-invoice/list?',
@@ -139,7 +139,7 @@ const findWithholdingPaginated = async (
       `limit=${size}&page=${page}&`,
       `join=${relations.join(',')}&`,
       `filter=${filters}`
-      
+
     )
   );
   return response.data;
@@ -239,6 +239,36 @@ const duplicate = async (duplicateInvoiceDto: DuplicateBuyingInvoiceDto): Promis
   return response.data;
 };
 
+const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> => {
+  // Fetch the existing invoice.
+  const existInvoice = await findOne(invoiceId);
+
+  // Destructure the invoice to remove 'files' property.
+  // All other properties are kept.
+  const { files, ...baseInvoice } = existInvoice;
+
+  // Build the updated invoice payload.
+  const updatedInvoice: UpdateBuyingInvoiceDto = {
+    ...baseInvoice,
+    taxWithholdingId: 0,
+    invoiceMetaData: {
+      ...baseInvoice.invoiceMetaData,
+      hasTaxWithholding: false
+    },
+    // Make sure referenceDocFile is either File or undefined.
+    referenceDocFile: baseInvoice.referenceDocFile || undefined
+  };
+  console.log(updatedInvoice)
+  // Call the update endpoint with the updated invoice.
+  const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoiceId}`, {
+    ...updatedInvoice,
+    // Ensure uploads is set properly (if needed) or sent as an empty array.
+    uploads: updatedInvoice.uploads || []
+  });
+  return response.data;
+};
+
+
 const update = async (invoice: UpdateBuyingInvoiceDto, files: File[]): Promise<BuyingInvoice> => {
   let existInvoice;
 
@@ -256,7 +286,6 @@ const update = async (invoice: UpdateBuyingInvoiceDto, files: File[]): Promise<B
       referenceDocId = existInvoice?.referenceDocId
     }
   }
-
 
   const uploadIds = await uploadInvoiceFiles(files);
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoice.id}`, {
@@ -393,5 +422,6 @@ export const buyingInvoice = {
   duplicate,
   update,
   remove,
-  validate
+  validate,
+  deleteTaxWithholding // <-- Added this line
 };

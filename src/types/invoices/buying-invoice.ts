@@ -113,7 +113,7 @@ export interface BuyingInvoice extends DatabaseEntity {
   taxStamp?: Tax;
   taxStampId?: number;
   taxWithholding?: TaxWithholding;
-  taxWithholdingId?: number;
+  taxWithholdingId?: number | null;
   taxWithholdingAmount?: number;
 
   referenceDoc?: Upload;
@@ -145,6 +145,7 @@ export interface CreateBuyingInvoiceDto
 
 export interface UpdateBuyingInvoiceDto extends CreateBuyingInvoiceDto {
   id?: number;
+
 }
 
 export interface DuplicateBuyingInvoiceDto {

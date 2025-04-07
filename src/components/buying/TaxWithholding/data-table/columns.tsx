@@ -10,13 +10,10 @@ import { BuyingInvoice } from '@/types/invoices/buying-invoice';
 
 // Function to get the columns for the invoice data table
 export const getInvoiceColumns = (
-  t: Function, // Translation function
+  t: Function,
   router: NextRouter, // Next.js router
 ): ColumnDef<BuyingInvoice>[] => {
   const translationNamespace = 'invoicing';
-  // eslint-disable-next-line prettier/prettier
-
-  // Helper function for translations
   const translate = (value: string, namespace: string = '') => {
     return t(value, { ns: namespace || translationNamespace });
   };
@@ -27,7 +24,7 @@ export const getInvoiceColumns = (
   // Array of column definitions for the withholdinginfo data table
   const columns: ColumnDef<BuyingInvoice>[] = [
     {
-      accessorKey:translate('withholding.attributes.number'),
+      accessorKey: translate('withholding.attributes.number'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -82,7 +79,7 @@ export const getInvoiceColumns = (
     },
 
     {
-      accessorKey:translate('withholding.attributes.amount'),
+      accessorKey: translate('withholding.attributes.amount'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -103,7 +100,7 @@ export const getInvoiceColumns = (
 
     },
     {
-      accessorKey:translate('withholding.attributes.created_at'),
+      accessorKey: translate('withholding.attributes.created_at'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -115,14 +112,14 @@ export const getInvoiceColumns = (
       enableSorting: true,
       enableHiding: true
     },
-    /* {
-       id: 'actions',
-       cell: ({ row }) => (
-         <div className="flex justify-end">
-           <DataTableRowActions row={row} />
-         </div>
-       )
-     }*/
+    {
+      id: 'actions',
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <DataTableRowActions row={row} />
+        </div>
+      )
+    }
   ];
 
 
