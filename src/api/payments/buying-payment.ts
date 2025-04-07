@@ -31,19 +31,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedBuyingPayment> => {
-  const generalFilter = search
-    ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
-      .join('||$or||')
-    : '';
-
-    let filters: string=""
+  let filters: string=""
     let mainCondition = "";
     if(firmId || interlocutorId){
-      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$cont||${interlocutorId}`:"";
+      mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
     }
-    filters = mainCondition && generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition || generalFilter;
-
+    const generalFilter = search
+      ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
+        .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+        .join('||$or||')
+      : '';
+   
+     
+      if(generalFilter){
+      filters = generalFilter;
+      }
+      else if(mainCondition){
+        filters = mainCondition;
+      }
   const response = await axios.get<PagedBuyingPayment>(
     new String().concat(
       'public/buying-payment/list?',
@@ -69,6 +74,22 @@ const create = async (payment: CreateBuyingPaymentDto, files: File[] = []): Prom
     })
   });
   return response.data;
+};
+
+
+const download = async (id: number, template: string): Promise<any> => {
+  const payment = await findOne(id, []);
+  const response = await axios.get<string>(`public/buying-payment/${id}/download?template=${template}`, {
+    responseType: 'blob'
+  });
+  const blob = new Blob([response.data], { type: response.headers['content-type'] });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.download = `PAY-${payment.id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return response;
 };
 
 const getPaymentUploads = async (payment: BuyingPayment): Promise<BuyingPaymentUploadedFile[]> => {
@@ -124,4 +145,4 @@ const validate = (payment: Partial<BuyingPayment>, used: number, paid: number): 
   return { message: '', position: 'bottom-right' };
 };
 
-export const buyingPayment = { findOne, findPaginated, create, update, remove, validate };
+export const buyingPayment = { findOne, findPaginated, create, update, remove, validate , download };

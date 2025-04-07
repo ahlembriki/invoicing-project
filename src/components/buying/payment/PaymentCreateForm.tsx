@@ -95,9 +95,10 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
       .getInvoices()
       .map((invoice: BuyingPaymentInvoiceEntry) => ({
         invoiceId: invoice.invoice?.id,
-        amount: invoice.amount
+        amount: invoice.amount,
+        convertionRate: invoice.convertionRate,
       }));
-
+      
     const used = invoiceManager.calculateUsedAmount();
     const paid = dinero({
       amount: createDineroAmountFromFloatWithDynamicCurrency(
@@ -110,7 +111,6 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     const payment: CreateBuyingPaymentDto = {
       amount: paymentManager.amount,
       fee: paymentManager.fee,
-      convertionRate: paymentManager.convertionRate,
       date: paymentManager.date?.toString(),
       mode: paymentManager.mode,
       notes: paymentManager.notes,

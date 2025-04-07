@@ -9,10 +9,10 @@ import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errors';
 import { DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useInvoiceManager } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/invoice/hooks/useInvoiceManager';
-import { InvoiceActionsContext } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/invoice/data-table/ActionsContext';
 import { DataTable } from './data-table/data-table';
 import { getInvoiceColumns } from './data-table/columns';
+import { useInvoiceManager } from '../invoice/hooks/useInvoiceManager';
+import { InvoiceActionsContext } from '../invoice/data-table/ActionsContext';
 
 interface InvoiceMainProps {
   className?: string;
@@ -26,7 +26,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   React.useEffect(() => {
     setRoutes([
       { title: tCommon('menu.buying'), href: '/buying' },
-      { title: tCommon('Withholding') }
+      { title: tCommon('submenu.withholding') }
     ]);
   }, [router.locale]);
 
@@ -72,7 +72,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
         debouncedSortDetails.order ? 'ASC' : 'DESC',
         debouncedSortDetails.sortKey,
         debouncedSearchTerm,
-        ['firm', 'interlocutor', 'currency', 'payments', 'taxWithholding']
+        [ 'currency','taxWithholding']
       )
   });
 
@@ -98,77 +98,16 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
     setSortDetails: (order: boolean, sortKey: string) => setSortDetails({ order, sortKey })
   };
 
-  //Remove Invoice
-  const { mutate: removeInvoice, isPending: isDeletePending } = useMutation({
-    mutationFn: (id: number) => api.buyingInvoice.remove(id),
-    onSuccess: () => {
-      if (invoices?.length == 1 && page > 1) setPage(page - 1);
-      toast.success(tInvoicing('invoice.action_remove_success'));
-      refetchInvoices();
-      setDeleteDialog(false);
-    },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
-    }
-  });
-
-  //Duplicate Invoice
-  const { mutate: duplicateInvoice, isPending: isDuplicationPending } = useMutation({
-    mutationFn: (duplicateInvoiceDto: DuplicateBuyingInvoiceDto) =>
-      api.buyingInvoice.duplicate(duplicateInvoiceDto),
-    onSuccess: async (data) => {
-      toast.success(tInvoicing('invoice.action_duplicate_success'));
-      await router.push('/buying/invoice/' + data.id);
-      setDuplicateDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
-      );
-    }
-  });
-
-  //Download Invoice
-  /*
-  const { mutate: downloadInvoice, isPending: isDownloadPending } = useMutation({
-    mutationFn: (data: { id: number; template: string }) =>
-      api.buyingInvoice.download(data.id, data.template),
-    onSuccess: () => {
-      toast.success(tInvoicing('invoice.action_download_success'));
-      setDownloadDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
-      );
-    }
-  });*/
-
-  const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
+  const isPending = isFetchPending || paging || resizing || searching || sorting;
   console.log(invoices);
   if (error) return 'An error has occurred: ' + error.message;
   return (
     <>
-
-
-      {/**
-             <InvoiceDownloadDialog
-        id={invoiceManager?.id || 0}
-        open={downloadDialog}
-        downloadInvoice={(template: string) => {
-          invoiceManager?.id && downloadInvoice({ id: invoiceManager?.id, template });
-        }}
-        isDownloadPending={isDownloadPending}
-        onClose={() => setDownloadDialog(false)}
-      />
-       
-       */}
-
       <InvoiceActionsContext.Provider value={context}>
         <Card className={className}>
           <CardHeader>
-            <CardTitle>{tInvoicing('Withholdings')}</CardTitle>
-            <CardDescription>{tInvoicing('You can find informations about your withholdings here :')}</CardDescription>
+            <CardTitle>{tInvoicing('withholding.singular')}</CardTitle>
+            <CardDescription>{tInvoicing('withholding.card_description')}</CardDescription>
           </CardHeader>
           <CardContent>
             <DataTable

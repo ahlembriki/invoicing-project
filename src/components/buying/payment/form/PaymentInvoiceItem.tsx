@@ -14,14 +14,12 @@ interface PaymentInvoiceItemProps {
   className?: string;
   invoiceEntry: BuyingPaymentInvoiceEntry;
   currency?: Currency;
-  convertionRate: number;
   onChange: (item: BuyingPaymentInvoiceEntry) => void;
 }
 
 export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
   className,
   invoiceEntry,
-  convertionRate,
   currency,
   onChange
 }) => {
@@ -75,11 +73,11 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
     });
 
     const convertedAmount = amount.multiply(
-      invoiceCurrency?.id === currency?.id ? 1 : convertionRate || 1
+      invoiceCurrency?.id === currency?.id ? 1 : invoiceEntry.convertionRate || 1
     );
 
     return remainingAmount.subtract(convertedAmount);
-  }, [remainingAmount, invoiceEntry.amount, convertionRate, digitAfterComma, invoiceCurrency]);
+  }, [remainingAmount, invoiceEntry.amount, invoiceEntry.convertionRate, digitAfterComma, invoiceCurrency]);
 
   const handleAmountPaidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log(!!e.target.value);
@@ -133,6 +131,18 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       <div className="w-2/12 flex flex-col gap-2">
         <Label className="font-thin">{tInvoicing('invoice.attributes.payment')}</Label>
         <Input type="number" onChange={handleAmountPaidChange} value={invoiceEntry.amount} />
+      </div>
+       {/* Convertion Rate */}
+      <div className="w-2/12 flex flex-col gap-2">
+        <Label  className="font-thin">{tInvoicing('payment.attributes.convertion_rate')}</Label>
+        <Input
+          type="number"
+          placeholder="1"
+          value={invoiceEntry.convertionRate}
+          onChange={(e) => {
+            console.log(parseFloat(e.target.value));
+onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
+        />
       </div>
       {/* Remaining Amount */}
       <div className="w-2/12 flex flex-col gap-2">
