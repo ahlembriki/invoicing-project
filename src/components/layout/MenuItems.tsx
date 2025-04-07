@@ -26,7 +26,13 @@ const baseMenuItems = [
     code: 'dashboard',
     title: 'Dashboard',
     icon: <Home className="h-5 w-5" />,
-    subMenu: []
+    subMenu: [
+      {
+        code: 'dashboard',
+        title: 'Dashboard',
+        href: '/dashboard',
+        icon: <Building className="h-5 w-5" />
+      },]
   },
   {
     id: 2,
