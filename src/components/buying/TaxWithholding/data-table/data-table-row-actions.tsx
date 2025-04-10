@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { BuyingInvoice, UpdateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
+import { BuyingInvoice } from '@/types/invoices/buying-invoice';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,6 +18,9 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/api';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
+import { downloadPDF } from '@/utils/downloadPDF';
+import { createRoot } from 'react-dom/client';
+import WithholdingTemplate from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/TaxWithholding/WithholdingTemplate';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -25,6 +28,9 @@ interface DataTableRowActionsProps {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const invoice = row.original;
+
+  // Derive withholding meta data from the invoice.
+  // Adjust the property name if your data structure is different.
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
   const router = useRouter();
@@ -37,8 +43,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   };
 
   const { mutate: downloadInvoice } = useMutation({
-    mutationFn: (data: { id: number }) =>
-      api.buyingInvoice.download(data.id),
+    mutationFn: (data: { id: number }) => api.buyingInvoice.download(data.id),
     onSuccess: () => {
       toast.success(tInvoicing('invoice.action_download_success'));
     },
@@ -47,13 +52,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     }
   });
 
-  // New mutation for deleting/disabling tax withholding
+  // New mutation for deleting tax withholding
   const { mutate: deleteTaxWithholding } = useMutation({
     mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
     onSuccess: () => {
       toast.success(tInvoicing('withholding.delete.success'));
-      router.push('/buying/invoices');
-
+      router.reload();
     },
     onError: (error) => {
       toast.error(getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure')));
@@ -61,10 +65,44 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   });
 
   const handleDeleteWithholding = () => {
-    // Directly call the new API function with the invoice id
     if (invoice.id) {
       deleteTaxWithholding(invoice.id);
     }
+  };
+
+  const handleDownload = async () => {
+    const container = document.createElement('div');
+    container.id = 'withholding-template-container';
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    document.body.appendChild(container);
+
+    const root = createRoot(container);
+
+    root.render(
+      <WithholdingTemplate
+        retentionDate={invoice.date}
+        payerTaxId={invoice.firmId}
+        payerName={invoice.interlocutor?.name}
+        beneficiaryName="Zedney-Creative"
+        beneficiaryTaxId="123456789"
+        beneficiaryAddress="Tunis, Tunisia"
+        totalRetained={invoice.totalRetained}
+        periodStart={invoice.date}
+        periodEnd={invoice.dueDate}
+      />
+    );
+
+    setTimeout(async () => {
+      try {
+        await downloadPDF('withholding-template');
+      } catch (error) {
+        toast.error('Failed to download PDF');
+      } finally {
+        root.unmount();
+        container.remove();
+      }
+    }, 500);
   };
 
   return (
@@ -79,15 +117,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           {tCommon('commands.actions')}
         </DropdownMenuLabel>
 
-        <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            invoice?.id && downloadInvoice({ id: invoice.id });
-          }}
-        >
+        <DropdownMenuItem onClick={handleDownload}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-
         <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>

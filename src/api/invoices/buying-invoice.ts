@@ -250,7 +250,8 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
   // Build the updated invoice payload.
   const updatedInvoice: UpdateBuyingInvoiceDto = {
     ...baseInvoice,
-    taxWithholdingId: 0,
+    taxWithholdingId: null,
+    taxWithholding: undefined,
     invoiceMetaData: {
       ...baseInvoice.invoiceMetaData,
       hasTaxWithholding: false
@@ -263,7 +264,7 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoiceId}`, {
     ...updatedInvoice,
     // Ensure uploads is set properly (if needed) or sent as an empty array.
-    uploads: updatedInvoice.uploads || []
+    uploads: updatedInvoice.uploads
   });
   return response.data;
 };

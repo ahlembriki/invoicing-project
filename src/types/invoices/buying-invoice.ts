@@ -80,6 +80,7 @@ export interface BuyingInvoiceUpload extends DatabaseEntity {
 }
 
 export interface BuyingInvoice extends DatabaseEntity {
+  totalRetained: string | undefined;
   id?: number;
   sequential?: string;
   object?: string;
