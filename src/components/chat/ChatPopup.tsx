@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ChatIcon from './ChatIcon';
 import { useRouter } from 'next/router';
 import axios from 'axios';
@@ -9,9 +9,9 @@ const ChatPopup = () => {
     const [input, setInput] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const router = useRouter();
-    const { theme } = useTheme(); // Get the current theme
+    const { theme } = useTheme();
+    const inputRef = useRef<HTMLInputElement>(null);
 
-    // Determine the appropriate class based on the app's theme
     const chatClass = theme === 'dark' ? 'chat-light' : 'chat-dark';
 
     const handleSendMessage = async () => {
@@ -21,7 +21,7 @@ const ChatPopup = () => {
         setMessages((prevMessages) => [...prevMessages, userMsg]);
 
         try {
-            const response = await axios.post(`${process.env.REACT_APP_RASA_SERVER}/webhooks/rest/webhook`, {
+            const response = await axios.post('http://localhost:5005/webhooks/rest/webhook', {
                 sender: 'user',
                 message: input,
             });
@@ -48,9 +48,25 @@ const ChatPopup = () => {
     };
 
     const expandChat = () => {
-        setIsOpen(false); // Close the popup chat
-        router.push('/chat'); // Navigate to the full-screen chat page
+        setIsOpen(false);
+        router.push('/chat');
     };
+
+    // Handle Enter key and Escape
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Enter' && isOpen && input.trim()) {
+                e.preventDefault();
+                handleSendMessage();
+            }
+            if (e.key === 'Escape' && isOpen) {
+                toggleChat();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [input, isOpen]);
 
     return (
         <>
@@ -58,14 +74,10 @@ const ChatPopup = () => {
             {isOpen && (
                 <div className={`chat-popup ${chatClass}`}>
                     <div className="chat-header">
-                        <span className="chat-title">Zc-AI</span>
+                        <span className="chat-title">Zc-AI ☻</span>
                         <div className="chat-header-buttons">
-                            <button className="chat-expand-button" onClick={expandChat}>
-                                ⛶
-                            </button>
-                            <button className="chat-close-button" onClick={toggleChat}>
-                                ✖
-                            </button>
+                            <button className="chat-expand-button" onClick={expandChat}>⛶</button>
+                            <button className="chat-close-button" onClick={toggleChat}>✖</button>
                         </div>
                     </div>
                     <div className="chat-history">
@@ -80,15 +92,14 @@ const ChatPopup = () => {
                     </div>
                     <div className="chat-input">
                         <input
+                            ref={inputRef}
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder="Type your message..."
                             className="input-field"
                         />
-                        <button onClick={handleSendMessage} className="send-button">
-                            Send
-                        </button>
+                        <button onClick={handleSendMessage} className="send-button">➤</button>
                     </div>
                 </div>
             )}

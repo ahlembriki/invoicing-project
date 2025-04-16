@@ -1,37 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { useTheme } from 'next-themes'; // Import useTheme
+import { useTheme } from 'next-themes';
 
 const FullScreenChat = () => {
   const [messages, setMessages] = useState<{ sender: string; message: string }[]>([]);
   const [input, setInput] = useState('');
-  const { theme } = useTheme(); // Get the current theme
+  const { theme } = useTheme();
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Determine the opposite theme
-  const chatTheme = theme === 'dark' ? 'light' : 'dark';
+  const chatClass = theme === 'light' ? 'chat-light' : 'chat-dark';
 
   const handleSendMessage = async () => {
     if (!input.trim()) return;
 
     const userMsg = { sender: 'user', message: input };
-    setMessages((prevMessages) => [...prevMessages, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
 
     try {
-      const response = await axios.post(`${process.env.REACT_APP_RASA_SERVER}/webhooks/rest/webhook`, {
+      const res = await axios.post('http://localhost:5005/webhooks/rest/webhook', {
         sender: 'user',
         message: input,
       });
 
       const botMsg =
-        response.data && response.data.length > 0 && response.data[0].text
-          ? { sender: 'bot', message: response.data[0].text }
+        res.data && res.data.length > 0 && res.data[0].text
+          ? { sender: 'bot', message: res.data[0].text }
           : { sender: 'bot', message: 'No response received' };
 
-      setMessages((prevMessages) => [...prevMessages, botMsg]);
-    } catch (error) {
-      console.error('Error communicating with Rasa:', error);
-      setMessages((prevMessages) => [
-        ...prevMessages,
+      setMessages((prev) => [...prev, botMsg]);
+    } catch (err) {
+      console.error('Error communicating with Rasa:', err);
+      setMessages((prev) => [
+        ...prev,
         { sender: 'bot', message: 'Error communicating with Rasa.' },
       ]);
     }
@@ -39,8 +39,20 @@ const FullScreenChat = () => {
     setInput('');
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && input.trim()) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [input]);
+
   return (
-    <div className={`fullscreen-chat ${chatTheme}`}>
+    <div className={`fullscreen-chat ${chatClass}`}>
       <div className="chat-header">
         <h1>Zc-Invoice's Helper ☻</h1>
       </div>
@@ -56,15 +68,14 @@ const FullScreenChat = () => {
       </div>
       <div className="chat-input">
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type your message..."
           className="input-field"
         />
-        <button onClick={handleSendMessage} className="send-button">
-          Send
-        </button>
+        <button onClick={handleSendMessage} className="send-button">➤</button>
       </div>
     </div>
   );
