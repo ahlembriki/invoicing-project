@@ -26,11 +26,15 @@ const ChatPopup = () => {
                 message: input,
             });
 
-            const botMsg =
-                response.data && response.data.length > 0 && response.data[0].text
-                    ? { sender: 'bot', message: response.data[0].text }
-                    : { sender: 'bot', message: 'No response received' };
+            const botText = response.data?.[0]?.text || 'No response received';
 
+            // Check if response is a full link
+            if (botText.startsWith('http')) {
+                window.location.href = botText;
+                return; // skip rendering in chat
+            }
+
+            const botMsg = { sender: 'bot', message: botText };
             setMessages((prevMessages) => [...prevMessages, botMsg]);
         } catch (error) {
             console.error('Error communicating with Rasa:', error);
@@ -42,6 +46,7 @@ const ChatPopup = () => {
 
         setInput('');
     };
+
 
     const toggleChat = () => {
         setIsOpen((prev) => !prev);

@@ -1,12 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useTheme } from 'next-themes';
+import { useBreadcrumb } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/layout/BreadcrumbContext';
+import router from 'next/router';
+
 
 const FullScreenChat = () => {
   const [messages, setMessages] = useState<{ sender: string; message: string }[]>([]);
   const [input, setInput] = useState('');
   const { theme } = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
+  const { setRoutes } = useBreadcrumb();
+  React.useEffect(() => {
+    setRoutes([
+      { title: 'Zc-AI ☻', href: '/chat' },
+    ]);
+  }, [router.locale]);
 
   const chatClass = theme === 'light' ? 'chat-light' : 'chat-dark';
 
@@ -22,11 +31,14 @@ const FullScreenChat = () => {
         message: input,
       });
 
-      const botMsg =
-        res.data && res.data.length > 0 && res.data[0].text
-          ? { sender: 'bot', message: res.data[0].text }
-          : { sender: 'bot', message: 'No response received' };
+      const botText = res.data?.[0]?.text || 'No response received';
 
+      if (botText.startsWith('http')) {
+        window.location.href = botText;
+        return;
+      }
+
+      const botMsg = { sender: 'bot', message: botText };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
       console.error('Error communicating with Rasa:', err);
@@ -38,6 +50,7 @@ const FullScreenChat = () => {
 
     setInput('');
   };
+
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

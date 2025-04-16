@@ -1,20 +1,17 @@
 import React from 'react';
 import { useRouter } from 'next/router';
+import { useTheme } from 'next-themes';
 
 const ChatIcon = ({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) => {
     const router = useRouter();
+    const { theme } = useTheme();
 
-    // Hide the chat icon on the full-screen chat page
-    if (router.pathname === '/chat') {
-        return null;
-    }
+    if (router.pathname === '/chat') return null;
+
+    const iconClass = theme === 'dark' ? 'chat-icon-light' : 'chat-icon-dark';
 
     return (
-        <button
-            className="chat-icon"
-            onClick={onClick}
-            style={{ backgroundColor: '#2a3e81', color: 'white' }}
-        >
+        <button className={`chat-icon ${iconClass}`} onClick={onClick}>
             {isOpen ? '✖' : '💬'}
         </button>
     );
