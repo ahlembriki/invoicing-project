@@ -1,0 +1,223 @@
+.chat-icon {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--primary);
+    /* Use theme variable */
+    color: var(--primary-foreground);
+    /* Use theme variable */
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Light mode styles for the chat popup */
+.chat-light {
+    background-color: white;
+    /* Background color */
+    color: #33416d;
+    /* Default text color */
+}
+
+.chat-light .chat-header {
+    background-color: #a6afcc;
+    /* Header color */
+    color: #33416d;
+    /* Header text color */
+}
+
+.chat-light .chat-history {
+    background-color: white;
+    /* Chat history background */
+    color: #33416d;
+    /* Chat history text color */
+}
+
+.chat-light .user-bubble {
+    background-color: #33416d;
+    /* User chat bubble */
+    color: white;
+    /* User text color */
+}
+
+.chat-light .bot-bubble {
+    background-color: #585f75;
+    /* System chat bubble */
+    color: white;
+    /* System text color */
+}
+
+.chat-light .chat-input {
+    background-color: white;
+    /* Input background */
+    border-top: 1px solid #a6afcc;
+    /* Input border */
+}
+
+.chat-light .send-button {
+    background-color: #a6afcc;
+    /* Send button background */
+    color: white;
+    /* Send button text */
+}
+
+/* Dark mode styles for the chat popup */
+.chat-dark {
+    background-color: #33416d;
+    /* Background color */
+    color: white;
+    /* Default text color */
+}
+
+.chat-dark .chat-header {
+    background-color: #2c3e76;
+    /* Header color */
+    color: white;
+    /* Header text color */
+}
+
+.chat-dark .chat-history {
+    background-color: #33416d;
+    /* Chat history background */
+    color: white;
+    /* Chat history text color */
+}
+
+.chat-dark .user-bubble {
+    background-color: white;
+    /* User chat bubble */
+    color: #33416d;
+    /* User text color */
+}
+
+.chat-dark .bot-bubble {
+    background-color: #a6afcc;
+    /* System chat bubble */
+    color: #33416d;
+    /* System text color */
+}
+
+.chat-dark .chat-input {
+    background-color: #33416d;
+    /* Input background */
+    border-top: 1px solid #2c3e76;
+    /* Input border */
+}
+
+.chat-dark .send-button {
+    background-color: #2c3e76;
+    /* Send button background */
+    color: white;
+    /* Send button text */
+}
+
+/* Shared styles for chat header */
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    font-size: 18px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--border);
+    /* Default border */
+}
+
+/* Shared styles for chat history */
+.chat-history {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: var(--card);
+    /* Default background */
+    color: var(--card-foreground);
+    /* Default text color */
+}
+
+/* Shared styles for chat input */
+.chat-input {
+    display: flex;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    /* Default border */
+    background-color: var(--card);
+    /* Default background */
+}
+
+/* Shared styles for input field */
+.input-field {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border);
+    /* Default border */
+    border-radius: var(--radius);
+    background-color: var(--input);
+    /* Default input background */
+    color: var(--foreground);
+    /* Default input text color */
+    box-sizing: border-box;
+}
+
+/* Shared styles for send button */
+.send-button {
+    margin-left: 12px;
+    padding: 12px 24px;
+    background-color: var(--primary);
+    /* Default button background */
+    color: var(--primary-foreground);
+    /* Default button text color */
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.send-button:hover {
+    background-color: var(--primary-foreground);
+    /* Hover button background */
+    color: var(--primary);
+    /* Hover button text color */
+}
+
+/* Shared styles for chat bubbles */
+.chat-bubble {
+    max-width: 70%;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    /* Default border */
+    word-wrap: break-word;
+}
+
+.user-bubble {
+    align-self: flex-end;
+    margin-left: 100px;
+}
+
+.bot-bubble {
+    align-self: flex-start;
+}
+
+
+.chat-popup {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 400px;
+    height: 600px;
+    background-color: #33416d;
+    color: white;
+    border: 2px solid white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1000;
+}

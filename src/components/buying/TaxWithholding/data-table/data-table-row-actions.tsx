@@ -18,9 +18,6 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/api';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
-import { downloadPDF } from '@/utils/downloadPDF';
-import { createRoot } from 'react-dom/client';
-import WithholdingTemplate from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/buying/TaxWithholding/WithholdingTemplate';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -29,8 +26,7 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const invoice = row.original;
 
-  // Derive withholding meta data from the invoice.
-  // Adjust the property name if your data structure is different.
+  // Use translations for the UI commands.
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
   const router = useRouter();
@@ -48,7 +44,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       toast.success(tInvoicing('invoice.action_download_success'));
     },
     onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure')));
+      toast.error(
+        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
+      );
     }
   });
 
@@ -60,7 +58,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       router.reload();
     },
     onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure')));
+      toast.error(
+        getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure'))
+      );
     }
   });
 
@@ -70,39 +70,38 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     }
   };
 
+  // Handle download using SSR via a backend API route.
   const handleDownload = async () => {
-    const container = document.createElement('div');
-    container.id = 'withholding-template-container';
-    container.style.position = 'fixed';
-    container.style.left = '-9999px';
-    document.body.appendChild(container);
+    try {
+      const response = await fetch('/api/withholding-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoice: {
+            date: invoice.date,
+            firmId: invoice.firmId,
+            interlocutor: invoice.interlocutor,
+            totalRetained: invoice.totalRetained,
+            dueDate: invoice.dueDate
+          }
+        })
+      });
 
-    const root = createRoot(container);
-
-    root.render(
-      <WithholdingTemplate
-        retentionDate={invoice.date}
-        payerTaxId={invoice.firmId}
-        payerName={invoice.interlocutor?.name}
-        beneficiaryName="Zedney-Creative"
-        beneficiaryTaxId="123456789"
-        beneficiaryAddress="Tunis, Tunisia"
-        totalRetained={invoice.totalRetained}
-        periodStart={invoice.date}
-        periodEnd={invoice.dueDate}
-      />
-    );
-
-    setTimeout(async () => {
-      try {
-        await downloadPDF('withholding-template');
-      } catch (error) {
-        toast.error('Failed to download PDF');
-      } finally {
-        root.unmount();
-        container.remove();
+      if (!response.ok) {
+        throw new Error('Failed to generate PDF');
       }
-    }, 500);
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'withholding.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      toast.error('Failed to download PDF');
+    }
   };
 
   return (
