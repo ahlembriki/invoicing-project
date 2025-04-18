@@ -11,7 +11,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import ChatPopup from '@/components/chat/ChatPopup'; // Import ChatPopup
 
 import '@/styles/globals.css';
-import '@/styles/chat.css'; // Add this here
+import '@/styles/chat.css'; // Add this css file for popup chat
 import '@/styles/fullscreen-chat.css'; // New CSS file for full-screen chat
 
 const queryClient = new QueryClient();
@@ -29,8 +29,7 @@ const App = ({ Component, pageProps }: AppProps) => {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
-
+            defaultTheme="white"
             enableSystem
             disableTransitionOnChange>
             <Application Component={Component} pageProps={pageProps} items={menuItems} />

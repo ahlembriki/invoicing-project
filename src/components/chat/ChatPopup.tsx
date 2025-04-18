@@ -3,6 +3,8 @@ import ChatIcon from './ChatIcon';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import { useTheme } from 'next-themes';
+import { toast } from 'sonner';
+import { api } from '@/api';
 
 const ChatPopup = () => {
     const [messages, setMessages] = useState<{ sender: string; message: string }[]>([]);
@@ -28,10 +30,26 @@ const ChatPopup = () => {
 
             const botText = response.data?.[0]?.text || 'No response received';
 
-            // Check if response is a full link
+            if (botText.startsWith('http://localhost:3001/en/buying/invoice')) {
+                const invoiceNumber = botText.split('/').pop();
+                if (invoiceNumber) {
+                    try {
+                        const invoice = await api.buyingInvoice.findOne(invoiceNumber);
+                        if (invoice) {
+                            router.push(`/en/buying/invoice/${invoiceNumber}`);
+                        } else {
+                            toast.error('Invoice not found.');
+                        }
+                    } catch (error) {
+                        toast.error('Error fetching invoice.');
+                    }
+                }
+                return;
+            }
+
             if (botText.startsWith('http')) {
                 window.location.href = botText;
-                return; // skip rendering in chat
+                return;
             }
 
             const botMsg = { sender: 'bot', message: botText };
@@ -47,7 +65,6 @@ const ChatPopup = () => {
         setInput('');
     };
 
-
     const toggleChat = () => {
         setIsOpen((prev) => !prev);
     };
@@ -57,7 +74,6 @@ const ChatPopup = () => {
         router.push('/chat');
     };
 
-    // Handle Enter key and Escape
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Enter' && isOpen && input.trim()) {

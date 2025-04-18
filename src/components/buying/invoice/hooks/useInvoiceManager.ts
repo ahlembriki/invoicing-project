@@ -40,7 +40,7 @@ type InvoiceManager = {
   uploadedFiles: BuyingInvoiceUploadedFile[];
   quotationId?: number;
   taxStampId?: number;
-  taxWithholdingId?: number;
+  taxWithholdingId?: number | null;
   // utility data
   isInterlocutorInFirm: boolean;
   // methods
