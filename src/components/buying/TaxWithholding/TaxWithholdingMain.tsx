@@ -5,14 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { useDebounce } from '@/hooks/other/useDebounce';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/api';
-import { toast } from 'sonner';
-import { getErrorMessage } from '@/utils/errors';
-import { DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from './data-table/data-table';
 import { getInvoiceColumns } from './data-table/columns';
 import { useInvoiceManager } from '../invoice/hooks/useInvoiceManager';
 import { InvoiceActionsContext } from '../invoice/data-table/ActionsContext';
+import { TaxWithholdingDeleteDialog } from './dialogs/TaxWithholdingDeleteDialog';
+import { getErrorMessage } from '@/utils/errors';
+import { toast } from 'sonner';
 
 interface InvoiceMainProps {
   className?: string;
@@ -80,6 +80,20 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
     return invoicesResp?.data || [];
   }, [invoicesResp]);
 
+
+  // New mutation for deleting/disabling tax withholding
+  const { mutate: deleteTaxWithholding } = useMutation({
+    mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
+    onSuccess: () => {
+      toast.success(tInvoicing('withholding.delete.success'));
+      setDeleteDialog(false);
+      refetchInvoices();
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure')));
+    }
+  });
+  
   const context = {
     //dialogs
     openDeleteDialog: () => setDeleteDialog(true),
@@ -99,10 +113,20 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   };
 
   const isPending = isFetchPending || paging || resizing || searching || sorting;
-  console.log(invoices);
   if (error) return 'An error has occurred: ' + error.message;
   return (
     <>
+        <TaxWithholdingDeleteDialog
+          className="w-full"
+          open={deleteDialog}
+          deleteTaxWithholding={() => {
+          if (invoiceManager.id) {
+          deleteTaxWithholding(invoiceManager.id);
+          }
+          }}
+          isDeletionPending={isPending}
+          onClose={() => setDeleteDialog(false)}
+        />
       <InvoiceActionsContext.Provider value={context}>
         <Card className={className}>
           <CardHeader>

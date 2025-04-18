@@ -33,7 +33,6 @@ export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== 'undefined' && column.getCanHide())
           .map((column) => {
-            console.log(column.id);
             const translatedColumnTitle = tSettings(`users.attributes.${column.id}`, {
               defaultValue: column.id
             });

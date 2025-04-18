@@ -112,7 +112,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     DOCUMENT_TYPE.INVOICE
   );
   const { dateRange, isFetchInvoiceRangePending } = useInvoiceRangeDates(invoiceManager.id);
-  console.log(dateRange);
   const fetching =
     isFetchPending ||
     isFetchFirmsPending ||

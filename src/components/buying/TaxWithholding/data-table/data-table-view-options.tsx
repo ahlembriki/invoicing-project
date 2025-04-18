@@ -39,8 +39,6 @@ export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps
             const translatedColumnTitle = tInvoicing(`witholding.attributes.${column.id}`, {
               defaultValue: column.id
             });
-            console.log(translatedColumnTitle);
-
             return (
               <DropdownMenuCheckboxItem
                 key={column.id}

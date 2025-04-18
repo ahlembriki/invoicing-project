@@ -72,9 +72,7 @@ export const PaymentGeneralInformation = ({
                 paymentManager.set('currencyId', firm?.currency?.id);
                 paymentManager.set('currency', firm?.currency);
                 invoiceManager.reset();
-                console.log('firm', firm);
                 firm?.sellingInvoices?.forEach((invoice) => {
-                  console.log('invoice', invoice);
                   if (
                     invoice?.status &&
                     [

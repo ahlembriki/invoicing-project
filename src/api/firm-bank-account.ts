@@ -78,7 +78,6 @@ const validate = (
   bankAccount: Partial<FirmBankAccount>,
   mainByDefault: boolean = false
 ): ToastValidation => {
-  console.log("bankaccount : ",bankAccount);
   if (!bankAccount?.name) return { message: 'Nom de la banque est obligatoire' };
   if (bankAccount?.name.length < 3)
     return { message: 'Nom de la banque doit comporter au moins 3 caractères' };
