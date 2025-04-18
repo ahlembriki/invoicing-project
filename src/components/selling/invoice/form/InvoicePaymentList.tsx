@@ -38,7 +38,7 @@ export const InvoicePaymentList = ({
                   (currency) => currency.id === entry?.payment?.currencyId
                 );
                 const convertedAmount = ciel(
-                  (entry?.amount || 0) / (entry?.payment?.convertionRate || 0),
+                  (entry?.amount || 0) / (entry.convertionRate || 0),
                   currency?.digitAfterComma
                 );
                 return (

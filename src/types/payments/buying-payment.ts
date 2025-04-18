@@ -42,6 +42,7 @@ export interface BuyingPayment extends DatabaseEntity {
     invoices?: BuyingPaymentInvoiceEntry[];
     currency?: Currency;
     currencyId?: number;
+    convertionRateToCabinet?: number;
     firm?: Firm;
     firmId?: number;
 }

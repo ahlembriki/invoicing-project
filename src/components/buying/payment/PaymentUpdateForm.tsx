@@ -147,6 +147,7 @@ export const PaymentUpdateForm = ({ className, paymentId }: PaymentFormProps) =>
       mode: paymentManager.mode,
       notes: paymentManager.notes,
       currencyId: paymentManager.currencyId,
+      convertionRateToCabinet: paymentManager.convertionRateToCabinet,
       firmId: paymentManager.firmId,
       invoices,
       uploads: paymentManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
@@ -177,6 +178,7 @@ export const PaymentUpdateForm = ({ className, paymentId }: PaymentFormProps) =>
                   currencies={currencies.filter(
                     (c) => c.id == cabinet?.currencyId || c.id == paymentManager?.firm?.currencyId
                   )}
+                  cabinetCurrencyId={cabinet?.currencyId}
                   loading={fetching}
                 />
                 {paymentManager.firmId && (

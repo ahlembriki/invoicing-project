@@ -10,6 +10,7 @@ type PaymentManager = {
   fee?: number;
   currency?: Currency;
   currencyId?: number;
+  convertionRateToCabinet?: number;
   notes?: string;
   mode?: BUYING_PAYMENT_MODE;
   uploadedFiles: BuyingPaymentUploadedFile[];
@@ -28,6 +29,7 @@ const initialState: Omit<PaymentManager, 'set' | 'reset' | 'getPayment' | 'setPa
   amount: 0,
   fee: 0,
   currencyId: undefined,
+  convertionRateToCabinet:1,
   notes: '',
   mode: BUYING_PAYMENT_MODE.Cash,
   uploadedFiles: [],
@@ -51,11 +53,12 @@ export const usePaymentManager = create<PaymentManager>((set, get) => ({
     }
   },
   getPayment: () => {
-    const { id, date, amount, fee, mode, notes, uploadedFiles, ...rest } = get();
+    const { id, date,convertionRateToCabinet, amount, fee, mode, notes, uploadedFiles, ...rest } = get();
 
     return {
       id,
       date,
+      convertionRateToCabinet,
       amount,
       fee,
       notes,
@@ -75,6 +78,7 @@ export const usePaymentManager = create<PaymentManager>((set, get) => ({
       firm: payment?.firm,
       currencyId: payment?.currencyId,
       currency: payment?.currency,
+      convertionRateToCabinet: payment?.convertionRateToCabinet,
       uploadedFiles: payment?.files || []
     }));
   },

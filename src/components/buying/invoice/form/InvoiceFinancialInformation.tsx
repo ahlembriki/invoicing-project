@@ -47,19 +47,6 @@ export const InvoiceFinancialInformation = ({
   const invoiceManager = useInvoiceManager();
   const controlManager = useInvoiceControlManager();
 
-  const taxWithholdingAmount = React.useMemo(() => {
-    if (invoiceManager.taxWithholdingId) {
-      const taxWithholding = taxWithholdings?.find((t) => t.id === invoiceManager.taxWithholdingId);
-      const taxWithholdingAmount = invoiceManager.total * ((taxWithholding?.rate || 0) / 100);
-      return ciel(taxWithholdingAmount, currency?.digitAfterComma || 3);
-    }
-    return 0;
-  }, [
-    invoiceManager.taxWithholdingId,
-    invoiceManager.total,
-    taxWithholdings,
-    currency?.digitAfterComma
-  ]);
 
   const currencySymbol = currency?.symbol || '$';
   const digitAfterComma = currency?.digitAfterComma || 3;
@@ -68,14 +55,22 @@ export const InvoiceFinancialInformation = ({
     invoiceManager.discountType === DISCOUNT_TYPE.PERCENTAGE ? 'PERCENTAGE' : 'AMOUNT';
   const remaining_amount =
     (invoiceManager.total || 0) - (invoiceManager.amountPaid || 0) - taxWithholdingAmount;
-
+  const taxWithholdingAmount = React.useMemo(() => {
+      if (invoiceManager.taxWithholdingId) {
+        const tax = taxWithholdings?.find((t) => t.id === invoiceManager.taxWithholdingId);
+        const amount = invoiceManager.total * ((tax?.rate || 0) / 100);
+        return ciel(amount, digitAfterComma);
+      }
+      return 0;
+    }, [invoiceManager.taxWithholdingId, invoiceManager.total, taxWithholdings, digitAfterComma]);
+  
   return (
     <div className={cn(className)}>
       {/* Subtotal */}
       <div className="flex flex-col w-full border-b">
         <div className="flex my-2">
           <Label className="mr-auto">{tInvoicing('invoice.attributes.sub_total')}</Label>
-          <Label className="ml-auto" isPending={loading || false}>
+          <Label className="ml-auto" isPending={loading}>
             {subTotal?.toFixed(digitAfterComma)} {currencySymbol}
           </Label>
         </div>
@@ -84,7 +79,7 @@ export const InvoiceFinancialInformation = ({
           return (
             <div key={ts.tax.id} className="flex my-2">
               <Label className="mr-auto">{ts.tax.label}</Label>
-              <Label className="ml-auto" isPending={loading || false}>
+              <Label className="ml-auto" isPending={loading}>
                 {ts.amount?.toFixed(digitAfterComma)} {currencySymbol}
               </Label>
             </div>
@@ -92,7 +87,7 @@ export const InvoiceFinancialInformation = ({
         })}
 
         {/* discount */}
-        {edit && (
+        {edit ? (
           <div className="flex items-center my-2">
             <Label className="mr-auto">{tInvoicing('quotation.attributes.discount')}</Label>
             <div className="flex items-center gap-2">
@@ -100,11 +95,11 @@ export const InvoiceFinancialInformation = ({
                 className="ml-auto w-2/5 text-right"
                 type="number"
                 value={discount}
-                onChange={(e) => invoiceManager.set('discount', parseFloat(e.target.value))}
-                isPending={loading || false}
+                onChange={(e) => invoiceManager.set('discount', parseFloat(e.target.value)||0)}
+                isPending={loading}
               />
-              <SelectShimmer isPending={loading || false} className="-mt-0.5 w-1/5">
-                <Select
+              <SelectShimmer isPending={loading} className="-mt-0.5 w-1/5">
+              <Select
                   onValueChange={(value: string) => {
                     invoiceManager.set(
                       'discountType',
@@ -123,16 +118,13 @@ export const InvoiceFinancialInformation = ({
               </SelectShimmer>
             </div>
           </div>
-        )}
-        {!edit && discount != 0 && (
+        ):(discount!==0)&&(
           <div className="flex flex-col w-full">
             <div className="flex my-2">
               <Label className="mr-auto">{tInvoicing('quotation.attributes.discount')}</Label>
-              <Label className="ml-auto" isPending={loading || false}>
-                {discount?.toFixed(digitAfterComma)}{' '}
-                <span>
-                  {discountType === DISCOUNT_TYPE.PERCENTAGE ? '%' : currency?.symbol || '$'}
-                </span>
+              <Label className="ml-auto" isPending={loading}>
+                {discount.toFixed(digitAfterComma)}{' '}
+                {discountType === 'PERCENTAGE' ? '%' : currencySymbol}
               </Label>
             </div>
           </div>
@@ -142,12 +134,12 @@ export const InvoiceFinancialInformation = ({
           <div className="flex items-center my-2">
             <Label className="w-1/3">{tInvoicing('invoice.attributes.tax_stamp')}</Label>
             {edit ? (
-              <SelectShimmer isPending={loading || false} className="-mt-0.5 ">
+              <SelectShimmer isPending={loading}>
                 <Select
-                  onValueChange={(value: string) => {
-                    invoiceManager.set('taxStampId', parseInt(value));
-                  }}
-                  defaultValue={invoiceManager.taxStampId?.toString()}>
+                 onValueChange={(value: string) =>
+                  invoiceManager.set('taxStampId', parseInt(value))
+                }
+                defaultValue={invoiceManager.taxStampId?.toString()}>
                   <SelectTrigger className="w-2/3">
                     <SelectValue
                       placeholder={`${'0.'.padEnd(digitAfterComma + 2, '0')} ${currencySymbol}`}
@@ -157,7 +149,7 @@ export const InvoiceFinancialInformation = ({
                     {taxes.map((tax) => {
                       return (
                         <SelectItem key={tax.id} value={tax?.id?.toString() || ''}>
-                          {tax.label} ({tax.value?.toFixed(digitAfterComma) || 0} {currencySymbol})
+                        {tax.label} ({tax.value?.toFixed(digitAfterComma)} {currencySymbol})
                         </SelectItem>
                       );
                     })}
@@ -165,12 +157,10 @@ export const InvoiceFinancialInformation = ({
                 </Select>
               </SelectShimmer>
             ) : (
-              <div className="flex flex-col w-full">
-                <Label className="ml-auto" isPending={loading || false}>
-                  {taxes.find((t) => (t.id = invoiceManager.taxStampId))?.value}{' '}
-                  <span>{currency?.symbol}</span>
-                </Label>
-              </div>
+              <Label className="ml-auto" isPending={loading}>
+                {taxes.find((t) => t.id === invoiceManager.taxStampId)?.value}{' '}
+                {currencySymbol}
+              </Label>
             )}
           </div>
         )}
@@ -178,42 +168,34 @@ export const InvoiceFinancialInformation = ({
       <div className="flex flex-col w-full mt-2">
         <div className="flex my-2">
           <Label className="mr-auto">{tInvoicing('invoice.attributes.total')}</Label>
-          <Label className="ml-auto" isPending={loading || false}>
+          <Label className="ml-auto" isPending={loading}>
             {invoiceManager.total?.toFixed(digitAfterComma)} {currencySymbol}
           </Label>
         </div>
       </div>
       {!controlManager.isTaxWithholdingHidden && (
-        <div className="flex flex-col w-full">
           <div className="flex my-2">
             <Label className="mr-auto">{tInvoicing('invoice.attributes.withholding')}</Label>
-            <Label className="ml-auto" isPending={loading || false}>
+            <Label className="ml-auto" isPending={loading}>
               {taxWithholdingAmount?.toFixed(digitAfterComma)} {currencySymbol}
             </Label>
           </div>
-        </div>
       )}
-      {[BUYING_INVOICE_STATUS.PartiallyPaid, BUYING_INVOICE_STATUS.Unpaid].includes(
-        status
-      ) && (
-        <div>
-          <div className="flex flex-col w-full">
+  {[BUYING_INVOICE_STATUS.PartiallyPaid, BUYING_INVOICE_STATUS.Unpaid].includes(status) && (
+        <>
             <div className="flex my-2">
               <Label className="mr-auto">{tInvoicing('invoice.attributes.amount_paid')}</Label>
-              <Label className="ml-auto" isPending={loading || false}>
+              <Label className="ml-auto" isPending={loading}>
                 {invoiceManager.amountPaid?.toFixed(digitAfterComma)} {currencySymbol}
               </Label>
             </div>
-          </div>
-          <div className="flex flex-col w-full">
             <div className="flex my-2">
               <Label className="mr-auto">{tInvoicing('invoice.attributes.remaining_amount')}</Label>
-              <Label className="ml-auto" isPending={loading || false}>
-                {remaining_amount?.toFixed(digitAfterComma)} {currencySymbol}
-              </Label>
+              <Label className="ml-auto" isPending={loading}>
+              {remainingAmount?.toFixed(digitAfterComma)} {currencySymbol}
+            </Label>
             </div>
-          </div>
-        </div>
+        </>
       )}
     </div>
   );

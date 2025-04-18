@@ -115,6 +115,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
       mode: paymentManager.mode,
       notes: paymentManager.notes,
       currencyId: paymentManager.currencyId,
+      convertionRateToCabinet: paymentManager.convertionRateToCabinet,
       firmId: paymentManager.firmId,
       invoices
     };
@@ -147,6 +148,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
                   currencies={currencies.filter(
                     (c) => c.id == cabinet?.currencyId || c.id == paymentManager?.firm?.currencyId
                   )}
+                  cabinetCurrencyId={cabinet?.currencyId}
                   loading={loading}
                 />
                 {/* Invoice Management */}

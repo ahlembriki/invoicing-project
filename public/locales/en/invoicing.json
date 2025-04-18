@@ -155,7 +155,9 @@
       "convertion_rate": "Exchange rate",
       "created_at": "Date of creation",
       "notes": "Notes",
-      "files": "Files"
+      "files": "Files",
+      "convertionRateToCabinet": "Cabinet exchange rate"
+
     },
     "empty_cells": {
       "currency": "No currency"
