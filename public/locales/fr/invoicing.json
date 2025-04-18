@@ -2,20 +2,19 @@
   "common": {
     "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici."
   },
+
   "withholding": {
     "card_description": "Cette section fournit une vue claire et organisée de tous vos Retenus à la source.",
     "singular": "Retenus à la source",
     "plural": "Retenus à la source",
-    "delete": {
-      "success": "Retenus à la source supprimée",
-      "failure": "Erreur lors de la suppression du retenus à la source"
-    },
     "attributes": {
       "number": "Facture N°",
       "created_at": "Date de création",
       "amount": "Montant",
       "type": "Type",
       "rate": "Taux"
+
+
     }
   },
   "quotation": {

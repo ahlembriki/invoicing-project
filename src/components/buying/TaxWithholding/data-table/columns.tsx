@@ -37,7 +37,7 @@ export const getInvoiceColumns = (
       enableHiding: true
     },
     {
-      accessorKey: 'withholding type',
+      accessorKey: translate('withholding.attributes.type'),
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
