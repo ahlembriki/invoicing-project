@@ -31,7 +31,7 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
   React.useEffect(() => {
     if (!firmId && !interlocutorId)
       setRoutes([
-        { title: tCommon('menu.selling'), href: '/selling' },
+        { title: tCommon('menu.selling'), href: '/dashboard' },
         { title: tCommon('submenu.payments') }
       ]);
   }, [router.locale, firmId, interlocutorId]);

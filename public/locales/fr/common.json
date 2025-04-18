@@ -122,7 +122,10 @@
     "logger": "Journalisation",
     "system": "Système",
     "withholding": "Retenue à la source",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "main_dashboard": "Tableau de bord principal",
+    "selling_dashboard": "Tableau de bord de vente",
+    "buying_dashboard": "Tableau de bord d'achat"
   },
   "settings": {
     "account": {

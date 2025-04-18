@@ -53,8 +53,8 @@ export const InvoiceFinancialInformation = ({
   const discount = invoiceManager.discount ?? 0;
   const discountType =
     invoiceManager.discountType === DISCOUNT_TYPE.PERCENTAGE ? 'PERCENTAGE' : 'AMOUNT';
-  const remaining_amount =
-    (invoiceManager.total || 0) - (invoiceManager.amountPaid || 0) - taxWithholdingAmount;
+  
+  
   const taxWithholdingAmount = React.useMemo(() => {
       if (invoiceManager.taxWithholdingId) {
         const tax = taxWithholdings?.find((t) => t.id === invoiceManager.taxWithholdingId);
@@ -63,7 +63,8 @@ export const InvoiceFinancialInformation = ({
       }
       return 0;
     }, [invoiceManager.taxWithholdingId, invoiceManager.total, taxWithholdings, digitAfterComma]);
-  
+    const remaining_amount =
+    (invoiceManager.total || 0) - (invoiceManager.amountPaid || 0) - taxWithholdingAmount;
   return (
     <div className={cn(className)}>
       {/* Subtotal */}
@@ -192,7 +193,7 @@ export const InvoiceFinancialInformation = ({
             <div className="flex my-2">
               <Label className="mr-auto">{tInvoicing('invoice.attributes.remaining_amount')}</Label>
               <Label className="ml-auto" isPending={loading}>
-              {remainingAmount?.toFixed(digitAfterComma)} {currencySymbol}
+              {remaining_amount?.toFixed(digitAfterComma)} {currencySymbol}
             </Label>
             </div>
         </>

@@ -58,6 +58,9 @@ export * from './upload';
 import { user } from './user';
 export * from './user';
 
+import { stats } from './stats';
+export * from './stats';
+
 export * from '../types/response';
 export * from '../types/enums';
 
@@ -89,5 +92,6 @@ export const api = {
   tax,
   taxWithholding,
   upload,
-  user
+  user,
+  stats
 };

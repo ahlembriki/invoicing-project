@@ -1,0 +1,111 @@
+import { BuyingInvoice } from "./invoices/buying-invoice";
+import { BuyingPayment } from "./payments/buying-payment";
+import { BuyingQuotation } from "./quotations/buying-quotation";
+
+import  {Quotation as SellingQuotation} from "./quotations/selling-quotation"
+import  {Invoice as SellingInvoice} from "./invoices/selling-invoice"
+import  {Payment as SellingPayment} from "./payments/selling-payment"
+
+export interface GetGlobalStatsDto {
+    period?: string;
+    topClientNb?: number;
+    topSupplierNb?: number;
+    cabinetCurrency?: string;
+
+  }
+  
+  export interface GlobalStats {
+    totalExpenses: number;
+    totalIncome: number;
+    netProfit: number;
+    netMargin: number;
+    roi: number;
+    payableAmount: number;
+    receivableAmount: number;  
+    dso:number;
+    dpo:number;
+    topClients: TopEntity[];
+    topSuppliers: TopEntity[];
+    salesMonthlyFlux: MonthlyFlux[];
+    purchasesMonthlyFlux: MonthlyFlux[];
+
+  }
+  export interface SellingStats {
+    financialMetrics: {
+      totalIncome: number;
+      totalDiscount: number;
+      totalTax: number;
+      totalWithholding: number;
+      averageBasket: number;
+      overduePayments: number;
+    };
+    processMetrics: {
+      quotationToInvoice: number;
+      quotationAcceptance: number;
+      quotationRejection: number;
+      clientRetention: number;
+      quotationToInvoiceTime: number;
+      invoiceToPaymentTime: number;
+    };
+    statusStatistics: {
+      quotations: StatusStatsDto[];
+      invoices: StatusStatsDto[];
+    };
+    recentActivities: {
+      quotations:SellingQuotation[] | BuyingQuotation[];
+      invoices: SellingInvoice[] | BuyingInvoice[];
+      payments: SellingPayment[] | BuyingPayment[];
+    };
+    countTrends: {
+      quotations:{date:string;count:number;}[] ;
+      invoices: {date:string;count:number;}[] ;
+      payments:{date:string;count:number;}[] ;
+    };
+  }
+
+  export interface BuyingStats{
+    financialMetrics: {
+      totalExpenses: number;
+      totalDiscount: number;
+      totalTax: number;
+      totalWithholding: number;
+      averageOrderValue: number;
+      overduePayments: number;
+    };
+    processMetrics: {
+      quotationToInvoice:number;
+      quotationToInvoiceTime: number;
+      invoiceToPaymentTime: number; 
+  
+    };
+    statusStatistics: {
+      quotations: StatusStatsDto[];
+      invoices: StatusStatsDto[];
+    };
+    recentActivities: {
+      quotations:SellingQuotation[] | BuyingQuotation[];
+      invoices: SellingInvoice[] | BuyingInvoice[];
+      payments: SellingPayment[] | BuyingPayment[];
+    };
+    countTrends: {
+      quotations:{date:string;count:number;}[];
+      invoices: {date:string;count:number;}[];
+      payments:{date:string;count:number;}[];
+    };
+  }
+  
+  interface TopEntity {
+    id: string;
+    name: string;
+    amount: number;
+  }
+  
+  interface MonthlyFlux {
+    month: string;
+    amount: number;
+  }
+
+interface StatusStatsDto {
+  status: string;
+  count: number;
+}

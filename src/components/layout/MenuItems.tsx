@@ -24,15 +24,8 @@ const baseMenuItems = [
   {
     id: 1,
     code: 'dashboard',
-    title: 'Dashboard',
+    href: '/dashboard',
     icon: <Home className="h-5 w-5" />,
-    subMenu: [
-      {
-        code: 'dashboard',
-        title: 'Dashboard',
-        href: '/dashboard',
-        icon: <Building className="h-5 w-5" />
-      },]
   },
   {
     id: 2,

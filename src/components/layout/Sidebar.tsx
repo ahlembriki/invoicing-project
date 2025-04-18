@@ -40,6 +40,23 @@ export const Sidebar = ({ menuItems }: SidebarProps) => {
           <nav className="grid items-start px-1 text-sm lg:px-3">
             <Accordion type="single" collapsible defaultValue={activeItem?.id?.toString()}>
               {menuItems.map((item) => (
+                item.code==='dashboard' || item.code==='Zc-AI' ?(
+                <Link
+                  key={item.code}
+                  href={item.href || '#'}
+                  className={cn(
+                    'flex items-center gap-2 rounded-lg px-3 -py-2 text-white',
+                    item.code === router.pathname
+                      ? 'text-muted-foreground text-primary bg-gray-100 dark:bg-slate-800 font-semibold'
+                      : 'bg-muted hover:font-semibold'
+                  )}
+                >
+                  <div className="flex items-center gap-3 rounded-lg py-2">
+                    {item.icon}
+                    {t(`menu.${item.code}`)}
+                  </div>
+                </Link>
+                ):(
                 <AccordionItem
                   key={item.code}
                   value={item.id?.toString() || ''}
@@ -73,7 +90,7 @@ export const Sidebar = ({ menuItems }: SidebarProps) => {
                         </Link>
                       ))}
                   </AccordionContent>
-                </AccordionItem>
+                </AccordionItem>)
               ))}
             </Accordion>
           </nav>

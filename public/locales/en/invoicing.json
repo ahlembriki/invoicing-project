@@ -191,5 +191,45 @@
     "extra_entries": "Additional entries",
     "withholding": "Tax withholding",
     "tax_withholding_select_placeholder": "Choose a tax withholding"
+  },
+
+  "dashboard": {
+    "submenu": {
+      "selling": "Selling",
+      "buying": "Buying",
+      "main": "Main"
+    },
+    "filters": {
+      "7_days": "7 days",
+      "30_days": "30 days",
+      "3_months": "3 months",
+      "history": "History"
+    },
+    "statistic": {
+      "total_income": "Total Income",
+      "total_expenses": "Total Expenses",
+      "net_profit": "Net Profit",
+      "net_margin": "Net Margin",
+      "top_clients": "Top Clients",
+      "top_suppliers": "Top Suppliers",
+      "total_receivable": "Total Receivable",
+      "total_payable": "Total Payable",
+      "roi": "Retern on Investment",
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "dpo": "Days Payable Outstanding",
+      "dso": "Days Sales Outstanding"
+    },
+    "charts": {
+      "amount": "Amount",
+      "days": "Days",
+      "day": "Day",
+      "month": "Months",
+      "monthly_flow": "Monthly Flow",
+      "weekly_flow": "Weekly Flow",
+      "quarterly_flow": "Quarterly Flow",
+      "historical_flow": "Historical Flow",
+      "flux": "Flux"
+    }
   }
 }
