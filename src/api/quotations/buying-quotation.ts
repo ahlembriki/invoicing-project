@@ -243,7 +243,6 @@ const existSequential = async (sequential: string, firmId: number)=> {
 
 const  validate = async(quotation: Partial<BuyingQuotation>): Promise<ToastValidation> => {
 
-
   if (!quotation.date) return { message: 'La date est obligatoire' };
   if (!quotation.dueDate) return { message: "L'échéance est obligatoire" };
   if (!quotation.object) return { message: "L'objet est obligatoire" };
@@ -279,7 +278,6 @@ const  validate = async(quotation: Partial<BuyingQuotation>): Promise<ToastValid
   }
   if (quotation.articleQuotationEntries?.some((entry) => !entry.article?.title))
     return { message: 'Le titre d\'article est obligatoire' };
-
   if (quotation.articleQuotationEntries?.some((entry) => !entry.quantity))
     return { message: 'La quantité est obligatoire' };
   if (quotation.articleQuotationEntries?.some((entry) => entry.quantity && entry.quantity <= 0))

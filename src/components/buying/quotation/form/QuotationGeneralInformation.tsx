@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { UneditableCalendarDayPicker } from '@/components/ui/uneditable/uneditable-calendar-day-picker';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import { DatePicker } from '@/components/ui/date-picker';
+import { QuotationReferenceDocument } from './QuotationReferenceDocument';
 
 interface QuotationGeneralInformationProps {
   className?: string;
@@ -43,7 +44,8 @@ export const QuotationGeneralInformation = ({
   );
 
   return (
-    <div className={cn(className)}>
+    <div className={cn(className)}>        
+
       <div className="flex gap-4 pb-5 border-b">
         {/* Date */}
         <div className="w-full">

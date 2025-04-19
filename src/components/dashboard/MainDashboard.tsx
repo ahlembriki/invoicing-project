@@ -90,9 +90,9 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <KPICard title={tInv('dashboard.statistic.total_income')} value={stats.totalIncome} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
         <KPICard title={tInv('dashboard.statistic.total_expenses')} value={stats.totalExpenses} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInv('dashboard.statistic.net_profit')} value={stats.netProfit} isLoading={isLoading} format="currency" currency={cabinet?.currency} className={stats.netProfit < 0 ? 'bg-red-700/30' : ''} />
-        <KPICard title={tInv('dashboard.statistic.net_margin')} value={stats.netMargin} isLoading={isLoading} format="percentage" className={stats.roi < 0 ? 'bg-red-700/30' : ''} />
-        <KPICard title={tInv('dashboard.statistic.roi')} value={stats.roi} isLoading={isLoading} format="percentage" className={stats.roi < 0 ? 'bg-red-700/30' : ''} />
+        <KPICard title={tInv('dashboard.statistic.net_profit')} value={stats.netProfit} isLoading={isLoading} format="currency" currency={cabinet?.currency} className={stats.netProfit < 0 ? "bg-red-400/50 dark:bg-red-400/50": ''} />
+        <KPICard title={tInv('dashboard.statistic.net_margin')} value={stats.netMargin} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
+        <KPICard title={tInv('dashboard.statistic.roi')} value={stats.roi} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">

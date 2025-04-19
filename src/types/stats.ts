@@ -109,3 +109,7 @@ interface StatusStatsDto {
   status: string;
   count: number;
 }
+
+type StatusStatistics = {
+  [key: string]: StatusStatsDto[];
+};
