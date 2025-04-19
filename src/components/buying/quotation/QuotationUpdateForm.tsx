@@ -1,13 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
-import {
-  ArticleQuotationEntry,
-  QUOTATION_STATUS,
-  Quotation,
-  QuotationUploadedFile,
-  UpdateQuotationDto
-} from '@/types';
 import { Spinner } from '@/components/common';
 import { Card, CardContent } from '@/components/ui/card';
 import useTax from '@/hooks/content/useTax';
@@ -21,7 +14,6 @@ import { useDebounce } from '@/hooks/other/useDebounce';
 import { useQuotationManager } from './hooks/useQuotationManager';
 import { useQuotationArticleManager } from './hooks/useQuotationArticleManager';
 import { useQuotationControlManager } from './hooks/useQuotationControlManager';
-import _ from 'lodash';
 import useCurrency from '@/hooks/content/useCurrency';
 import { useTranslation } from 'react-i18next';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -39,6 +31,14 @@ import { QuotationFinancialInformation } from './form/QuotationFinancialInformat
 import { QuotationControlSection } from './form/QuotationControlSection';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
+import {
+  BUYING_QUOTATION_STATUS,
+  BuyingArticleQuotationEntry,
+  BuyingQuotation,
+  BuyingQuotationUploadedFile,
+  UpdateBuyingQuotationDto
+} from '@/types/quotations/buying-quotation';
+import { QuotationReferenceDocument } from './form/QuotationReferenceDocument';
 
 interface QuotationFormProps {
   className?: string;
@@ -46,10 +46,7 @@ interface QuotationFormProps {
 }
 
 export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormProps) => {
-  //next-router
   const router = useRouter();
-
-  //translations
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
 
@@ -58,42 +55,60 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   const controlManager = useQuotationControlManager();
   const articleManager = useQuotationArticleManager();
 
-  //Fetch options
+  // Fetch quotation data
   const {
     isPending: isFetchPending,
     data: quotationResp,
     refetch: refetchQuotation
   } = useQuery({
     queryKey: ['quotation', quotationId],
-    queryFn: () => api.quotation.findOne(parseInt(quotationId))
-  });
-  const quotation = React.useMemo(() => {
-    return quotationResp || null;
-  }, [quotationResp]);
+    queryFn: async () => {
+      try {
+        const quotation = await api.buyingQuotation.findOne(parseInt(quotationId));
 
-  //set page title in the breadcrumb
+        if (quotation.referenceDocId) {
+          const blob = await api.upload.fetchBlobById(quotation.referenceDocId);
+          if (blob) {
+            const file = new File([blob], quotation.referenceDoc?.filename || "referenceDoc", { type: blob.type });
+            return { ...quotation, referenceDocFile: file };
+          }
+        }
+        return quotation;
+      } catch (error) {
+        throw new Error('Failed to fetch quotation');
+      }
+    },
+    staleTime: 1000 * 60 * 5 // 5 minutes
+  });
+
+  const quotation = React.useMemo(() => quotationResp || null, [quotationResp]);
+
+  // Set page title
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
-    if (quotation?.sequential)
+    if (quotation?.sequential || quotation?.id) {
       setRoutes([
         { title: tCommon('menu.buying'), href: '/buying' },
         { title: tInvoicing('quotation.plural'), href: '/buying/quotations' },
-        { title: tInvoicing('quotation.singular') + ' N° ' + quotation?.sequential }
+        {
+          title: quotation?.sequential
+            ? `${tInvoicing('quotation.singular')} N° ${quotation.sequential}`
+            : tInvoicing('quotation.add_button_label')
+        }
       ]);
-  }, [router.locale, quotation?.sequential]);
+    }
+  }, [quotation?.sequential, quotation?.id, tCommon, tInvoicing]);
 
-  //recognize if the form can be edited
+  // Edit mode
   const editMode = React.useMemo(() => {
-    const editModeStatuses = [QUOTATION_STATUS.Validated, QUOTATION_STATUS.Draft];
-    return quotation?.status && editModeStatuses.includes(quotation?.status);
-  }, [quotation]);
+    const editModeStatuses = [BUYING_QUOTATION_STATUS.Validated, BUYING_QUOTATION_STATUS.Draft];
+    return quotation?.status && editModeStatuses.includes(quotation.status);
+  }, [quotation?.status]);
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
     'interlocutorsToFirm',
     'interlocutorsToFirm.interlocutor',
-    'invoicingAddress',
-    'deliveryAddress',
     'currency'
   ]);
   const { taxes, isFetchTaxesPending } = useTax();
@@ -103,26 +118,31 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.QUOTATION
   );
-  const fetching =
-    isFetchPending ||
-    isFetchFirmsPending ||
-    isFetchTaxesPending ||
-    isFetchCurrenciesPending ||
-    isFetchBankAccountsPending ||
-    isFetchDefaultConditionPending ||
-    !commonReady ||
-    !invoicingReady;
-  const { value: debounceFetching } = useDebounce<boolean>(fetching, 500);
 
+  const fetching = isFetchPending || isFetchFirmsPending || isFetchTaxesPending ||
+    isFetchCurrenciesPending || isFetchBankAccountsPending ||
+    isFetchDefaultConditionPending || !commonReady || !invoicingReady;
+
+  const { value: debounceFetching } = useDebounce(fetching, 500);
+
+  // Financial calculations
   const digitAfterComma = React.useMemo(() => {
     return quotationManager.currency?.digitAfterComma || 3;
   }, [quotationManager.currency]);
 
-  // perform calculations when the financialy Information are changed
   React.useEffect(() => {
+    if (!quotationManager.currency) return;
+
     const zero = dinero({ amount: 0, precision: digitAfterComma });
-    // Calculate subTotal
-    const subTotal = articleManager.getArticles()?.reduce((acc, article) => {
+    const articles = articleManager.getArticles() || [];
+
+    if (articles.length === 0) {
+      if (quotationManager.subTotal !== 0) quotationManager.set('subTotal', 0);
+      if (quotationManager.total !== 0) quotationManager.set('total', 0);
+      return;
+    }
+
+    const subTotal = articles.reduce((acc, article) => {
       return acc.add(
         dinero({
           amount: createDineroAmountFromFloatWithDynamicCurrency(
@@ -133,89 +153,100 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
         })
       );
     }, zero);
-    quotationManager.set('subTotal', subTotal.toUnit());
-    // Calculate total
-    const total = articleManager.getArticles()?.reduce(
-      (acc, article) =>
-        acc.add(
-          dinero({
-            amount: createDineroAmountFromFloatWithDynamicCurrency(
-              article?.total || 0,
-              digitAfterComma
-            ),
-            precision: digitAfterComma
-          })
-        ),
+
+    const total = articles.reduce(
+      (acc, article) => acc.add(
+        dinero({
+          amount: createDineroAmountFromFloatWithDynamicCurrency(
+            article?.total || 0,
+            digitAfterComma
+          ),
+          precision: digitAfterComma
+        })
+      ),
       zero
     );
+
     let finalTotal = total;
-    // Apply discount
     if (quotationManager.discountType === DISCOUNT_TYPE.PERCENTAGE) {
       const discountAmount = total.multiply(quotationManager.discount / 100);
       finalTotal = total.subtract(discountAmount);
     } else {
       const discountAmount = dinero({
         amount: createDineroAmountFromFloatWithDynamicCurrency(
-          quotationManager?.discount || 0,
+          quotationManager.discount || 0,
           digitAfterComma
         ),
         precision: digitAfterComma
       });
       finalTotal = total.subtract(discountAmount);
     }
-    quotationManager.set('total', finalTotal.toUnit());
-  }, [articleManager.articles, quotationManager.discount, quotationManager.discountType]);
 
-  //full quotation setter across multiple stores
-  const setQuotationData = (data: Partial<Quotation & { files: QuotationUploadedFile[] }>) => {
-    //quotation infos
-    data && quotationManager.setQuotation(data, firms, bankAccounts);
+    // Only update if values changed
+    if (subTotal.toUnit() !== quotationManager.subTotal) {
+      quotationManager.set('subTotal', subTotal.toUnit());
+    }
+    if (finalTotal.toUnit() !== quotationManager.total) {
+      quotationManager.set('total', finalTotal.toUnit());
+    }
+  }, [
+    articleManager.articles,
+    quotationManager.discount,
+    quotationManager.discountType,
+    digitAfterComma
+  ]);
 
-    //quotation meta infos
+  // Set quotation data
+  const setQuotationData = React.useCallback((data: Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>) => {
+    if (!data) return;
+
+    quotationManager.setQuotation({
+      ...data,
+      referenceDoc: data.referenceDoc,
+      referenceDocId: data.referenceDocId,
+      referenceDocFile: data.referenceDocFile,
+    }, firms, bankAccounts);
+
     controlManager.setControls({
       isBankAccountDetailsHidden: !data?.quotationMetaData?.hasBankingDetails,
-      isInvoiceAddressHidden: !data?.quotationMetaData?.showInvoiceAddress,
-      isDeliveryAddressHidden: !data?.quotationMetaData?.showDeliveryAddress,
       isArticleDescriptionHidden: !data?.quotationMetaData?.showArticleDescription,
       isGeneralConditionsHidden: !data?.quotationMetaData?.hasGeneralConditions
     });
-    //quotation article infos
-    articleManager.setArticles(data?.articleQuotationEntries || []);
-  };
 
-  //initialized value to detect changement whiie modifying the quotation
+    articleManager.setArticles(data?.articleQuotationEntries || []);
+  }, [firms, bankAccounts]);
+
+  // Initialized state
   const { isDisabled, globalReset } = useInitializedState({
-    data: quotation || ({} as Partial<Quotation & { files: QuotationUploadedFile[] }>),
-    getCurrentData: () => {
-      return {
-        quotation: quotationManager.getQuotation(),
-        articles: articleManager.getArticles(),
-        controls: controlManager.getControls()
-      };
-    },
-    setFormData: (data: Partial<Quotation & { files: QuotationUploadedFile[] }>) => {
-      setQuotationData(data);
-    },
-    resetData: () => {
+    data: quotation || {},
+    getCurrentData: React.useCallback(() => ({
+      quotation: quotationManager.getQuotation(),
+      articles: articleManager.getArticles(),
+      controls: controlManager.getControls(),
+    }), [quotationManager, articleManager, controlManager]),
+    setFormData: setQuotationData,
+    resetData: React.useCallback(() => {
       quotationManager.reset();
       articleManager.reset();
       controlManager.reset();
-    },
+    }, [quotationManager, articleManager, controlManager]),
     loading: fetching
   });
 
-  //update quotation mutator
+  // Update quotation mutation
   const { mutate: updateQuotation, isPending: isUpdatingPending } = useMutation({
-    mutationFn: (data: { quotation: UpdateQuotationDto; files: File[] }) =>
-      api.quotation.update(data.quotation, data.files),
+    mutationFn: (data: { quotation: UpdateBuyingQuotationDto; files: File[] }) =>
+      api.buyingQuotation.update(data.quotation, data.files),
     onSuccess: (data) => {
-      if (data.status == QUOTATION_STATUS.Invoiced) {
+      if (data.status === BUYING_QUOTATION_STATUS.Invoiced) {
         toast.success('Devis facturé avec succès');
-        // router.push(`/buying/invoice/${data.invoiceId}`);
+        router.push(`/buying/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
       } else {
         toast.success('Devis modifié avec succès');
+        router.push(`/buying/quotations`);
+
+        refetchQuotation();
       }
-      refetchQuotation();
     },
     onError: (error) => {
       const message = getErrorMessage('contacts', error, 'Erreur lors de la modification de devis');
@@ -223,9 +254,9 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     }
   });
 
-  //update handler
-  const onSubmit = (status: QUOTATION_STATUS) => {
-    const articlesDto: ArticleQuotationEntry[] = articleManager.getArticles()?.map((article) => ({
+  // Submit handler
+  const onSubmit = async (status: BUYING_QUOTATION_STATUS) => {
+    const articlesDto: BuyingArticleQuotationEntry[] = articleManager.getArticles()?.map((article) => ({
       article: {
         title: article?.article?.title,
         description: controlManager.isArticleDescriptionHidden ? '' : article?.article?.description
@@ -233,74 +264,79 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
       quantity: article?.quantity || 0,
       unit_price: article?.unit_price || 0,
       discount: article?.discount || 0,
-      discount_type:
-        article?.discount_type === 'PERCENTAGE' ? DISCOUNT_TYPE.PERCENTAGE : DISCOUNT_TYPE.AMOUNT,
+      discount_type: article?.discount_type === 'PERCENTAGE'
+        ? DISCOUNT_TYPE.PERCENTAGE
+        : DISCOUNT_TYPE.AMOUNT,
       taxes: article?.articleQuotationEntryTaxes?.map((entry) => entry?.tax?.id) || []
     }));
 
-    const quotation: UpdateQuotationDto = {
-      id: quotationManager?.id,
-      date: quotationManager?.date?.toString(),
-      dueDate: quotationManager?.dueDate?.toString(),
-      object: quotationManager?.object,
-      cabinetId: quotationManager?.firm?.cabinetId,
-      firmId: quotationManager?.firm?.id,
-      interlocutorId: quotationManager?.interlocutor?.id,
-      currencyId: quotationManager?.currency?.id,
-      bankAccountId: !controlManager?.isBankAccountDetailsHidden
-        ? quotationManager?.bankAccount?.id
-        : null,
+    const quotationDto: UpdateBuyingQuotationDto = {
+      id: quotationManager.id,
+      sequential: quotationManager.sequential,
+      date: quotationManager.date?.toISOString(),
+      dueDate: quotationManager.dueDate?.toISOString(),
+      object: quotationManager.object,
+      cabinetId: quotationManager.firm?.cabinetId,
+      firmId: quotationManager.firm?.id,
+      interlocutorId: quotationManager.interlocutor?.id,
+      currencyId: quotationManager.currency?.id,
+      bankAccountId: !controlManager.isBankAccountDetailsHidden
+        ? quotationManager.bankAccount?.id
+        : undefined,
       status,
       generalConditions: !controlManager.isGeneralConditionsHidden
-        ? quotationManager?.generalConditions
+        ? quotationManager.generalConditions
         : '',
-      notes: quotationManager?.notes,
+      notes: quotationManager.notes,
       articleQuotationEntries: articlesDto,
-      discount: quotationManager?.discount,
-      discount_type:
-        quotationManager?.discountType === 'PERCENTAGE'
-          ? DISCOUNT_TYPE.PERCENTAGE
-          : DISCOUNT_TYPE.AMOUNT,
+      discount: quotationManager.discount,
+      discount_type: quotationManager.discountType === 'PERCENTAGE'
+        ? DISCOUNT_TYPE.PERCENTAGE
+        : DISCOUNT_TYPE.AMOUNT,
       quotationMetaData: {
-        showDeliveryAddress: !controlManager?.isDeliveryAddressHidden,
-        showInvoiceAddress: !controlManager?.isInvoiceAddressHidden,
-        showArticleDescription: !controlManager?.isArticleDescriptionHidden,
+        showArticleDescription: !controlManager.isArticleDescriptionHidden,
         hasBankingDetails: !controlManager.isBankAccountDetailsHidden,
         hasGeneralConditions: !controlManager.isGeneralConditionsHidden
       },
-      uploads: quotationManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
+      referenceDocId: quotationManager.referenceDocId,
+      referenceDocFile: quotationManager.referenceDocFile,
+      uploads: quotationManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload),
     };
-    const validation = api.quotation.validate(quotation);
-    if (validation.message) {
-      toast.error(validation.message, { position: validation.position || 'bottom-right' });
-    } else {
-      updateQuotation({
-        quotation,
-        files: quotationManager.uploadedFiles.filter((u) => !u.upload).map((u) => u.file)
-      });
+
+    try {
+      const validation = await api.buyingQuotation.validate(quotationDto);
+      if (validation.message) {
+        toast.error(validation.message, {
+          position: validation.position || 'bottom-right'
+        });
+      } else {
+        updateQuotation({
+          quotation: quotationDto,
+          files: quotationManager.uploadedFiles.filter((u) => !u.upload).map((u) => u.file)
+        });
+      }
+    } catch (error) {
+      toast.error('Erreur lors de la validation du devis');
     }
   };
 
-  //component representation
   if (debounceFetching) return <Spinner className="h-screen" />;
+
   return (
     <div className={cn('overflow-auto px-10 py-6', className)}>
-      {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
         {/* First Card */}
         <div className="w-full h-auto flex flex-col xl:w-9/12">
-          <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
+          <ScrollArea className="max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
               <CardContent className="p-5">
+                <QuotationReferenceDocument edit={editMode} />
                 <QuotationGeneralInformation
                   className="my-5"
                   firms={firms}
-                  isInvoicingAddressHidden={controlManager.isInvoiceAddressHidden}
-                  isDeliveryAddressHidden={controlManager.isDeliveryAddressHidden}
                   edit={editMode}
                   loading={debounceFetching}
                 />
-                {/* Article Management */}
                 <QuotationArticleManagement
                   className="my-5"
                   taxes={taxes}
@@ -308,9 +344,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                   isArticleDescriptionHidden={controlManager.isArticleDescriptionHidden}
                   loading={debounceFetching}
                 />
-                {/* File Upload & Notes */}
                 <QuotationExtraOptions />
-                {/* Other Information */}
                 <div className="flex gap-10 m-5">
                   <QuotationGeneralConditions
                     className="flex flex-col w-2/3 my-auto"
@@ -320,7 +354,6 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                     edit={editMode}
                   />
                   <div className="w-1/3 my-auto">
-                    {/* Final Financial Information */}
                     <QuotationFinancialInformation
                       subTotal={quotationManager.subTotal}
                       total={quotationManager.total}
@@ -334,10 +367,11 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
             </Card>
           </ScrollArea>
         </div>
+
         {/* Second Card */}
-        <div className="w-full xl:mt-0 xl:w-3/12 ">
-          <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
-            <Card className="border-0 ">
+        <div className="w-full xl:mt-0 xl:w-3/12">
+          <ScrollArea className="max-h-[calc(100vh-120px)] border rounded-lg">
+            <Card className="border-0">
               <CardContent className="p-5">
                 <QuotationControlSection
                   status={quotationManager.status}
@@ -346,13 +380,9 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                   currencies={currencies}
                   invoices={quotation?.invoices || []}
                   handleSubmit={() => onSubmit(quotationManager.status)}
-                  handleSubmitDraft={() => onSubmit(QUOTATION_STATUS.Draft)}
-                  handleSubmitValidated={() => onSubmit(QUOTATION_STATUS.Validated)}
-                  handleSubmitSent={() => onSubmit(QUOTATION_STATUS.Sent)}
-                  handleSubmitAccepted={() => onSubmit(QUOTATION_STATUS.Accepted)}
-                  handleSubmitRejected={() => onSubmit(QUOTATION_STATUS.Rejected)}
+                  handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
+                  handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
                   loading={debounceFetching}
-                  refetch={refetchQuotation}
                   reset={globalReset}
                   edit={editMode}
                 />
