@@ -121,7 +121,10 @@
     "logger": "Logger",
     "system": "System",
     "withholding": "Withholding",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "main_dashboard": "Main Dashboard",
+    "selling_dashboard": "Selling Dashboard",
+    "buying_dashboard": "Buying Dashboard"
   },
   "administrative-tools": {
     "logger": {},

@@ -83,7 +83,7 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
 
   if (error) return 'An error has occurred: ' + error.message;
   return (
-    <div className={cn(className)}>
+    <div className={cn(className,"overflow-auto no-scrollbar")}>
       <div className="flex flex-col 2xl:flex-row gap-5">
         <GeneralInformation
           className="w-full 2xl:w-3/4"

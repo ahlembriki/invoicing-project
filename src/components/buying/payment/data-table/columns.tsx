@@ -119,6 +119,23 @@ export const getPaymentColumns = (t: Function, tCurrency: Function): ColumnDef<B
       enableHiding: true
     },
     {
+      accessorKey: 'convertionRateToCabinet',
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={translate('payment.attributes.convertionRateToCabinet')}
+          attribute={PAYMENT_FILTER_ATTRIBUTES.CABINETCONVERTIONRATE}
+        />
+      ),
+      cell: ({ row }) => (
+        <div>
+          {row.original?.convertionRateToCabinet}
+        </div>
+      ),
+      enableSorting: true,
+      enableHiding: true
+    },
+    {
       accessorKey: 'created_at',
       header: ({ column }) => (
         <DataTableColumnHeader

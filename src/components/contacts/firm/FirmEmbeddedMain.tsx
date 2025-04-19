@@ -83,7 +83,6 @@ export const FirmEmbeddedMain: React.FC<FirmEmbeddedMainProps> = ({
   }});
 
   const initialFirms = React.useMemo(() => {
-    console.log('initialfirmsResp', initialfirmsResp);
     return initialfirmsResp?.data || [];
   }, [initialfirmsResp]);
 
@@ -116,7 +115,6 @@ export const FirmEmbeddedMain: React.FC<FirmEmbeddedMainProps> = ({
   },
 enabled: !!initialfirmsResp,});
   const firms = React.useMemo(() => {
-    console.log('firmsResp', firmsResp);
     return firmsResp || [];
   }, [firmsResp]);
 

@@ -79,7 +79,6 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
   }, [remainingAmount, invoiceEntry.amount, invoiceEntry.convertionRate, digitAfterComma, invoiceCurrency]);
 
   const handleAmountPaidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(!!e.target.value);
     if (e.target.value) {
       const inputValue = parseFloat(e.target.value);
       const rawValue = createDineroAmountFromFloatWithDynamicCurrency(
@@ -139,8 +138,7 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
                 placeholder="1"
                 value={invoiceEntry.convertionRate}
                 onChange={(e) => {
-                  console.log(parseFloat(e.target.value));
-      onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
+                onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
               />
         </div>
       {/* Remaining Amount */}

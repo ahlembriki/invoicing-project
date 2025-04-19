@@ -40,7 +40,9 @@ type InvoiceManager = {
   uploadedFiles: BuyingInvoiceUploadedFile[];
   quotationId?: number;
   taxStampId?: number;
-  taxWithholdingId?: number | null;
+  taxWithholdingId?: number;
+  taxWithholdingAmount?:number;
+
   // utility data
   isInterlocutorInFirm: boolean;
   // methods
@@ -104,6 +106,8 @@ const initialState: Omit<
   quotationId: undefined,
   taxStampId: undefined,
   taxWithholdingId: undefined,
+  taxWithholdingAmount:0,
+
 
   referenceDoc: undefined,
   referenceDocFile: undefined,
@@ -220,7 +224,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       quotationId: invoice?.quotationId,
       taxStampId: invoice?.taxStampId,
       amountPaid: invoice?.amountPaid,
-      taxWithholdingId: invoice?.taxWithholdingId,
+      taxWithholdingId: invoice?.taxWithholdingId ?? undefined,
       taxWithholdingAmount: invoice?.taxWithholdingAmount,
 
 

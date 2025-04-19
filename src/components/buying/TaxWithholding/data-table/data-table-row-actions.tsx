@@ -31,7 +31,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { t: tInvoicing } = useTranslation('invoicing');
   const router = useRouter();
   const invoiceManager = useInvoiceManager();
-  const { openDownloadDialog, openDuplicateDialog } = useInvoiceActions();
+  const { openDeleteDialog, openDownloadDialog,} = useInvoiceActions();
 
   const targetInvoice = () => {
     invoiceManager.set('id', invoice.id);
@@ -126,7 +126,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuItem
           onClick={() => {
             targetInvoice();
-            handleDeleteWithholding();
+            openDeleteDialog?.();
+
           }}
         >
           <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}

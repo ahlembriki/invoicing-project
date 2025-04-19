@@ -100,7 +100,7 @@ export const InvoiceFinancialInformation = ({
                 className="ml-auto w-2/5 text-right"
                 type="number"
                 value={discount}
-                onChange={(e) => invoiceManager.set('discount', parseFloat(e.target.value))}
+                onChange={(e) => invoiceManager.set('discount', parseFloat(e.target.value)||0)}
                 isPending={loading || false}
               />
               <SelectShimmer isPending={loading || false} className="-mt-0.5 w-1/5">

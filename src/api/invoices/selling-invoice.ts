@@ -226,7 +226,6 @@ const validate = (invoice: Partial<Invoice>, dateRange?: DateRange): ToastValida
   }
 
   if (invoice.articleInvoiceEntries?.length === 1){
-    console.log(invoice.articleInvoiceEntries[0]?.article?.title)
     if(!invoice.articleInvoiceEntries[0]?.article?.title)
       return { message: 'Au moins un article est obligatoire' };
   }

@@ -14,29 +14,30 @@ import { WITHHOLDING_FILTER_ATTRIBUTES } from '@/constants/withholding.filter-at
 
 const factory = (): CreateBuyingInvoiceDto => {
   return {
-    date: '',
-    dueDate: '',
-    status: BUYING_INVOICE_STATUS.Unpaid,
-    generalConditions: '',
-    total: 0,
-    subTotal: 0,
-    discount: 0,
-    discount_type: DISCOUNT_TYPE.AMOUNT,
-    currencyId: 0,
-    firmId: 0,
-    interlocutorId: 0,
-    notes: '',
-    articleInvoiceEntries: [],
-    invoiceMetaData: {
-      hasBankingDetails: true,
-      hasGeneralConditions: true,
-      showArticleDescription: true,
-      taxSummary: []
-    },
-    files: [],
-    referenceDocId: 0,
-    referenceDocFile: undefined,
-  };
+  date: '',
+  dueDate: '',
+  status: BUYING_INVOICE_STATUS.Unpaid,
+  generalConditions: '',
+  total: 0,
+  subTotal: 0,
+  discount: 0,
+  discount_type: DISCOUNT_TYPE.AMOUNT,
+  currencyId: 0,
+  firmId: 0,
+  interlocutorId: 0,
+  notes: '',
+  articleInvoiceEntries: [],
+  invoiceMetaData: {
+    hasBankingDetails: true,
+    hasGeneralConditions: true,
+    showArticleDescription: true,
+    taxSummary: []
+  },
+  files: [],
+  referenceDocId: 0,
+  referenceDocFile: undefined,
+  totalRetained: undefined
+};
 };
 /*
 const findPaginated = async (
@@ -120,17 +121,17 @@ const findWithholdingPaginated = async (
 
 ): Promise<PagedBuyingInvoice> => {
 
-  let filters: string = ""
-  let mainCondition = `taxWithholdingId||!$isnull`;
 
   const generalFilter = search
-    ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
-      .map((key) => mainCondition ? `${key}||$cont||${search};${mainCondition}` : `${key}||$cont||${search}`)
+  ? Object.values(WITHHOLDING_FILTER_ATTRIBUTES)
+      .map((key) => `${key}||$cont||${search}`)
       .join('||$or||')
     : '';
 
-  filters = generalFilter ? generalFilter : mainCondition;
-
+    let filters: string = ""
+    let mainCondition = `taxWithholdingId||!$isnull`;
+    filters = generalFilter ? `${mainCondition}&&(${generalFilter})` : mainCondition ;
+  
 
   const response = await axios.get<PagedBuyingInvoice>(
     new String().concat(
@@ -220,7 +221,6 @@ const getInvoiceUploads = async (invoice: BuyingInvoice): Promise<BuyingInvoiceU
 
 const download = async (id: number): Promise<any> => {
   const invoice = await findOne(id, []);
-  console.log("id from api", id)
   const response = await axios.get<string>(`public/buying-invoice/${id}/download`, {
     responseType: 'blob'
   });
@@ -251,7 +251,7 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
   const updatedInvoice: UpdateBuyingInvoiceDto = {
     ...baseInvoice,
     taxWithholdingId: null,
-    taxWithholding: undefined,
+    taxWithholding:undefined,
     invoiceMetaData: {
       ...baseInvoice.invoiceMetaData,
       hasTaxWithholding: false
@@ -259,7 +259,6 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
     // Make sure referenceDocFile is either File or undefined.
     referenceDocFile: baseInvoice.referenceDocFile || undefined
   };
-  console.log(updatedInvoice)
   // Call the update endpoint with the updated invoice.
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoiceId}`, {
     ...updatedInvoice,
@@ -378,7 +377,6 @@ const validate = async (invoice: Partial<BuyingInvoice>, dateRange?: DateRange):
   }
 
   if (invoice.articleInvoiceEntries?.length === 1) {
-    console.log(invoice.articleInvoiceEntries[0]?.article?.title)
     if (!invoice.articleInvoiceEntries[0]?.article?.title)
       return { message: 'Au moins un article est obligatoire' };
   }

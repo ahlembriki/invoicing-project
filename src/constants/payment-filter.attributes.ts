@@ -5,5 +5,6 @@ export const PAYMENT_FILTER_ATTRIBUTES = {
   DATE: 'date',
   MODE: 'mode',
   CURRENCY: 'currency.code',
+  CABINETCONVERTIONRATE: 'convertionRateToCabinet',
   CREATEDAT: 'createdAt'
 };

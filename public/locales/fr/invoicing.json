@@ -2,20 +2,19 @@
   "common": {
     "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici."
   },
+
   "withholding": {
     "card_description": "Cette section fournit une vue claire et organisée de tous vos Retenus à la source.",
     "singular": "Retenus à la source",
     "plural": "Retenus à la source",
-    "delete": {
-      "success": "Retenus à la source supprimée",
-      "failure": "Erreur lors de la suppression du retenus à la source"
-    },
     "attributes": {
       "number": "Facture N°",
       "created_at": "Date de création",
       "amount": "Montant",
       "type": "Type",
       "rate": "Taux"
+
+
     }
   },
   "quotation": {
@@ -158,7 +157,9 @@
       "convertion_rate": "Taux de change",
       "created_at": "Date de création",
       "notes": "Remarques",
-      "files": "Pièces jointes"
+      "files": "Pièces jointes",
+      "convertionRateToCabinet": "Taux de change du cabinet"
+
     },
     "empty_cells": {
       "currency": "Aucun devise"
@@ -192,5 +193,46 @@
     "extra_entries": "Entrées supplémentaires",
     "withholding": "Retenus à la source",
     "tax_withholding_select_placeholder": "Choisissez une retenue à la source"
+  },
+  "dashboard": {
+    "submenu": {
+      "selling": "Vente",
+      "buying": "Achat",
+      "main": "Accueil"
+    },
+    "filters": {
+      "7_days": "7 jours",
+      "30_days": "30 jours",
+      "3_months": "3 mois",
+      "history": "Historique"
+    },
+    "statistic": {
+      "total_income": "Revenus Totaux",
+      "total_expenses": "Dépenses Totales",
+      "net_profit": "Bénéfice Net",
+      "net_margin": "Marge Nette",
+      "top_clients": "Meilleurs Clients",
+      "top_suppliers": "Meilleurs Fournisseurs",
+      "total_receivable": "Total à Recevoir",
+      "total_payable": "Total à Payer",
+      "roi": "Retour sur Investissement",
+      "sales": "Ventes",
+      "purchases": "Achats",
+      "dpo": "Délai de Paiement Fournisseur",
+      "dso": "Délai de Paiement Client"
+    },
+    "charts": {
+      "amount": "Montant",
+      "days": "Jours",
+      "day": "Jour",
+      "month": "Mois",
+      "monthly_flow": "Flux Mensuel",
+      "weekly_flow": "Flux Hebdomadaire",
+      "quarterly_flow": "Flux Trimestriel",
+      "historical_flow": "Flux Historique",
+      "flux": "Flux"
+
+    }
+    
   }
 }

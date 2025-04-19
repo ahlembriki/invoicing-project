@@ -22,6 +22,7 @@ interface PaymentGeneralInformationProps {
   className?: string;
   firms: Firm[];
   currencies: Currency[];
+  cabinetCurrencyId: number | undefined;
   loading?: boolean;
 }
 
@@ -29,6 +30,7 @@ export const PaymentGeneralInformation = ({
   className,
   firms,
   currencies,
+  cabinetCurrencyId,
   loading
 }: PaymentGeneralInformationProps) => {
   const { t: tCommon } = useTranslation('common');
@@ -72,9 +74,7 @@ export const PaymentGeneralInformation = ({
                 paymentManager.set('currencyId', firm?.currency?.id);
                 paymentManager.set('currency', firm?.currency);
                 invoiceManager.reset();
-                console.log('firm', firm);
                 firm?.sellingInvoices?.forEach((invoice) => {
-                  console.log('invoice', invoice);
                   if (
                     invoice?.status &&
                     [
@@ -183,6 +183,19 @@ export const PaymentGeneralInformation = ({
             value={paymentManager.fee}
             onChange={(e) => {
               paymentManager.set('fee', parseFloat(e.target.value));
+            }}
+          />
+        </div>
+         {/* convertionRateToCabinet */}
+         <div className="flex flex-col gap-2 w-1/3">
+          <Label>{tInvoicing('payment.attributes.convertionRateToCabinet')}</Label>
+          <Input
+            type="number"
+            placeholder="0"
+            value={paymentManager.convertionRateToCabinet}
+            onChange={(e) => {
+              const convertionRate = cabinetCurrencyId!==paymentManager.currencyId?parseFloat(e.target.value):1;
+              paymentManager.set('convertionRateToCabinet',convertionRate);
             }}
           />
         </div>

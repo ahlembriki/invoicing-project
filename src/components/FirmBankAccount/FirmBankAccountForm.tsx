@@ -53,7 +53,6 @@ export const FirmBankAccountForm = ({ className, mainByDefault }: FirmBankAccoun
           <Select
             key={bankAccountManager?.currency?.id?.toString() || 'currencyId'}
             onValueChange={(e) => {bankAccountManager.set('currencyId',parseInt(e))
-              console.log("bankAccountManager : ",parseInt(e));
             }}
             value={bankAccountManager?.currencyId?.toString() || undefined}>
             <SelectTrigger>

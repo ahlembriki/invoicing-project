@@ -201,7 +201,6 @@ const validate = (quotation: Partial<Quotation>): ToastValidation => {
     return { message: 'Entreprise et interlocuteur sont obligatoire' };
 
   if (quotation.articleQuotationEntries?.length === 1){
-    console.log(quotation.articleQuotationEntries[0]?.article?.title)
     if(!quotation.articleQuotationEntries[0]?.article?.title)
       return { message: 'Au moins un article est obligatoire' };
   }
