@@ -29,7 +29,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.selling'), href: '/selling' },
+      { title: tCommon('menu.selling'), href: '/dashboarad' },
       { title: tCommon('submenu.quotations') }
     ]);
   }, [router.locale]);

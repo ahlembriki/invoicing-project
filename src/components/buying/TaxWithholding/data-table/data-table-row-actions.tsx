@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { BuyingInvoice, UpdateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
+import { BuyingInvoice } from '@/types/invoices/buying-invoice';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -25,6 +25,8 @@ interface DataTableRowActionsProps {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const invoice = row.original;
+
+  // Use translations for the UI commands.
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
   const router = useRouter();
@@ -36,6 +38,71 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     invoiceManager.set('sequential', invoice.sequential);
   };
 
+  const { mutate: downloadInvoice } = useMutation({
+    mutationFn: (data: { id: number }) => api.buyingInvoice.download(data.id),
+    onSuccess: () => {
+      toast.success(tInvoicing('invoice.action_download_success'));
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
+      );
+    }
+  });
+
+  // New mutation for deleting tax withholding
+  const { mutate: deleteTaxWithholding } = useMutation({
+    mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
+    onSuccess: () => {
+      toast.success(tInvoicing('withholding.delete.success'));
+      router.reload();
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure'))
+      );
+    }
+  });
+
+  const handleDeleteWithholding = () => {
+    if (invoice.id) {
+      deleteTaxWithholding(invoice.id);
+    }
+  };
+
+  // Handle download using SSR via a backend API route.
+  const handleDownload = async () => {
+    try {
+      const response = await fetch('/api/withholding-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoice: {
+            date: invoice.date,
+            firmId: invoice.firmId,
+            interlocutor: invoice.interlocutor,
+            totalRetained: invoice.totalRetained,
+            dueDate: invoice.dueDate
+          }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate PDF');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'withholding.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      toast.error('Failed to download PDF');
+    }
+  };
 
   return (
     <DropdownMenu>
@@ -49,15 +116,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           {tCommon('commands.actions')}
         </DropdownMenuLabel>
 
-        <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            //invoice?.id && downloadInvoice({ id: invoice.id });
-          }}
-        >
+        <DropdownMenuItem onClick={handleDownload}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-
         <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>

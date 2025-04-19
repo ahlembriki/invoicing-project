@@ -20,7 +20,7 @@ type QuotationManager = {
   referenceDoc?: Upload;
   referenceDocFile?: File;
   referenceDocId?: number;
-  
+
   sequential: string;
   date: Date | undefined;
   dueDate: Date | undefined;
@@ -206,7 +206,8 @@ export const useQuotationManager = create<QuotationManager>((set, get) => ({
       uploadedFiles: quotation?.files || [],
 
       referenceDoc: quotation.referenceDoc,
-      referenceDocId: quotation.referenceDocId
+      referenceDocId: quotation.referenceDocId,
+      referenceDocFile: quotation.referenceDocFile || undefined,
     }));
   },
   reset: () => set({ ...initialState })

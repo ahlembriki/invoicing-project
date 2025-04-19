@@ -306,10 +306,9 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       notes: invoiceManager?.notes,
       articleInvoiceEntries: articlesDto,
       discount: invoiceManager?.discount,
-      discount_type:
-        invoiceManager?.discountType === 'PERCENTAGE'
-          ? DISCOUNT_TYPE.PERCENTAGE
-          : DISCOUNT_TYPE.AMOUNT,
+      discount_type: invoiceManager?.discountType === 'PERCENTAGE'
+        ? DISCOUNT_TYPE.PERCENTAGE
+        : DISCOUNT_TYPE.AMOUNT,
       quotationId: invoiceManager?.quotationId,
       taxStampId: invoiceManager?.taxStampId,
       taxWithholdingId: invoiceManager?.taxWithholdingId,
@@ -324,7 +323,8 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       referenceDocId: invoiceManager.referenceDocId,
       referenceDocFile: invoiceManager.referenceDocFile,
 
-      uploads: invoiceManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
+      uploads: invoiceManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload),
+      totalRetained: undefined
     };
 
     const validation = await api.buyingInvoice.validate(invoice, dateRange);

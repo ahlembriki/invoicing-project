@@ -14,29 +14,30 @@ import { WITHHOLDING_FILTER_ATTRIBUTES } from '@/constants/withholding.filter-at
 
 const factory = (): CreateBuyingInvoiceDto => {
   return {
-    date: '',
-    dueDate: '',
-    status: BUYING_INVOICE_STATUS.Unpaid,
-    generalConditions: '',
-    total: 0,
-    subTotal: 0,
-    discount: 0,
-    discount_type: DISCOUNT_TYPE.AMOUNT,
-    currencyId: 0,
-    firmId: 0,
-    interlocutorId: 0,
-    notes: '',
-    articleInvoiceEntries: [],
-    invoiceMetaData: {
-      hasBankingDetails: true,
-      hasGeneralConditions: true,
-      showArticleDescription: true,
-      taxSummary: []
-    },
-    files: [],
-    referenceDocId: 0,
-    referenceDocFile: undefined,
-  };
+  date: '',
+  dueDate: '',
+  status: BUYING_INVOICE_STATUS.Unpaid,
+  generalConditions: '',
+  total: 0,
+  subTotal: 0,
+  discount: 0,
+  discount_type: DISCOUNT_TYPE.AMOUNT,
+  currencyId: 0,
+  firmId: 0,
+  interlocutorId: 0,
+  notes: '',
+  articleInvoiceEntries: [],
+  invoiceMetaData: {
+    hasBankingDetails: true,
+    hasGeneralConditions: true,
+    showArticleDescription: true,
+    taxSummary: []
+  },
+  files: [],
+  referenceDocId: 0,
+  referenceDocFile: undefined,
+  totalRetained: undefined
+};
 };
 /*
 const findPaginated = async (
@@ -262,7 +263,7 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoiceId}`, {
     ...updatedInvoice,
     // Ensure uploads is set properly (if needed) or sent as an empty array.
-    uploads: updatedInvoice.uploads || []
+    uploads: updatedInvoice.uploads
   });
   return response.data;
 };

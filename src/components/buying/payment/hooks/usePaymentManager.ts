@@ -1,4 +1,4 @@
-import { Currency, Firm} from '@/types';
+import { Currency, Firm } from '@/types';
 import { BUYING_PAYMENT_MODE, BuyingPayment, BuyingPaymentUploadedFile } from '@/types/payments/buying-payment';
 import { create } from 'zustand';
 
