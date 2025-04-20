@@ -1,4 +1,3 @@
-// ./ui/horizontal-bar-chart.tsx
 import React from 'react';
 import {
   Chart as ChartJS,
@@ -10,7 +9,6 @@ import {
   Legend
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { da } from 'date-fns/locale';
 
 ChartJS.register(
   CategoryScale,
@@ -35,7 +33,6 @@ export const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({ data }) 
       }
     }
   };
-  console.log(data)
 
   return <Bar data={data} options={options} />;
 };

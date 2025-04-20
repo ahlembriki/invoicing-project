@@ -8,7 +8,6 @@ import { INVOICE_FILTER_ATTRIBUTES } from '@/constants/invoice.filter-attributes
 import { BUYING_INVOICE_STATUS, BuyingInvoice, BuyingInvoiceUploadedFile, CreateBuyingInvoiceDto, DuplicateBuyingInvoiceDto, PagedBuyingInvoice, ResponseBuyingInvoiceRangeDto, UpdateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { ToastValidation } from '@/types';
 
-import { DateRange } from 'react-day-picker';
 import { AxiosError } from 'axios';
 import { WITHHOLDING_FILTER_ATTRIBUTES } from '@/constants/withholding.filter-attributes';
 
@@ -322,16 +321,9 @@ const existSequential = async (sequential: string, firmId: number) => {
   }
 };
 
-const validate = async (invoice: Partial<BuyingInvoice>, dateRange?: DateRange): Promise<ToastValidation> => {
+const validate = async (invoice: Partial<BuyingInvoice>): Promise<ToastValidation> => {
   if (!invoice.date) return { message: 'La date est obligatoire' };
   const invoiceDate = new Date(invoice.date);
-  if (
-    dateRange?.from &&
-    !isAfter(invoiceDate, dateRange.from) &&
-    invoiceDate.getTime() !== dateRange.from.getTime()
-  ) {
-    return { message: `La date doit être après ou égale à ${dateRange.from.toLocaleDateString()}` };
-  }
   if ((!invoice.referenceDocId && !invoice.referenceDocFile) || (!invoice.referenceDocFile)) {
     return { message: 'Le document de référence est obligatoire' };
   }
@@ -358,13 +350,6 @@ const validate = async (invoice: Partial<BuyingInvoice>, dateRange?: DateRange):
   }
   if (!invoice.id && existInvoice) {
     return { message: " Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 2" };
-  }
-  if (
-    dateRange?.to &&
-    isAfter(invoiceDate, dateRange.to) &&
-    invoiceDate.getTime() !== dateRange.to.getTime()
-  ) {
-    return { message: `La date doit être avant ou égale à ${dateRange.to.toLocaleDateString()}` };
   }
   if (!invoice.dueDate) return { message: "L'échéance est obligatoire" };
   if (!invoice.object) return { message: "L'objet est obligatoire" };

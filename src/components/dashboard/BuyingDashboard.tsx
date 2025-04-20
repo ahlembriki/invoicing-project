@@ -15,10 +15,13 @@ import { TopList } from './ui/toplist';
 import { LineChart, Series } from './ui/line-chart';
 import { CircleDollarSign, Cog, Clock, Activity } from 'lucide-react';
 import { HorizontalBarChart } from './ui/horizantal-bar-chart';
+import { Badge } from '../ui/badge';
+import { RecentActivitiesList } from './ui/recentActivity-list';
 
 interface BuyingDashboardProps {
   className?: string;
 }
+
 
 export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) => {
   const router = useRouter();
@@ -57,14 +60,6 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
     { value: 'all', label: tInvoicing('dashboard.filters.history') },
   ];
 
-  // Données factices pour les activités récentes
-  const recentActivities = [
-    { id: 1, action: 'Invoice paid', amount: 1200, vendor: 'Vendor A', date: '2 hours ago' },
-    { id: 2, action: 'New quotation', amount: 850, vendor: 'Vendor B', date: '5 hours ago' },
-    { id: 3, action: 'Order confirmed', amount: 3200, vendor: 'Vendor C', date: '1 day ago' },
-    { id: 4, action: 'Payment scheduled', amount: 1500, vendor: 'Vendor D', date: '2 days ago' },
-  ];
-
   const countSeries: Series[] = useMemo(() => {
     // Données par défaut si non définies
     const safeTrends = {
@@ -75,7 +70,7 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
   
     return [
       {
-        label: tInvoicing('dashboard.statistic.quotations'),
+        label: tInvoicing('quotation.plural'),
         data: safeTrends.quotations.map(x => ({
           date: x.date || new Date().toISOString(),
           value: x.count  || 0
@@ -84,22 +79,23 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
         backgroundColor: 'rgb(75,192,192)',
       },
       {
-        label: tInvoicing('dashboard.statistic.invoices'),
+        label: tInvoicing('invoice.plural'),
         data: safeTrends.invoices.map(x => ({
           date: x.date || new Date().toISOString(),
           value: x.count || 0
         })),
-      borderColor: 'rgb(255,99,132)',
-      backgroundColor: 'rgb(255,99,132)'
+            borderColor: 'rgb(0, 150, 255)',
+      backgroundColor: 'rgb(0, 150, 255)'
       },
       {
-        label: tInvoicing('dashboard.statistic.payments'),
+        label: tInvoicing('payment.plural'),
         data: safeTrends.payments.map(x => ({
           date: x.date || new Date().toISOString(),
           value: x.count || 0
         })),
-       borderColor: 'rgb(0, 150, 255)',
-      backgroundColor: 'rgb(0, 150, 255)'
+
+       borderColor: 'rgb(255,99,132)',
+      backgroundColor: 'rgb(255,99,132)'
       }
     ];
   }, [stats.countTrends, tInvoicing]);
@@ -112,15 +108,14 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
   
     const labels = statusList.map(item => tInvoicing(item.status));
     const data = statusList.map(item => Number(item.count));
+    const bgColor= statusFilter==='invoices'?'rgb(96 165 250)': 'rgb(75,192,192)'
   
     return {
       labels,
       datasets: [
         {
-          label: tInvoicing('dashboard.status_statistics'),
           data,
-          backgroundColor: 'rgba(54, 162, 235, 0.6)',
-          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor:bgColor,
           borderWidth: 1,
         },
       ],
@@ -129,6 +124,16 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
   
   
   
+  const [recentActivitiesFilter, setRecentActivitiesFilter] = useState<'quotations' | 'invoices' | 'payments'>('quotations');
+  const recentActivities = useMemo(() => {
+    if (!stats.recentActivities || !stats.recentActivities[recentActivitiesFilter]) return null;
+
+    return stats.recentActivities[recentActivitiesFilter];
+  
+  }, [stats.recentActivities, recentActivitiesFilter, tInvoicing]);
+  
+    
+
       return (
     <div className={`flex  flex-col h-full gap-4  overflow-auto no-scrollbar`}>
       {/* Filtres */}
@@ -146,122 +151,126 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
           ))}
         </div>
       </div>
+    
+    {/* Carte Financial Metrics */}
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center gap-3 text-xl font-semibold">
+          <CircleDollarSign className="w-6 h-6" />
+          {tInvoicing('dashboard.statistic.financial_metrics')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <KPICard
+          title={tInvoicing('dashboard.statistic.total_expenses')}
+          value={stats.financialMetrics.totalExpenses}
+          isLoading={isLoading}
+          format="currency"
+          currency={cabinet?.currency}
+        />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.total_payable')}
+          value={stats.financialMetrics.payableAmount} 
+          isLoading={isLoading} 
+          format="currency" 
+          currency={cabinet?.currency} 
+        />
 
-      {/* Grille principale */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <KPICard
+          title={tInvoicing('dashboard.statistic.total_discount')}
+          value={stats.financialMetrics.totalDiscount}
+          isLoading={isLoading}
+          format="currency"
+          currency={cabinet?.currency}
+        />
+        <KPICard
+          title={tInvoicing('dashboard.statistic.total_tax')}
+          value={stats.financialMetrics.totalTax}
+          isLoading={isLoading}
+          format="currency"
+          currency={cabinet?.currency}
+        /> 
+        <KPICard
+          title={tInvoicing('dashboard.statistic.total_withholding')}
+          value={stats.financialMetrics.totalWithholding}
+          isLoading={isLoading}
+          format="currency"
+          currency={cabinet?.currency}
+        /> 
+        <KPICard
+          title={tInvoicing('dashboard.statistic.average_order_value')}
+          value={stats.financialMetrics.averageOrderValue}
+          isLoading={isLoading}
+          format="currency"
+          currency={cabinet?.currency}
+        /> 
+      </CardContent>
+    </Card>
+
+      {/* Grille principale*/}
+      <div className="grid grid-cols-1 lg:grid-cols-8 gap-5">
         {/* Colonne gauche - Cartes de métriques */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-5 space-y-4">
 
            {/* Count Trends  Chart */}
-           <Card className="lg:col-span-2">
+           <Card className="lg:col-span-1">
             <CardHeader>
               <CardTitle>
-                {{
-                  '7days': tInvoicing('dashboard.charts.weekly_flow'),
-                  '30days': tInvoicing('dashboard.charts.monthly_flow'),
-                  '3months': tInvoicing('dashboard.charts.quarterly_flow'),
-                  'all': tInvoicing('dashboard.charts.historical_flow'),
-                }[period]}
+              {{
+                '7days': tInvoicing('dashboard.summary_charts.weekly_summary'),
+                '30days': tInvoicing('dashboard.summary_charts.monthly_summary'),
+                '3months': tInvoicing('dashboard.summary_charts.quarterly_summary'),
+                'all': tInvoicing('dashboard.summary_charts.historical_summary'),
+              }[period]}
               </CardTitle>
             </CardHeader>
             <CardContent className="h-80 w-full">
               {isLoading ? (
                 <Skeleton className="h-full w-full" />
-              ) : countSeries.some(s => s.data.length > 0) ? (
+              ) : (
                 <LineChart 
                   series={countSeries.filter(s => s.data.length > 0)} 
                   period={period} 
-                  currency={cabinet?.currency} 
+                  use='count'
                 />
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <p>Aucune donnée disponible pour cette période</p>
-                </div>
               )}
             </CardContent>
           </Card>
 
 
-          {/* Carte Financial Metrics */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-3 text-xl font-semibold">
-                <CircleDollarSign className="w-6 h-6" />
-                {"Financial Metrics"/*tInvoicing('dashboard.financial_metrics')*/}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              <KPICard
-                title={"Total Expense"/*tInvoicing('dashboard.total_expense')*/}
-                value={stats.financialMetrics.totalExpenses}
-                isLoading={isLoading}
-                format="currency"
-                currency={cabinet?.currency}
-              />
-              <KPICard
-                title={"Total Discount"/*tInvoicing('dashboard.total_discount')*/}
-                value={stats.financialMetrics.totalDiscount}
-                isLoading={isLoading}
-                format="currency"
-                currency={cabinet?.currency}
-              />
-              <KPICard
-                title={"Total Tax"/*tInvoicing('dashboard.total_tax')*/}
-                value={stats.financialMetrics.totalTax}
-                isLoading={isLoading}
-                format="currency"
-                currency={cabinet?.currency}
-              /> 
-              <KPICard
-                title={"Total Withholding"/*tInvoicing('dashboard.total_withholding')*/}
-                value={stats.financialMetrics.totalWithholding}
-                isLoading={isLoading}
-                format="currency"
-                currency={cabinet?.currency}
-              /> 
-              <KPICard
-                title={"Average Order Value"/*tInvoicing('dashboard.average_order_value')*/}
-                value={stats.financialMetrics.averageOrderValue}
-                isLoading={isLoading}
-                format="currency"
-                currency={cabinet?.currency}
-              /> 
-            </CardContent>
-          </Card>
           {/* Carte Process Metrics */}
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-3 text-xl font-semibold">
+              <CardTitle className="flex items-center gap-3 text-xl font-semibold">
                 <Cog className="w-6 h-6" />
-                {"Process Metrics"/*tInvoicing('dashboard.process_metrics')*/}
-              </CardDescription>
+                {tInvoicing('dashboard.statistic.process_metrics')}
+              </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {stats.financialMetrics.overduePayments !== 0 && (
                 <KPICard
-                  title={"OverDue Payments"/*tInvoicing('dashboard.overdue_payments')*/}
+                  title={tInvoicing('dashboard.statistic.overdue_payments')}
                   value={stats.financialMetrics.overduePayments}
                   isLoading={isLoading}
-                  format="currency"
-                  currency={cabinet?.currency}
-                  className="bg-red-400/50 dark:bg-red-400/50"
+                  format="number"
+                  className=" bg-red-400/50 dark:bg-red-400/50"
                 />
               )}
               <KPICard
-                title={"Quotation To Invoice Rate"/*tInvoicing('dashboard.quotation_to_invoice_rate')*/}
+                title={tInvoicing('dashboard.statistic.quotation_to_invoice_rate')}
                 value={stats.processMetrics.quotationToInvoice}
                 isLoading={isLoading}
                 format="percentage"
               />
               <KPICard
-                title={"Quotation To Invoice Time "/*tInvoicing('dashboard.quotation_to_invoice_time')*/}
+                title={tInvoicing('dashboard.statistic.quotation_to_invoice_time')}
                 value={stats.processMetrics.quotationToInvoiceTime}
                 isLoading={isLoading}
                 format="days"
                 icon={<Clock className="w-4 h-4" />}
               /> 
               <KPICard
-                title={"Invoice To Payment Time"/*tInvoicing('dashboard.invoice_to_payment_time')*/}
+                title={tInvoicing('dashboard.statistic.invoice_to_payment_time')}
                 value={stats.processMetrics.invoiceToPaymentTime}
                 isLoading={isLoading}
                 format="days"
@@ -270,38 +279,46 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
             </CardContent>
           </Card>
 
+
+
           {/** Status Stats */}
           <Card>
             <CardHeader>
               <CardTitle>
-                {tInvoicing(`dashboard.status_statistics_${statusFilter}`)}
+              {{
+                '7days': tInvoicing('dashboard.status_charts.weekly_status'),
+                '30days': tInvoicing('dashboard.status_charts.monthly_status'),
+                '3months': tInvoicing('dashboard.status_charts.quarterly_status'),
+                'all': tInvoicing('dashboard.status_charts.historical_status'),
+              }[period]}              
               </CardTitle>
               <CardDescription>
-              <div className="flex gap-2">
-  <Button
-    variant={statusFilter === 'quotations' ? 'default' : 'outline'}
-    onClick={() => setStatusFilter('quotations')}
-  >
-    {tInvoicing('dashboard.statistic.quotations')}
-  </Button>
-  <Button
-    variant={statusFilter === 'invoices' ? 'default' : 'outline'}
-    onClick={() => setStatusFilter('invoices')}
-  >
-    {tInvoicing('dashboard.statistic.invoices')}
-  </Button>
-</div>
+              <div className="flex gap-2 flex-wrap m-5">
+                  <Button
+                    key="quotations"
+                    variant={statusFilter === 'quotations' ? 'default' : 'outline'}
+                    onClick={() => setStatusFilter('quotations')}
+                    className={statusFilter === 'quotations' ?  `border border-teal-400 bg-teal-400 hover:bg-teal-300
+                      hover:text-slate-900 dark:border-teal-400 dark:bg-teal-400 dark:hover:bg-teal-300
+                       dark:hover:text-teal-50 min-w-[100px]`:"min-w-[100px]"}             
+                  >
+                    {tInvoicing('quotation.plural')}
+                  </Button>
+                  <Button
+                    key="invoices"
+                    variant={statusFilter === 'invoices' ? 'default' : 'outline'}
+                    onClick={() => setStatusFilter('invoices')}
+                    className={statusFilter === 'invoices' ? `border border-blue-400 bg-blue-400 hover:bg-blue-300
+                      hover:text-slate-900 dark:border-blue-400 dark:bg-blue-400 dark:hover:bg-blue-300
+                       dark:hover:text-blue-50 min-w-[100px]`:"min-w-[100px]"}                  >
+                    {tInvoicing('invoice.plural')}
+                  </Button>
+                </div>
 
               </CardDescription>
             </CardHeader>
             <CardContent className="h-96">
-              {statusData ? (
                 <HorizontalBarChart data={statusData} />
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <p>{tCommon('no_data_available')}</p>
-                </div>
-              )}
             </CardContent>
           </Card>
 
@@ -310,37 +327,13 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
         </div>
 
         {/* Colonne droite - Recent Activities */}
-        <div className="space-y-4">
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="w-5 h-5" />
-                {tInvoicing('dashboard.recent_activities')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentActivities.map((activity) => (
-                  <div key={activity.id} className="flex items-start gap-3 pb-3 border-b">
-                    <div className="bg-blue-100 dark:bg-blue-900 p-2 rounded-full">
-                      <Activity className="w-4 h-4 text-blue-600 dark:text-blue-300" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium">{activity.action}</div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
-                        {activity.vendor} • {activity.date}
-                      </div>
-                    </div>
-                    <div className="font-semibold">
-                      {cabinet?.currency?.symbol || ''}{activity.amount.toLocaleString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+        <RecentActivitiesList
+        recentActivities={recentActivities}
+        recentActivitiesFilter={recentActivitiesFilter}
+        setRecentActivitiesFilter={setRecentActivitiesFilter}
+        use="buying"
+        />
 
-        </div>
       </div>
     </div>
   );

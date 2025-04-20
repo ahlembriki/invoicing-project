@@ -42,7 +42,6 @@ import { BuyingInvoiceControlSection } from './form/InvoiceControlSection';
 import useTaxWithholding from '@/hooks/content/useTaxWitholding';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
-import useInvoiceRangeDates from '@/hooks/content/useBuyingInvoiceRangeDates';
 import { BUYING_QUOTATION_STATUS } from '@/types/quotations/buying-quotation';
 import { InvoiceReferenceDocument } from './form/InvoiceReferenceDocument';
 
@@ -125,7 +124,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.INVOICE
   );
-  const { dateRange, isFetchInvoiceRangePending } = useInvoiceRangeDates(invoiceManager.id);
   const fetching =
     isFetchPending ||
     isFetchFirmsPending ||
@@ -135,7 +133,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     isFetchDefaultConditionPending ||
     isFetchQuotationPending ||
     isFetchTaxWithholdingsPending ||
-    isFetchInvoiceRangePending ||
     !commonReady ||
     !invoicingReady;
   const { value: debounceFetching } = useDebounce<boolean>(fetching, 500);
@@ -327,7 +324,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       totalRetained: undefined
     };
 
-    const validation = await api.buyingInvoice.validate(invoice, dateRange);
+    const validation = await api.buyingInvoice.validate(invoice);
     if (validation.message) {
       toast.error(validation.message, { position: validation.position || 'bottom-right' });
     } else {

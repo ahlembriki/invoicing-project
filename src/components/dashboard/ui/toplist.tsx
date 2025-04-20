@@ -2,12 +2,16 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Skeleton } from '../../ui/skeleton';
 import { Currency } from '@/types';
+import { useTranslation } from 'react-i18next';
+import router from "next/router";
+
 interface TopListProps {
   title: string;
-  items?: Array<{ name: string; amount: number }>;
+  items?: Array<{id:number; name: string; amount: number }>;
   isLoading: boolean;
   maxItems?: number;
   currency?:Currency
+  use:'firm'| 'interlocutor'
 }
 
 export const TopList: React.FC<TopListProps> = ({ 
@@ -16,12 +20,20 @@ export const TopList: React.FC<TopListProps> = ({
   isLoading,
   maxItems = 5 ,
   currency,
+  use
 }) => {
   // Fonction de formatage réutilisable
   const formatCurrency = (value: number) => {
     return `${value.toFixed(currency?.digitAfterComma)} ${currency?.symbol}`;
 
   };
+      const { t: tInvoicing } = useTranslation('invoicing');
+
+      const handleClick=(index:number)=>{
+        router.push(`contacts/${use}/${index}/overview/`);
+
+    }
+  
   return (
     <Card className="h-full">
       <CardHeader>
@@ -35,11 +47,13 @@ export const TopList: React.FC<TopListProps> = ({
             ))}
           </div>
         ) : (
-          <div className="space-y-3">
-            {items?.slice(0, maxItems).map((item, index) => (
+          <div 
+          className="space-y-3 p-2  text-sm  rounded-md transition-colors  dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-700 "          >
+            {items?.slice(0, maxItems).map((item) => (
               <div 
-                key={`${title}-${index}`} 
+                key={`${title}-${item.id}`} 
                 className="flex justify-between items-center py-2"
+                onClick={()=>handleClick(item.id)}
               >
                 <span className="font-medium text-sm truncate max-w-[180px]">
                   {item.name}
@@ -53,7 +67,7 @@ export const TopList: React.FC<TopListProps> = ({
             
             {items?.length === 0 && (
               <div className="text-center text-sm text-muted-foreground py-4">
-                Aucune donnée disponible
+                {tInvoicing('no_data_found')}
               </div>
             )}
           </div>

@@ -35,6 +35,8 @@
       "type": "Firm Type",
       "website": "Website"
     },
+    "client":"Client",
+    "supplier":"Supplier",
     "card_description": "This section offers a comprehensive and structured overview of all firm, ensuring clarity and ease of access.",
     "errors": {
       "empty_entreprise_name": "Firm name is required",

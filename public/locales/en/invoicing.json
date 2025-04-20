@@ -2,6 +2,7 @@
   "common": {
     "firm_not_there": "Can't find what you're looking for? Add a firm from here."
   },
+  "no_data_found":"No Data Found",
   "withholding": {
     "card_description": "This section provides a clear and organized view of all your witholdings.",
     "singular": "Withholding",
@@ -218,7 +219,23 @@
       "sales": "Sales",
       "purchases": "Purchases",
       "dpo": "Days Payable Outstanding",
-      "dso": "Days Sales Outstanding"
+      "dso": "Days Sales Outstanding",
+      "financial_metrics":"Financial Metrics",
+      "total_discount":"Total Discount",
+      "total_tax":"Total Tax",
+      "total_withholding":"Total Withholding",
+      "average_order_value":"Average Order Value",
+      "average_basket": "Average Basket",
+      "process_metrics":"Process Metrics",
+      "overdue_payments":"Overdue Payments",
+      "quotation_to_invoice_rate":"Quotation To Invoice Rate",
+      "quotation_acceptance_rate":"Quotation Acceptance Rate",
+      "quotation_rejection_rate":"Quotation Rejection Rate",
+      "client_rentention_rate":"Client Rentention Rate",
+      "quotation_to_invoice_time":"Quotation To Invoice Time",
+      "invoice_to_payment_time":"Invoice To Payment Time"
+
+
     },
     "charts": {
       "amount": "Amount",
@@ -230,6 +247,31 @@
       "quarterly_flow": "Quarterly Flow",
       "historical_flow": "Historical Flow",
       "flux": "Flux"
+    },
+
+    "summary_charts":{
+      "weekly_summary": "Weekly Summary",
+      "monthly_summary": "Monthly Summary",
+      "quarterly_summary": "Quarterly Summary",
+      "historical_summary": "Historical Symmary",
+      "document_count":"Document Count"
+    },
+    "status_charts":{
+      "weekly_status": "Weekly Status Distribution",
+      "monthly_status": "Monthly Status Distribution",
+      "quarterly_status": "Quarterly Status Distribution",
+      "historical_status": "Historical Status Distribution"
+
+    },
+    "recente_activities":{
+      "title":"Recent Activities",
+      "sequential":"Sequential",
+      "total":"Total",
+      "date":"Date",
+      "status":"Status",
+      "firm":"Firm",
+      "amount":"Amount",
+      "mode":"Payment mode"
     }
   }
 }

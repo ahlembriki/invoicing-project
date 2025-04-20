@@ -22,7 +22,7 @@ interface MainDashboardProps {
 export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
-  const { t: tInv } = useTranslation('invoicing');
+  const { t: tInvoicing } = useTranslation('invoicing');
   const { setRoutes } = useBreadcrumb();
   const { cabinet, isFetchCabinetPending } = useCabinet();
   const [period, setPeriod] = useState<string>('30days');
@@ -48,26 +48,26 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
   const stats = useMemo(() => statsResp || api.stats.globalFactory(), [statsResp]);
 
   const periodButtons = [
-    { value: '7days', label: tInv('dashboard.filters.7_days') },
-    { value: '30days', label: tInv('dashboard.filters.30_days') },
-    { value: '3months', label: tInv('dashboard.filters.3_months') },
-    { value: 'all', label: tInv('dashboard.filters.history') },
+    { value: '7days', label: tInvoicing('dashboard.filters.7_days') },
+    { value: '30days', label: tInvoicing('dashboard.filters.30_days') },
+    { value: '3months', label: tInvoicing('dashboard.filters.3_months') },
+    { value: 'all', label: tInvoicing('dashboard.filters.history') },
   ];
 
   const fluxSeries: Series[] = useMemo(() => [
     {
-      label: tInv('dashboard.statistic.sales'),
+      label: tInvoicing('dashboard.statistic.sales'),
       data: stats.salesMonthlyFlux.map(m => ({ date: m.month, value: m.amount })),
       borderColor: 'rgb(75,192,192)',
       backgroundColor: 'rgba(75,192,192,0.5)',
     },
     {
-      label: tInv('dashboard.statistic.purchases'),
+      label: tInvoicing('dashboard.statistic.purchases'),
       data: stats.purchasesMonthlyFlux.map(m => ({ date: m.month, value: m.amount })),
       borderColor: 'rgb(255,99,132)',
       backgroundColor: 'rgba(255,99,132,0.5)',
     },
-  ], [stats, tInv]);
+  ], [stats, tInvoicing]);
 
 
   return (
@@ -88,11 +88,11 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-        <KPICard title={tInv('dashboard.statistic.total_income')} value={stats.totalIncome} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInv('dashboard.statistic.total_expenses')} value={stats.totalExpenses} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInv('dashboard.statistic.net_profit')} value={stats.netProfit} isLoading={isLoading} format="currency" currency={cabinet?.currency} className={stats.netProfit < 0 ? "bg-red-400/50 dark:bg-red-400/50": ''} />
-        <KPICard title={tInv('dashboard.statistic.net_margin')} value={stats.netMargin} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
-        <KPICard title={tInv('dashboard.statistic.roi')} value={stats.roi} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
+        <KPICard title={tInvoicing('dashboard.statistic.total_income')} value={stats.totalIncome} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
+        <KPICard title={tInvoicing('dashboard.statistic.total_expenses')} value={stats.totalExpenses} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
+        <KPICard title={tInvoicing('dashboard.statistic.net_profit')} value={stats.netProfit} isLoading={isLoading} format="currency" currency={cabinet?.currency} className={stats.netProfit < 0 ? "bg-red-400/50 dark:bg-red-400/50": ''} />
+        <KPICard title={tInvoicing('dashboard.statistic.net_margin')} value={stats.netMargin} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
+        <KPICard title={tInvoicing('dashboard.statistic.roi')} value={stats.roi} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
@@ -100,10 +100,10 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
           <CardHeader>
             <CardTitle>
               {{
-                '7days': tInv('dashboard.charts.weekly_flow'),
-                '30days': tInv('dashboard.charts.monthly_flow'),
-                '3months': tInv('dashboard.charts.quarterly_flow'),
-                'all': tInv('dashboard.charts.historical_flow'),
+                '7days': tInvoicing('dashboard.charts.weekly_flow'),
+                '30days': tInvoicing('dashboard.charts.monthly_flow'),
+                '3months': tInvoicing('dashboard.charts.quarterly_flow'),
+                'all': tInvoicing('dashboard.charts.historical_flow'),
               }[period]}
             </CardTitle>
           </CardHeader>
@@ -112,16 +112,16 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
           </CardContent>
         </Card>
         <div className="flex flex-col gap-6">
-          <TopList title={tInv('dashboard.statistic.top_clients')} items={stats.topClients} isLoading={isLoading} currency={cabinet?.currency} />
-          <TopList title={tInv('dashboard.statistic.top_suppliers')} items={stats.topSuppliers} isLoading={isLoading} currency={cabinet?.currency} />
+          <TopList title={tInvoicing('dashboard.statistic.top_clients')} items={stats.topClients} isLoading={isLoading} currency={cabinet?.currency} use='firm'/>
+          <TopList title={tInvoicing('dashboard.statistic.top_suppliers')} items={stats.topSuppliers} isLoading={isLoading} currency={cabinet?.currency} use='firm'/>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <KPICard title={tInv('dashboard.statistic.total_payable')} value={stats.payableAmount} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInv('dashboard.statistic.total_receivable')} value={stats.receivableAmount} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInv('dashboard.statistic.dpo')} value={stats.dpo} isLoading={isLoading} format="days" />
-        <KPICard title={tInv('dashboard.statistic.dso')} value={stats.dso} isLoading={isLoading} format="days" />
+        <KPICard title={tInvoicing('dashboard.statistic.total_payable')} value={stats.payableAmount} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
+        <KPICard title={tInvoicing('dashboard.statistic.total_receivable')} value={stats.receivableAmount} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
+        <KPICard title={tInvoicing('dashboard.statistic.dpo')} value={stats.dpo} isLoading={isLoading} format="days" />
+        <KPICard title={tInvoicing('dashboard.statistic.dso')} value={stats.dso} isLoading={isLoading} format="days" />
       </div>
     </div>
   );

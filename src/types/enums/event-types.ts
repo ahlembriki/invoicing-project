@@ -24,44 +24,47 @@ export enum EVENT_TYPE {
   INTERLOCUTOR_PROMOTED = 'interlocutor_promoted',
 
 //Selling Quotation
-SELLING_QUOTATION_CREATED = 'quotation_created',
-SELLING_QUOTATION_UPDATED = 'quotation_updated',
-SELLING_QUOTATION_DELETED = 'quotation_deleted',
-SELLING_QUOTATION_PRINTED = 'quotation_printed',
-SELLING_QUOTATION_INVOICED = 'quotation_invoiced',
-SELLING_QUOTATION_DUPLICATED = 'quotation_duplicated',
+SELLING_QUOTATION_CREATED = 'selling_quotation_created',
+SELLING_QUOTATION_UPDATED = 'selling_quotation_updated',
+SELLING_QUOTATION_DELETED = 'selling_quotation_deleted',
+SELLING_QUOTATION_PRINTED = 'selling_quotation_printed',
+SELLING_QUOTATION_INVOICED = 'selling_quotation_invoiced',
+SELLING_QUOTATION_DUPLICATED = 'selling_quotation_duplicated',
 
 //Selling Invoice
-SELLING_INVOICE_CREATED = 'invoice_created',
-SELLING_INVOICE_UPDATED = 'invoice_updated',
-SELLING_INVOICE_DELETED = 'invoice_deleted',
-SELLING_INVOICE_PRINTED = 'invoice_printed',
-SELLING_INVOICE_DUPLICATED = 'invoice_duplicated',
+SELLING_INVOICE_CREATED = 'selling_invoice_created',
+SELLING_INVOICE_UPDATED = 'selling_invoice_updated',
+SELLING_INVOICE_DELETED = 'selling_invoice_deleted',
+SELLING_INVOICE_PRINTED = 'selling_invoice_printed',
+SELLING_INVOICE_DUPLICATED = 'selling_invoice_duplicated',
 
 //Selling Payment
-SELLING_PAYMENT_CREATED = 'payment_created',
-SELLING_PAYMENT_UPDATED = 'payment_updated',
-SELLING_PAYMENT_DELETED = 'payment_deleted',
+SELLING_PAYMENT_CREATED = 'selling_payment_created',
+SELLING_PAYMENT_UPDATED = 'selling_payment_updated',
+SELLING_PAYMENT_DELETED = 'selling_payment_deleted',
+SELLING_PAYEMENT_PRINTED = 'selling_payment_printed',
+
 
 //buying Quotation
-buying_QUOTATION_CREATED = 'quotation_created',
-buying_QUOTATION_UPDATED = 'quotation_updated',
-buying_QUOTATION_DELETED = 'quotation_deleted',
-buying_QUOTATION_PRINTED = 'quotation_printed',
-buying_QUOTATION_INVOICED = 'quotation_invoiced',
-buying_QUOTATION_DUPLICATED = 'quotation_duplicated',
+BUYING_QUOTATION_CREATED = 'buying_quotation_created',
+BUYING_QUOTATION_UPDATED = 'buying_quotation_updated',
+BUYING_QUOTATION_DELETED = 'buying_quotation_deleted',
+BUYING_QUOTATION_PRINTED = 'buying_quotation_printed',
+BUYING_QUOTATION_INVOICED = 'buying_quotation_invoiced',
+BUYING_QUOTATION_DUPLICATED = 'buying_quotation_duplicated',
 
 //buying Invoice
-buying_INVOICE_CREATED = 'invoice_created',
-buying_INVOICE_UPDATED = 'invoice_updated',
-buying_INVOICE_DELETED = 'invoice_deleted',
-buying_INVOICE_PRINTED = 'invoice_printed',
-buying_INVOICE_DUPLICATED = 'invoice_duplicated',
+BUYING_INVOICE_CREATED = 'buying_invoice_created',
+BUYING_INVOICE_UPDATED = 'buying_invoice_updated',
+BUYING_INVOICE_DELETED = 'buying_invoice_deleted',
+BUYING_INVOICE_PRINTED = 'buying_invoice_printed',
+BUYING_INVOICE_DUPLICATED = 'buying_invoice_duplicated',
 
 //buying Payment
-buying_PAYMENT_CREATED = 'payment_created',
-buying_PAYMENT_UPDATED = 'payment_updated',
-buying_PAYMENT_DELETED = 'payment_deleted',
+BUYING_PAYMENT_CREATED = 'buying_payment_created',
+BUYING_PAYMENT_UPDATED = 'buying_payment_updated',
+BUYING_PAYMENT_DELETED = 'buying_payment_deleted',
+BUYING_PAYEMENT_PRINTED = 'buying_payment_printed',
 
   //Content
   ACTIVITY_CREATED = 'activity_created',

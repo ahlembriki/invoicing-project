@@ -15,9 +15,10 @@ import { useTranslation } from 'react-i18next';
 import { Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { usePaymentActions } from './ActionsContext';
 import { usePaymentManager } from '../hooks/usePaymentManager';
+import { BuyingPayment } from '@/types/payments/buying-payment';
 
 interface DataTableRowActionsProps {
-  row: Row<BuyingInvoice>;
+  row: Row<BuyingPayment>;
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {

@@ -21,8 +21,9 @@ export default function Page() {
   ];
 
   return (
-    <FirmDetails firmId={id}>
-      <InterlocutorEmbeddedMain firmId={parseInt(id)} routes={routes} />
-    </FirmDetails>
+     <FirmDetails firmId={id} >
+      <InterlocutorEmbeddedMain  firmId={+id} routes={routes}/>
+      </FirmDetails>
+
   );
 }

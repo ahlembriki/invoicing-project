@@ -24,9 +24,11 @@ export default function Page() {
   ];
 
   return (
-    <FirmDetails firmId={id}>
+
+     <FirmDetails firmId={id} >
       <FirmBankAccountMain  firmId={+id} routes={routes}/>
-    </FirmDetails>
+
+     </FirmDetails> 
      
 
   );

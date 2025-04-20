@@ -2,6 +2,7 @@
   "common": {
     "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici."
   },
+  "no_data_found":"Aucune Donné est trouvée",
 
   "withholding": {
     "card_description": "Cette section fournit une vue claire et organisée de tous vos Retenus à la source.",
@@ -195,44 +196,82 @@
     "tax_withholding_select_placeholder": "Choisissez une retenue à la source"
   },
   "dashboard": {
-    "submenu": {
-      "selling": "Vente",
-      "buying": "Achat",
-      "main": "Accueil"
-    },
-    "filters": {
-      "7_days": "7 jours",
-      "30_days": "30 jours",
-      "3_months": "3 mois",
-      "history": "Historique"
-    },
-    "statistic": {
-      "total_income": "Revenus Totaux",
-      "total_expenses": "Dépenses Totales",
-      "net_profit": "Bénéfice Net",
-      "net_margin": "Marge Nette",
-      "top_clients": "Meilleurs Clients",
-      "top_suppliers": "Meilleurs Fournisseurs",
-      "total_receivable": "Total à Recevoir",
-      "total_payable": "Total à Payer",
-      "roi": "Retour sur Investissement",
-      "sales": "Ventes",
-      "purchases": "Achats",
-      "dpo": "Délai de Paiement Fournisseur",
-      "dso": "Délai de Paiement Client"
-    },
-    "charts": {
-      "amount": "Montant",
-      "days": "Jours",
-      "day": "Jour",
-      "month": "Mois",
-      "monthly_flow": "Flux Mensuel",
-      "weekly_flow": "Flux Hebdomadaire",
-      "quarterly_flow": "Flux Trimestriel",
-      "historical_flow": "Flux Historique",
-      "flux": "Flux"
+  "submenu": {
+    "selling": "Ventes",
+    "buying": "Achats",
+    "main": "Accueil"
+  },
+  "filters": {
+    "7_days": "7 jours",
+    "30_days": "30 jours",
+    "3_months": "3 mois",
+    "history": "Historique"
+  },
+  "statistic": {
+    "total_income": "Revenu Total",
+    "total_expenses": "Dépenses Totales",
+    "net_profit": "Profit Net",
+    "net_margin": "Marge Nette",
+    "top_clients": "Meilleurs Clients",
+    "top_suppliers": "Meilleurs Fournisseurs",
+    "total_receivable": "Total des Créances",
+    "total_payable": "Total des Dettes",
+    "roi": "Retour sur Investissement",
+    "sales": "Ventes",
+    "purchases": "Achats",
+    "dpo": "Délai Moyen de Paiement",
+    "dso": "Délai Moyen de Recouvrement",
+    "financial_metrics": "Indicateurs Financiers",
+    "total_discount": "Remise Totale",
+    "total_tax": "Taxe Totale",
+    "total_withholding": "Retenue Totale",
+    "average_order_value": "Valeur Moyenne des Commandes",
+    "average_basket": "Valeur Moyenne des Paniers",
+    "process_metrics": "Indicateurs de Processus",
+    "overdue_payments": "Paiements en Retard",
+    "quotation_to_invoice_rate": "Taux Devis vers Facture",
+    "quotation_acceptance_rate": "Taux d'acceptation des devis",
+    "quotation_rejection_rate": "Taux de rejet des devis",
+    "client_rentention_rate": "Taux de rétention client",
 
-    }
-    
-  }
+    "quotation_to_invoice_time": "Délai Devis vers Facture",
+    "invoice_to_payment_time": "Délai Facture vers Paiement"
+  },
+  "charts": {
+    "amount": "Montant",
+    "days": "Jours",
+    "day": "Jour",
+    "month": "Mois",
+    "monthly_flow": "Flux Mensuel",
+    "weekly_flow": "Flux Hebdomadaire",
+    "quarterly_flow": "Flux Trimestriel",
+    "historical_flow": "Flux Historique",
+    "flux": "Flux"
+  },
+  "summary_charts": {
+    "weekly_summary": "Résumé Hebdomadaire",
+    "monthly_summary": "Résumé Mensuel",
+    "quarterly_summary": "Résumé Trimestriel",
+    "historical_summary": "Résumé Historique",
+    "document_count": "Nombre de Documents"
+  },
+  "status_charts": {
+    "weekly_status": "Distribution Hebdomadaire des Statuts",
+    "monthly_status": "Distribution Mensuelle des Statuts",
+    "quarterly_status": "Distribution Trimestrielle des Statuts",
+    "historical_status": "Distribution Historique des Statuts"
+  },
+  "recente_activities": {
+  "title": "Activités Récentes",
+  "sequential": "Séquentiel",
+  "total": "Total",
+  "date": "Date",
+  "status": "Statut",
+  "firm": "Entreprise",
+  "amount": "Montant",
+  "mode": "Mode de Paiement"
+}
+
+}
+
 }

@@ -9,12 +9,15 @@ import useRole from '../../../../hooks/content/useRole';
 import { Trans } from '@/components/Trans';
 import usePayment from '@/hooks/content/usePayement';
 import useActivity from '@/hooks/content/useActivity';
+import useBuyingQuotation from '@/hooks/content/useBuyingQuotation';
+import useBuyingInvoice from '@/hooks/content/useBuyingInvoice';
+import useBuyingPayment from '@/hooks/content/useBuyingPayement';
 
 export const useLogTranslator = (log: Log) => {
   const { user } = useUser(log.userId);
 
   //condition Related entity
-  //User --------------------------------------------------------------------------------------------
+  //--------------------------------------------------User
   const crUser = [
     EVENT_TYPE.USER_CREATED,
     EVENT_TYPE.USER_UPDATED,
@@ -25,7 +28,7 @@ export const useLogTranslator = (log: Log) => {
     crUser
   );
 
-  //User --------------------------------------------------------------------------------------------
+  //---------------------------------------------------Role
   const crRole = [
     EVENT_TYPE.ROLE_CREATED,
     EVENT_TYPE.ROLE_UPDATED,
@@ -36,7 +39,7 @@ export const useLogTranslator = (log: Log) => {
     crUser
   );
 
-  //Firm --------------------------------------------------------------------------------------------
+  //---------------------------------------------------Firm
   const crFirm = [
     EVENT_TYPE.FIRM_CREATED,
     EVENT_TYPE.FIRM_UPDATED,
@@ -47,7 +50,7 @@ export const useLogTranslator = (log: Log) => {
     crFirm
   );
 
-  //Interlocutor ------------------------------------------------------------------------------------
+  //---------------------------------------------------Interlocutotr
   //Regular
   const crInterlocutor = [
     EVENT_TYPE.INTERLOCUTOR_CREATED,
@@ -74,7 +77,7 @@ export const useLogTranslator = (log: Log) => {
     isFetchFirmPending: isFetchFirmPendingInterlocutorCrInterlocutorPromoted
   } = useFirm(log.logInfo?.firmId, crInterlocutor || crInterlocutorPromoted);
 
-  //quotation --------------------------------------------------------------------------------------
+  //---------------------------------------------------Selling Quotation
   //Regular
   const crQuotation = [
     EVENT_TYPE.SELLING_QUOTATION_CREATED,
@@ -109,11 +112,49 @@ export const useLogTranslator = (log: Log) => {
     isFetchQuotationPending: isFetchQuotationPendingDuplicateCrQuotationDuplicated
   } = useQuotation(log.logInfo?.duplicateId, crQuotationDuplicated && !!log.logInfo?.duplicateId);
 
-  //invoice ----------------------------------------------------------------------------------------
+
+
+  //---------------------------------------------------Buying Quotation
+  //Regular
+  const crBuyingQuotation = [
+    EVENT_TYPE.BUYING_QUOTATION_CREATED,
+    EVENT_TYPE.BUYING_QUOTATION_UPDATED,
+    EVENT_TYPE.BUYING_QUOTATION_DELETED,
+    EVENT_TYPE.BUYING_QUOTATION_PRINTED
+  ].includes(log.event!);
+  const {
+    quotation: QuotationCrBuyingQuotation,
+    isFetchQuotationPending: isFetchQuotationPendingCrBuyingQuotation
+  } = useBuyingQuotation(log.logInfo?.id, crBuyingQuotation);
+
+  //Invoiced
+  const crBuyingQuotationInvoiced = [EVENT_TYPE.BUYING_QUOTATION_INVOICED].includes(log.event!);
+  const {
+    quotation: quotationCrBuyingQuotationInvoice,
+    isFetchQuotationPending: isFetchQuotationPendingCrBuyingQuotationInvoiced
+  } = useBuyingQuotation(log.logInfo?.quotationId, crBuyingQuotationInvoiced && !!log.logInfo?.quotationId);
+  const {
+    invoice: invoiceCrBuyingQuotationInvoice,
+    isFetchInvoicePending: isFetchInvoicePendingCrBuyingInvoiceInvoiced
+  } = useBuyingInvoice(log.logInfo?.invoiceId, crBuyingQuotationInvoiced && !!log.logInfo?.invoiceId);
+
+  //Duplicated
+  const crBuyingQuotationDuplicated = [EVENT_TYPE.BUYING_QUOTATION_DUPLICATED].includes(log.event!);
+  const {
+    quotation: originalCrBuyingQuotationDuplicated,
+    isFetchQuotationPending: isFetchQuotationPendingOriginalCrBuyingQuotationDuplicated
+  } = useBuyingQuotation(log.logInfo?.id, crBuyingQuotationDuplicated && !!log.logInfo?.id);
+  const {
+    quotation: duplicateCrBuyingQuotationDuplicated,
+    isFetchQuotationPending: isFetchQuotationPendingDuplicateCrBuyingQuotationDuplicated
+  } = useBuyingQuotation(log.logInfo?.duplicateId, crBuyingQuotationDuplicated && !!log.logInfo?.duplicateId);
+
+  //---------------------------------------------------Selling Invoice
   const crInvoice = [
     EVENT_TYPE.SELLING_INVOICE_CREATED,
     EVENT_TYPE.SELLING_INVOICE_UPDATED,
-    EVENT_TYPE.SELLING_INVOICE_DELETED
+    EVENT_TYPE.SELLING_INVOICE_DELETED,
+    EVENT_TYPE.SELLING_INVOICE_PRINTED,
   ].includes(log.event!);
   const { invoice: InvoiceCrInvoice, isFetchInvoicePending: isFetchInvoicePendingCrInvoice } =
     useInvoice(log.logInfo?.id, crInvoice);
@@ -128,15 +169,49 @@ export const useLogTranslator = (log: Log) => {
     isFetchInvoicePending: isFetchInvoicePendingDuplicateCrInvoiceDuplicated
   } = useInvoice(log.logInfo?.duplicateId, crInvoiceDuplicated && !!log.logInfo?.duplicateId);
 
-  //payment ----------------------------------------------------------------------------------------
+
+  //---------------------------------------------------Buying Invoice
+  const crBuyingInvoice = [
+    EVENT_TYPE.BUYING_INVOICE_CREATED,
+    EVENT_TYPE.BUYING_INVOICE_UPDATED,
+    EVENT_TYPE.BUYING_INVOICE_DELETED,
+    EVENT_TYPE.BUYING_INVOICE_PRINTED,
+  ].includes(log.event!);
+  const { invoice: InvoiceCrBuyingInvoice, isFetchInvoicePending: isFetchInvoicePendingCrBuyingInvoice } =
+    useBuyingInvoice(log.logInfo?.id, crBuyingInvoice);
+  //Duplicated
+  const crBuyingInvoiceDuplicated = [EVENT_TYPE.BUYING_INVOICE_DUPLICATED].includes(log.event!);
+  const {
+    invoice: originalCrBuyingInvoiceDuplicated,
+    isFetchInvoicePending: isFetchInvoicePendingOriginalCrBuyingInvoiceDuplicated
+  } = useBuyingInvoice(log.logInfo?.id, crBuyingInvoiceDuplicated && !!log.logInfo?.id);
+  const {
+    invoice: duplicateCrBuyingInvoiceDuplicated,
+    isFetchInvoicePending: isFetchInvoicePendingDuplicateCrBuyingInvoiceDuplicated
+  } = useBuyingInvoice(log.logInfo?.duplicateId, crBuyingInvoiceDuplicated && !!log.logInfo?.duplicateId);
+
+  //---------------------------------------------------Selling Payment
   const crPayment = [
     EVENT_TYPE.SELLING_PAYMENT_CREATED,
     EVENT_TYPE.SELLING_PAYMENT_UPDATED,
-    EVENT_TYPE.SELLING_PAYMENT_DELETED
+    EVENT_TYPE.SELLING_PAYMENT_DELETED,
+    EVENT_TYPE.SELLING_PAYEMENT_PRINTED
   ].includes(log.event!);
 
   const { payment: paymentCrPayment, isFetchPaymentPending: isFetchPaymentPendingCrPayment } =
     usePayment(log.logInfo?.id, crPayment);
+
+  
+  //---------------------------------------------------Buying Payment
+  const crBuyingPayment = [
+    EVENT_TYPE.BUYING_PAYMENT_CREATED,
+    EVENT_TYPE.BUYING_PAYMENT_UPDATED,
+    EVENT_TYPE.BUYING_PAYMENT_DELETED,
+    EVENT_TYPE.BUYING_PAYEMENT_PRINTED
+  ].includes(log.event!);
+
+  const { payment: paymentCrBuyingPayment, isFetchPaymentPending: isFetchPaymentPendingCrBuyingPayment } =
+    useBuyingPayment(log.logInfo?.id, crBuyingPayment);
 
   //activty ----------------------------------------------------------------------------------------
   const crActivity = [
@@ -149,6 +224,8 @@ export const useLogTranslator = (log: Log) => {
     useActivity(log.logInfo?.id, crActivity);
 
   //Logic ------------------------------------------------------------------------------------------
+
+  //---------------------------------User
   if (crUser) {
     return (
       <Trans
@@ -161,7 +238,9 @@ export const useLogTranslator = (log: Log) => {
         isPending={isFetchUserPendingCrUser}
       />
     );
-  } else if (crRole) {
+  }
+  //---------------------------------Role
+  else if (crRole) {
     return (
       <Trans
         ns="logger"
@@ -173,7 +252,9 @@ export const useLogTranslator = (log: Log) => {
         isPending={isFetchRolePendingCrRole}
       />
     );
-  } else if (crFirm)
+  }
+//---------------------------------Firm
+  else if (crFirm)
     return (
       <Trans
         ns="logger"
@@ -185,6 +266,7 @@ export const useLogTranslator = (log: Log) => {
         isPending={isFetchFirmPendingCrFirm}
       />
     );
+  //--------------------------------Interlocutor
   else if (crInterlocutor) {
     return (
       <Trans
@@ -216,7 +298,9 @@ export const useLogTranslator = (log: Log) => {
         }
       />
     );
-  } else if (crQuotation) {
+  }
+  //------------------------Selling Quotation
+  else if (crQuotation) {
     return (
       <Trans
         ns="logger"
@@ -259,7 +343,54 @@ export const useLogTranslator = (log: Log) => {
         }
       />
     );
-  } else if (crInvoice) {
+  }
+  //--------------------Buying Quotation
+  else if (crBuyingQuotation) {
+    return (
+      <Trans
+        ns="logger"
+        i18nKey={`events.${log.event}`}
+        values={{
+          quotation_seq: QuotationCrBuyingQuotation?.sequential,
+          username: user?.username
+        }}
+        isPending={isFetchQuotationPendingCrBuyingQuotation}
+      />
+    );
+  } else if (crBuyingQuotationInvoiced) {
+    return (
+      <Trans
+        ns="logger"
+        i18nKey={`events.${log.event}${!log.logInfo.invoiceId ? '_marked' : ''}`}
+        values={{
+          quotation_seq: quotationCrBuyingQuotationInvoice?.sequential,
+          invoice_seq: invoiceCrBuyingQuotationInvoice?.sequential,
+          username: user?.username
+        }}
+        isPending={
+          isFetchQuotationPendingCrBuyingQuotationInvoiced || isFetchInvoicePendingCrBuyingInvoiceInvoiced
+        }
+      />
+    );
+  } else if (crBuyingQuotationDuplicated) {
+    return (
+      <Trans
+        ns="logger"
+        i18nKey={`events.${log.event}`}
+        values={{
+          quotation_seq: originalCrBuyingQuotationDuplicated?.sequential,
+          duplicate_seq: duplicateCrBuyingQuotationDuplicated?.sequential,
+          username: user?.username
+        }}
+        isPending={
+          isFetchQuotationPendingOriginalCrBuyingQuotationDuplicated ||
+          isFetchQuotationPendingDuplicateCrBuyingQuotationDuplicated
+        }
+      />
+    );
+  }
+  //----------------------- Selling Invoice
+  else if (crInvoice) {
     return (
       <Trans
         ns="logger"
@@ -287,7 +418,39 @@ export const useLogTranslator = (log: Log) => {
         }
       />
     );
-  } else if (crPayment) {
+  }
+    //----------------------- Buying Invoice
+    else if (crBuyingInvoice) {
+      return (
+        <Trans
+          ns="logger"
+          i18nKey={`events.${log.event}`}
+          values={{
+            invoice_seq: InvoiceCrBuyingInvoice?.sequential,
+            username: user?.username
+          }}
+          isPending={isFetchInvoicePendingCrBuyingInvoice}
+        />
+      );
+    } else if (crBuyingInvoiceDuplicated) {
+      return (
+        <Trans
+          ns="logger"
+          i18nKey={`events.${log.event}`}
+          values={{
+            invoice_seq: originalCrBuyingInvoiceDuplicated?.sequential,
+            duplicate_seq: duplicateCrBuyingInvoiceDuplicated?.sequential,
+            username: user?.username
+          }}
+          isPending={
+            isFetchInvoicePendingOriginalCrBuyingInvoiceDuplicated ||
+            isFetchInvoicePendingDuplicateCrBuyingInvoiceDuplicated
+          }
+        />
+      );
+    } 
+      //----------------------- Selling Payment
+    else if (crPayment) {
     return (
       <Trans
         ns="logger"
@@ -299,7 +462,22 @@ export const useLogTranslator = (log: Log) => {
         isPending={isFetchPaymentPendingCrPayment}
       />
     );
-  } else if (crActivity) {
+  } 
+  //----------------------- Buying Payment
+  else if (crBuyingPayment) {
+    return (
+      <Trans
+        ns="logger"
+        i18nKey={`events.${log.event}`}
+        values={{
+          payment_seq: `PAY-${paymentCrBuyingPayment?.id}`,
+          username: user?.username
+        }}
+        isPending={isFetchPaymentPendingCrBuyingPayment}
+      />
+    );
+  } 
+  else if (crActivity) {
     return (
       <Trans
         ns="logger"

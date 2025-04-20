@@ -56,56 +56,23 @@ export default function Page() {
     }
   };
 
-  return (
-<FirmDetails firmId={id}>
-      <div className="flex-none">
-      <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('invoice.singular')}</h3>
-      <p className="text-lg">{tInvoicing('invoice.card_description')}</p>
-    </div>
-    <Separator className="my-4 flex-none" />
-      <Accordion 
-        type="multiple"
-        value={openSections}
-        onValueChange={handleAccordionChange}
-        className={cn('mx-1 border-b')}
-      >
-          <AccordionItem value="selling">
-            <AccordionTrigger 
-              disabled={openSections.length > 0 && !openSections.includes('selling')}
-              className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-            >
-              <div className="flex gap-2 items-center">
-                <Label className="group-disabled:text-gray-400">
-                <div className='flex gap-2 items-center'><Package className="h-5 w-5" />{tContact("invoices.selling_invoices")}</div>
-                </Label>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="m-5">
-              <SellingInvoiceEmbeddedMain 
-                firmId={parseInt(id)} 
-                routes={routes}
-              />
-            </AccordionContent>
-          </AccordionItem>
-       <AccordionItem value="buying">
-        <AccordionTrigger
-          disabled={openSections.length > 0 && !openSections.includes('buying')}
-          className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-        >
-          <div className="flex gap-2 items-center">
-            <Label className="group-disabled:text-gray-400">
-            <div className='flex gap-2 items-center'><ShoppingCart className="h-5 w-5" />{tContact("invoices.buying_invoices")}</div>
-            </Label>
+   return (
+    <FirmDetails firmId={id} active={openSections[0]}>
+      {(active='client') => (
+        <>
+          <div className="flex-none">
+            <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('invoice.singular')}</h3>
+            <p className="text-lg">{tInvoicing('invoice.card_description')}</p>
           </div>
-        </AccordionTrigger>
-        <AccordionContent className="m-5">
-          <BuyingInvoiceEmbeddedMain 
-            firmId={parseInt(id)} 
-            routes={routes}
-          />
-        </AccordionContent>
-      </AccordionItem>
-      </Accordion>
+          <Separator className="my-4 flex-none" />
+          {active === 'client' && (
+            <SellingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+          )}
+          {active === 'supplier' && (
+            <BuyingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+          )}
+        </>
+      )}
     </FirmDetails>
-  );
+   );
 }

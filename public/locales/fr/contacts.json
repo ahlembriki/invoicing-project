@@ -35,6 +35,8 @@
       "type": "Type d'entreprise",
       "website": "Site Web"
     },
+    "client": "Client",
+    "supplier": "Fournisseur",
     "card_description": "Cette section offre un aperçu complet et structuré de l'ensemble des entreprises, garantissant clarté et facilité d'accès.",
     "errors": {
       "empty_entreprise_name": "Nom de de l'entreprise est obligatoire",

@@ -54,8 +54,8 @@ interface KPICardProps {
           {isLoading ? (
             <Skeleton className="h-8 w-3/4" />
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold">{formattedValue()}</span>
+            <div className="flex items-center gap-2 ">
+              <span className=" text-2xl font-bold">{formattedValue()}</span>
               {isPositive !== undefined && (
                 <span className={`text-sm ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
                   {isPositive ? '↑' : '↓'}

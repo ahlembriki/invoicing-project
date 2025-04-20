@@ -32,7 +32,6 @@ import useQuotationChoices from '@/hooks/content/useBuyingQuotationChoice';
 import useTaxWithholding from '@/hooks/content/useTaxWitholding';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
-import useInvoiceRangeDates from '@/hooks/content/useBuyingInvoiceRangeDates';
 import { InvoiceFinancialInformation } from './form/InvoiceFinancialInformation';
 import { InvoiceGeneralConditions } from './form/InvoiceGeneralConditions';
 import { InvoiceExtraOptions } from './form/InvoiceExtraOptions';
@@ -99,7 +98,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     DOCUMENT_TYPE.INVOICE
   );
   const { taxWithholdings, isFetchTaxWithholdingsPending } = useTaxWithholding();
-  const { dateRange, isFetchInvoiceRangePending } = useInvoiceRangeDates(invoiceManager.id);
 
 
   // Perform calculations when the financial information changes
@@ -194,7 +192,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     isCreatePending ||
     isFetchQuotationPending ||
     isFetchTaxWithholdingsPending ||
-    isFetchInvoiceRangePending ||
     !commonReady ||
     !invoicingReady;
   const { value: debounceLoading } = useDebounce<boolean>(loading, 500);
@@ -231,6 +228,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     }));
 
     const Buyinginvoice: CreateBuyingInvoiceDto = {
+      totalRetained:undefined,
       sequential: invoiceManager?.sequential,
       date: invoiceManager?.date?.toString(),
       dueDate: invoiceManager?.dueDate?.toString(),
@@ -267,7 +265,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
       referenceDocFile: invoiceManager?.referenceDocFile,
     };
 
-    const validation = await api.buyingInvoice.validate(Buyinginvoice, dateRange);
+    const validation = await api.buyingInvoice.validate(Buyinginvoice);
     if (validation.message) {
       toast.error(validation.message);
     } else {

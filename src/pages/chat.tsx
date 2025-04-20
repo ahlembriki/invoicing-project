@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useTheme } from 'next-themes';
-import { useBreadcrumb } from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/layout/BreadcrumbContext';
 import router from 'next/router';
+import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 
 
 const FullScreenChat = () => {

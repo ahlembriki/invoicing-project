@@ -38,6 +38,8 @@ export interface GetGlobalStatsDto {
       totalWithholding: number;
       averageBasket: number;
       overduePayments: number;
+      receivableAmount: number;  
+
     };
     processMetrics: {
       quotationToInvoice: number;
@@ -71,6 +73,8 @@ export interface GetGlobalStatsDto {
       totalWithholding: number;
       averageOrderValue: number;
       overduePayments: number;
+      payableAmount: number;
+
     };
     processMetrics: {
       quotationToInvoice:number;
@@ -95,7 +99,7 @@ export interface GetGlobalStatsDto {
   }
   
   interface TopEntity {
-    id: string;
+    id: number;
     name: string;
     amount: number;
   }

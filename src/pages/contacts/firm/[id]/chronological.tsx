@@ -34,8 +34,9 @@ export default function Page() {
 
     
   return (
+
     <FirmDetails firmId={id}>
-      <LoggerMain firmId={id} />
+      <LoggerMain  firmId={id}/>
     </FirmDetails>
   );
 }

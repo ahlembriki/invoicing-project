@@ -42,6 +42,7 @@ interface LineChartProps {
   series: Series[];
   period?: string;
   currency?: Currency;
+  use?:"amount"|"count"
   options?: Partial<ChartOptions<'line'>>;
   dateFormat?: string;
 }
@@ -50,10 +51,26 @@ export const LineChart: React.FC<LineChartProps> = ({
   series,
   period,
   currency,
+  use="amount",
   options,
   dateFormat = 'dd/MM/yyyy',
 }) => {
-  const { t: tInv } = useTranslation('invoicing');
+  const { t: tInvoicing } = useTranslation('invoicing');
+  
+  let yTitle:string;
+  switch(use){
+    case 'count':
+      yTitle=tInvoicing('dashboard.summary_charts.document_count');
+      break;
+  default: 
+    yTitle=` ${tInvoicing('dashboard.charts.amount')} (${currency?.symbol || ''})`;
+    break;
+   
+  }
+
+
+
+
   const chartData = useMemo(() => {
     const allDates = series
       .flatMap(s => s.data.map(d => d.date))
@@ -87,7 +104,7 @@ export const LineChart: React.FC<LineChartProps> = ({
           label: ctx => {
             const value = ctx.parsed.y;
             return `${ctx.dataset.label}: ${
-              value != null ? `${value.toFixed(currency?.digitAfterComma)} ${currency?.symbol}` : ''
+              value != null ? `${value.toFixed(currency?.digitAfterComma)} ${currency ? currency?.symbol : ""}` : ''
             }`;
           },
         },
@@ -99,14 +116,14 @@ export const LineChart: React.FC<LineChartProps> = ({
           display: true,
           text:
             period === '7days' || period === '30days' || period === 'all'
-              ? tInv('dashboard.charts.day')
-              : tInv('dashboard.charts.month'),
+              ? tInvoicing('dashboard.charts.day')
+              : tInvoicing('dashboard.charts.month'),
         },
       },
       y: {
         title: {
           display: true,
-          text: ` ${tInv('dashboard.charts.amount')} (${currency?.symbol || ''})`,
+          text: yTitle,
         },
         beginAtZero: true,
       },

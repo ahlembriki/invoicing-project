@@ -45,55 +45,24 @@ export default function Page() {
   };
 
   return (
-    <FirmDetails firmId={id}>
+    
+<FirmDetails firmId={id} active={openSections[0]}>
+  {(active) => (
+    <>
       <div className="flex-none">
-      <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('quotation.singular')}</h3>
-      <p className="text-lg">{tInvoicing('quotation.card_description')}</p>
-    </div>
-    <Separator className="my-4 flex-none" />
-      <Accordion 
-        type="multiple"
-        value={openSections}
-        onValueChange={handleAccordionChange}
-        className={cn('mx-1 border-b')}
-      >
-          <AccordionItem value="selling">
-            <AccordionTrigger 
-              disabled={openSections.length > 0 && !openSections.includes('selling')}
-              className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-            >
-              <div className="flex gap-2 items-center">
-                <Label className="group-disabled:text-gray-400">
-                <div className='flex gap-2 items-center'><Package className="h-5 w-5" />{tContact("quotations.selling_quotations")}</div>
-                </Label>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="m-5">
-              <SellingQuotationEmbeddedMain 
-                firmId={parseInt(id)} 
-                routes={routes}
-              />
-            </AccordionContent>
-          </AccordionItem>
-       <AccordionItem value="buying">
-        <AccordionTrigger
-          disabled={openSections.length > 0 && !openSections.includes('buying')}
-          className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-        >
-          <div className="flex gap-2 items-center">
-            <Label className="group-disabled:text-gray-400">
-            <div className='flex gap-2 items-center'><ShoppingCart className="h-5 w-5" />{tContact("quotations.buying_quotations")}</div>
-            </Label>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="m-5">
-          <BuyingQuotationEmbeddedMain 
-            firmId={parseInt(id)} 
-            routes={routes}
-          />
-        </AccordionContent>
-      </AccordionItem>
-      </Accordion>
-    </FirmDetails>
+        <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('quotation.singular')}</h3>
+        <p className="text-lg">{tInvoicing('quotation.card_description')}</p>
+      </div>
+      <Separator className="my-4 flex-none" />
+      {active === 'client' && (
+        <SellingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
+      )}
+      {active === 'supplier' && (
+        <BuyingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
+      )}
+    </>
+  )}
+</FirmDetails>
+
   );
 }

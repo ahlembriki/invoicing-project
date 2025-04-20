@@ -10,7 +10,7 @@ export default function page() {
   return(   
     <div className="flex-1 flex flex-col overflow-auto p-5">
 
-<div className="flex flex-col gap-4">
+<div className="flex flex-col gap-4 overflow-hidden">
       <DashboardSwitcher onChange={setActive} />
 
       {active === "selling" && <SellingDashboard key="selling" className="p-1 " />}
