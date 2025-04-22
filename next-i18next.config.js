@@ -7,7 +7,7 @@ module.exports = {
     backendOptions: [
 
 
-      {expirationTime: 60 * 60 * 10 },
+      {expirationTime: 60 * 60 * 1000 },
       /*{
         loadPath: 'https:// somewhere else' 
       }*/

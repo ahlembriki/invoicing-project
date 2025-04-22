@@ -30,7 +30,7 @@ interface KPICardProps {
     
     
     const formattedValue = () => {
-      if (value === undefined) return '-';
+      if (value===undefined || value===null) return '-';
       
       switch (format) {
         case 'currency':

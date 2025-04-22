@@ -1,4 +1,4 @@
-import { BuyingStats, GlobalStats, SellingStats } from '@/types/stats';
+import { BuyingStats, ClientStats, GlobalStats, SellingStats, SupplierStats } from '@/types/stats';
 import axios from './axios';
 
 const globalFactory = (): GlobalStats => ({
@@ -25,6 +25,7 @@ const sellingFactory =():SellingStats =>({
         totalWithholding:0,
         averageBasket: 0,
         overduePayments:0,
+        receivableAmount:0
       },
       processMetrics: {
         quotationToInvoice: 0,
@@ -58,6 +59,7 @@ const buyingFactory=(): BuyingStats =>({
     totalWithholding: 0,
     averageOrderValue: 0,
     overduePayments: 0,
+    payableAmount:0
   },
   processMetrics: {
     quotationToInvoice:0,
@@ -80,8 +82,78 @@ const buyingFactory=(): BuyingStats =>({
     payments: [],
   }
 })
-    
-  
+
+const clientFactory =():ClientStats =>({
+  financialMetrics: {
+       totalIncome: 0,
+       totalDiscount: 0,
+       totalTax:0,
+       totalWithholding:0,
+       averageBasket: 0,
+       overduePayments:0,
+       receivableAmount:0
+     },
+     processMetrics: {
+       quotationToInvoice: 0,
+       quotationAcceptance: 0,
+       quotationRejection: 0,
+       quotationToInvoiceTime: 0,
+       invoiceToPaymentTime: 0,
+     },
+     statusStatistics: {
+       quotations:[],
+       invoices: [],
+     },
+     recentActivities: {
+       quotations:[],
+       invoices:[],
+       payments:[],
+     },
+     countTrends: {
+       quotations: [],
+       invoices: [],
+       payments: [],
+     },
+     salesMonthlyFlux: [],
+     purchasesMonthlyFlux: [],
+})
+
+const supplierFactory=(): SupplierStats =>({
+  financialMetrics: {
+    totalExpenses: 0,
+    totalDiscount: 0,
+    totalTax: 0,
+    totalWithholding: 0,
+    averageOrderValue: 0,
+    overduePayments: 0,
+    payableAmount:0
+  },
+  processMetrics: {
+    quotationToInvoice:0,
+    quotationToInvoiceTime: 0,
+    invoiceToPaymentTime: 0,
+
+  },
+  statusStatistics: {
+    quotations: [],
+    invoices: [],
+  },
+  recentActivities: {
+    quotations:[],
+    invoices:[],
+    payments:[],
+  },
+  countTrends: {
+    quotations: [],
+    invoices: [],
+    payments: [],
+  },
+  salesMonthlyFlux: [],
+  purchasesMonthlyFlux: [],
+})
+
+
+
 const getGlobalStats = async (
   topClientNb: number = 5,
   topSupplierNb: number = 5,
@@ -141,12 +213,56 @@ const getBuyingStats = async (
   }
 };
 
-
+const getClientStats = async (
+  period: string = '30days',
+  cabinetCurrency: string , // default currency
+  firmId:number
+): Promise<ClientStats> => {
+  try {
+    const response = await axios.get<ClientStats>('stats/client', { 
+      params: { 
+        period ,
+        cabinetCurrency,
+        firmId
+      } 
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching client stats:', error);
+    return clientFactory();
+  }
+};
+const getSupplierStats = async (
+  period: string = '30days',
+  cabinetCurrency: string , // default currency
+  firmId:number
+): Promise<SupplierStats> => {
+  try {
+    const response = await axios.get<SupplierStats>('stats/supplier', { 
+      params: { 
+        period ,
+        cabinetCurrency,
+        firmId
+      } 
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching supplier stats:', error);
+    return supplierFactory();
+  }
+};
 export const stats = {
+
   globalFactory,
   sellingFactory,
   buyingFactory,
+  clientFactory,
+  supplierFactory,
+
+
   getGlobalStats,
   getSellingStats,
-  getBuyingStats
+  getBuyingStats,
+  getClientStats,
+  getSupplierStats
 };

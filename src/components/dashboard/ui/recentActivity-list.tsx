@@ -147,10 +147,9 @@ export const RecentActivitiesList: React.FC<RecentActivitiesListProps> = ({
       {recentActivities && recentActivities.length > 0 ? (
         recentActivities.map((item: any) => renderRecentActivityRow(item, item.id))
       ) : (
-        <div>
+        <div className="text-center text-sm text-muted-foreground py-4">
         {tInvoicing('no_data_found')}
-
-        </div>
+      </div>
       )}
     </div>
   </CardContent>

@@ -58,7 +58,7 @@ export default function Page() {
 
    return (
     <FirmDetails firmId={id} active={openSections[0]}>
-      {(active='client') => (
+      {(active) => (
         <>
           <div className="flex-none">
             <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('invoice.singular')}</h3>
