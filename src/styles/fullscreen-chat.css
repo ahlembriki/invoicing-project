@@ -32,8 +32,6 @@
 .fullscreen-chat.chat-light .user-bubble {
     background-color: #33416d;
     color: white;
-    margin-left: 500px;
-
 }
 
 .fullscreen-chat.chat-light .bot-bubble {
@@ -70,8 +68,6 @@
 .fullscreen-chat.chat-dark .user-bubble {
     background-color: #ffffff;
     color: #1f2937;
-    margin-left: 500px;
-
 }
 
 .fullscreen-chat.chat-dark .bot-bubble {
@@ -111,6 +107,8 @@
     overflow-x: hidden;
     background-color: var(--card);
     color: var(--card-foreground);
+    display: flex;
+    flex-direction: column;
 }
 
 /* Shared input */
@@ -136,19 +134,14 @@
 
 /* Send button */
 .send-button {
-    margin-left: 12px;
+    margin-right: 1px;
     padding: 12px 24px;
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: #3b82f6;
+    color: #ffffff;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
     transition: background-color 0.2s ease;
-}
-
-.send-button:hover {
-    background-color: var(--primary-foreground);
-    color: var(--primary);
 }
 
 /* Chat bubbles */
@@ -161,11 +154,98 @@
     word-wrap: break-word;
 }
 
+/* User bubble */
 .user-bubble {
     align-self: flex-end;
-    margin-left: 100px;
+    margin-left: auto;
+    background-color: #33416d;
+    color: white;
+    padding: 10px 15px;
+    border-radius: var(--radius);
+    max-width: 70%;
+    word-wrap: break-word;
 }
 
+/* Bot bubble */
 .bot-bubble {
     align-self: flex-start;
+    margin-right: auto;
+    background-color: #585f75;
+    color: white;
+    padding: 10px 15px;
+    border-radius: var(--radius);
+    max-width: 70%;
+    word-wrap: break-word;
+}
+
+/* Voice button */
+.fullscreen-voice-button {
+    margin-right: 10px;
+    padding: 10.6px 8px;
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-light .fullscreen-voice-button {
+    background-color: #a6afcc;
+    color: white;
+}
+
+.chat-dark .fullscreen-voice-button {
+    background-color: #111827;
+    color: white;
+}
+
+.fullscreen-voice-button.recording {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.typing-dots span {
+    animation: blink 1.5s infinite;
+    opacity: 0;
+    font-size: 24px;
+}
+
+.typing-dots span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes blink {
+
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
 }
