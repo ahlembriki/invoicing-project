@@ -97,7 +97,8 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
         invoiceId: invoice.invoice?.id,
         amount: invoice.amount,
         convertionRate: invoice.convertionRate,
-      }));
+      }))
+      .filter((invoice)=>invoice.amount && invoice.amount>0);
 
     const used = invoiceManager.calculateUsedAmount();
     const paid = dinero({
@@ -135,10 +136,10 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
   return (
     <div className={cn('overflow-auto px-10 py-6', className)}>
       {/* Main Container */}
-      <div className={cn('block xl:flex gap-4', false ? 'pointer-events-none' : '')}>
+      <div className={cn('flex flex-col gap-4 xl:flex-row xl:gap-4', false ? 'pointer-events-none' : '')}>
         {/* First Card */}
         <div className="w-full h-auto flex flex-col xl:w-9/12">
-          <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
+          <ScrollArea className=" border rounded-lg">
             <Card className="border-0 p-2">
               <CardContent className="p-5">
                 {/* General Information */}

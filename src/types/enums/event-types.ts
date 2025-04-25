@@ -22,6 +22,8 @@ export enum EVENT_TYPE {
   INTERLOCUTOR_UPDATED = 'interlocutor_updated',
   INTERLOCUTOR_DELETED = 'interlocutor_deleted',
   INTERLOCUTOR_PROMOTED = 'interlocutor_promoted',
+  INTERLOCUTOR_ASSOCIATED = 'interlocutor_associated',
+  INTERLOCUTOR_UNASSOCIATED = 'interlocutor_unassociated',
 
 //Selling Quotation
 SELLING_QUOTATION_CREATED = 'selling_quotation_created',
@@ -74,6 +76,10 @@ BUYING_PAYEMENT_PRINTED = 'buying_payment_printed',
   BANK_ACCOUNT_CREATED = 'bank_account_created',
   BANK_ACCOUNT_UPDATED = 'bank_account_updated',
   BANK_ACCOUNT_DELETED = 'bank_account_deleted',
+
+  FIRM_BANK_ACCOUNT_CREATED = 'firm_bank_account_created',
+  FIRM_BANK_ACCOUNT_UPDATED = 'firm_bank_account_updated',
+  FIRM_BANK_ACCOUNT_DELETED = 'firm_bank_account_deleted',
 
   DEFAULT_CONDITION_CREATED = 'default_condition_created',
   DEFAULT_CONDITION_UPDATED = 'default_condition_updated',
