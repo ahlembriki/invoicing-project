@@ -17,6 +17,7 @@ import { CircleDollarSign, Cog, Clock, Activity } from 'lucide-react';
 import { HorizontalBarChart } from './ui/horizantal-bar-chart';
 import { Badge } from '../ui/badge';
 import { RecentActivitiesList } from './ui/recentActivity-list';
+import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 
 interface BuyingDashboardProps {
   className?: string;
@@ -249,12 +250,13 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
             <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {stats.financialMetrics.overduePayments !== 0 && (
                 <KPICard
-                  title={tInvoicing('dashboard.statistic.overdue_payments')}
-                  value={stats.financialMetrics.overduePayments}
-                  isLoading={isLoading}
-                  format="number"
-                  className=" bg-red-400/50 dark:bg-red-400/50"
-                />
+                title={tInvoicing('dashboard.statistic.overdue_payments')}
+                value={stats.financialMetrics.overduePayments}
+                isLoading={isLoading}
+                format="number"
+                className="border-2 border-red-500 "
+                icon={<ExclamationTriangleIcon className="text-red-500 size-7"  />}               />
+              
               )}
               <KPICard
                 title={tInvoicing('dashboard.statistic.quotation_to_invoice_rate')}
@@ -267,14 +269,14 @@ export const BuyingDashboard: React.FC<BuyingDashboardProps> = ({ className }) =
                 value={stats.processMetrics.quotationToInvoiceTime}
                 isLoading={isLoading}
                 format="days"
-                icon={<Clock className="w-4 h-4" />}
+                icon={<Clock className="size-7" />}
               /> 
               <KPICard
                 title={tInvoicing('dashboard.statistic.invoice_to_payment_time')}
                 value={stats.processMetrics.invoiceToPaymentTime}
                 isLoading={isLoading}
                 format="days"
-                icon={<Clock className="w-4 h-4" />}
+                icon={<Clock className="size-7" />}
               /> 
             </CardContent>
           </Card>

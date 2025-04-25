@@ -17,6 +17,7 @@ import { CircleDollarSign, Cog, Clock, Activity } from 'lucide-react';
 import { HorizontalBarChart } from './ui/horizantal-bar-chart';
 import { Badge } from '../ui/badge';
 import { RecentActivitiesList } from './ui/recentActivity-list';
+import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 
 interface SupplierDashboardProps {
   className?: string;
@@ -271,15 +272,17 @@ export const SupplierDashboard: React.FC<SupplierDashboardProps> = ({ className,
               </CardTitle>
             </CardHeader>
           <CardContent className="grid grid-cols-2  lg:grid-cols-3 gap-4">
-              {stats.financialMetrics.overduePayments !== 0 && (
+             {stats.financialMetrics.overduePayments !== 0 && (
                 <KPICard
-                  title={tInvoicing('dashboard.statistic.overdue_payments')}
-                  value={stats.financialMetrics.overduePayments}
-                  isLoading={isLoading}
-                  format="number"
-                  className=" bg-red-400/50 dark:bg-red-400/50"
-                />
-              )}
+                title={tInvoicing('dashboard.statistic.overdue_payments')}
+                value={stats.financialMetrics.overduePayments}
+                isLoading={isLoading}
+                format="number"
+                className="border-2 border-red-500 "
+                icon={<ExclamationTriangleIcon className="text-red-500 size-7"  />}
+              />
+                          
+            )}
               <KPICard
                 title={tInvoicing('dashboard.statistic.quotation_to_invoice_rate')}
                 value={stats.processMetrics.quotationToInvoice}
@@ -291,14 +294,14 @@ export const SupplierDashboard: React.FC<SupplierDashboardProps> = ({ className,
                 value={stats.processMetrics.quotationToInvoiceTime}
                 isLoading={isLoading}
                 format="days"
-                icon={<Clock className="w-4 h-4" />}
+                icon={<Clock className="size-7" />}
               /> 
               <KPICard
                 title={tInvoicing('dashboard.statistic.invoice_to_payment_time')}
                 value={stats.processMetrics.invoiceToPaymentTime}
                 isLoading={isLoading}
                 format="days"
-                icon={<Clock className="w-4 h-4" />}
+                icon={<Clock className="size-7" />}
               /> 
             </CardContent>
           </Card>

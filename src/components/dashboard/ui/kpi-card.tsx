@@ -2,6 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../ui/card';
 import { Currency } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 interface KPICardProps {
     title: string;
@@ -45,10 +46,13 @@ interface KPICardProps {
     };
   
     return (
-     <Card className={className}>
-        <CardHeader className="pb-2">
-          <CardDescription  className="flex items-center gap-3 rounded-lg py-2">{title}{icon && <span className='flex-shrink-0'>{icon}</span>}
-          </CardDescription>
+<Card className={cn('rounded-lg', className)}>
+<CardHeader className="pb-2">
+        <CardTitle className={`flex justify-between items-center gap-3 rounded-lg text-sm py-2 ${className?.includes('border-red') ? 'text-red-600' : ''}`}>
+  {title}
+  {icon && <span className="flex-shrink-0">{icon}</span>}
+</CardTitle>
+
         </CardHeader>
         <CardContent >
           {isLoading ? (

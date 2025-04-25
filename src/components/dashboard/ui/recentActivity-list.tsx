@@ -58,7 +58,7 @@ export const RecentActivitiesList: React.FC<RecentActivitiesListProps> = ({
     };
 
     const renderRecentActivityRow = (item: any, index: number) => {
-        const rowBaseStyle = `flex items-center h-fit p-2 border-b text-sm transition rounded-md
+        const rowBaseStyle = `flex items-center h-fit p-2 text-sm transition rounded-md
         transition-colors  dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-700 
         `;
 
