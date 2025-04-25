@@ -7,6 +7,8 @@ import { ModeToggle } from '../common/ModeToggle';
 import { ResponsiveSidebar } from './ResponsiveSidebar';
 import { useBreadcrumb } from './BreadcrumbContext';
 import { UserDropdown } from './UserDropdown';
+import { BotMessageSquare } from 'lucide-react';
+import { useChatToggle } from '@/context/ChatContext';
 
 interface HeaderProps {
   className?: string;
@@ -16,7 +18,8 @@ interface HeaderProps {
 export const Header = ({ className, menuItems }: HeaderProps) => {
   const router = useRouter();
   const { routes } = useBreadcrumb();
-
+  const { chatEnabled, toggleChat } = useChatToggle();
+  const { pathname } = useRouter();
   const pageTitle = menuItems.find((item) => router.pathname === item.href)?.title;
 
   return (
@@ -32,6 +35,13 @@ export const Header = ({ className, menuItems }: HeaderProps) => {
       </div>
 
       <div className="flex justify-center items-center gap-4">
+        {pathname !== '/chat' && (
+          <BotMessageSquare
+            size={25}
+            className={`cursor-pointer ${chatEnabled ? 'opacity-100' : 'opacity-30'}`}
+            onClick={toggleChat}
+          />
+        )}
         <ModeToggle />
         <UserDropdown />
       </div>

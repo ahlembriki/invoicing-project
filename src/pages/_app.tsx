@@ -9,11 +9,11 @@ import nextI18nextConfig from '../../next-i18next.config';
 import { appWithTranslation } from 'next-i18next';
 import { AuthProvider } from '@/context/AuthContext';
 import ChatPopup from '@/components/chat/ChatPopup'; // Import ChatPopup
-
+import { ChatProvider } from '@/context/ChatContext';
 import '@/styles/globals.css';
-import '@/styles/chat.css'; // Add this css file for popup chat
+import '@/styles/chatpopup.css'; // Add this css file for popup chat
 import '@/styles/fullscreen-chat.css'; // New CSS file for full-screen chat
-
+import '@/styles/history.css';
 const queryClient = new QueryClient();
 //theme provider
 const App = ({ Component, pageProps }: AppProps) => {
@@ -32,8 +32,10 @@ const App = ({ Component, pageProps }: AppProps) => {
             defaultTheme="white"
             enableSystem
             disableTransitionOnChange>
-            <Application Component={Component} pageProps={pageProps} items={menuItems} />
-            <ChatPopup /> {/* Add ChatPopup globally */}
+            <ChatProvider>
+              <Application Component={Component} pageProps={pageProps} items={menuItems} />
+              <ChatPopup />
+            </ChatProvider>
           </ThemeProvider>
         </QueryClientProvider>
 

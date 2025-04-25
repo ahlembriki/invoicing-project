@@ -3,7 +3,8 @@ import axios from 'axios';
 import { useTheme } from 'next-themes';
 import router from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
-import { Bot, Mic, SendHorizontal } from 'lucide-react';
+import { Bot, Mic, SendHorizontal, History as HistoryIcon, X } from 'lucide-react';
+import History from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/chat/History';
 
 declare global {
   interface Window {
@@ -12,44 +13,64 @@ declare global {
   }
 }
 
-const TypingDots = () => {
-  return (
-    <span className="typing-dots">
-      <span>.</span>
-      <span>.</span>
-      <span>.</span>
-    </span>
-  );
+type Message = {
+  sender: 'user' | 'bot';
+  message: string;
+  timestamp?: number;
 };
 
+const TypingDots = () => (
+  <span className="typing-dots">
+    <span>.</span><span>.</span><span>.</span>
+  </span>
+);
+
 const FullScreenChat = () => {
-  const [messages, setMessages] = useState<{ sender: string; message: string }[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const { theme } = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
   const { setRoutes } = useBreadcrumb();
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setRoutes([{ title: `Zc-AI ☻`, href: '/chat' }]);
   }, [router.locale]);
 
   const chatClass = theme === 'light' ? 'chat-light' : 'chat-dark';
 
+  useEffect(() => {
+    const saved = localStorage.getItem('chatHistory');
+    if (saved) setMessages(JSON.parse(saved));
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem('chatHistory', JSON.stringify(messages));
+    }
+  }, [messages]);
+
   const handleSendMessage = async () => {
     if (!input.trim()) return;
 
-    const messageToSend = input; // store input before clearing
-    setMessages((prev) => [...prev, { sender: 'user', message: messageToSend }]);
-    setInput(''); // clear immediately
-    setLoading(true); // set loading immediately
+    const messageToSend = input;
+    const userMessage: Message = {
+      sender: 'user',
+      message: messageToSend,
+      timestamp: Date.now()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInput('');
+    setLoading(true);
 
     try {
       const res = await axios.post('http://localhost:5005/webhooks/rest/webhook', {
         sender: 'user',
-        message: messageToSend, // send the stored message
+        message: messageToSend,
       });
 
       const botText = res.data?.[0]?.text || 'No response received';
@@ -59,19 +80,24 @@ const FullScreenChat = () => {
         return;
       }
 
-      const botMsg = { sender: 'bot', message: botText };
-      setMessages((prev) => [...prev, botMsg]);
+      const botMessage: Message = {
+        sender: 'bot',
+        message: botText,
+        timestamp: Date.now()
+      };
+      setMessages(prev => [...prev, botMessage]);
     } catch (err) {
       console.error('Error communicating with Rasa:', err);
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'bot', message: 'Error communicating with Rasa.' },
-      ]);
+      const errorMessage: Message = {
+        sender: 'bot',
+        message: 'Error communicating with Rasa.',
+        timestamp: Date.now()
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setLoading(false);
     }
   };
-
 
   const handleVoiceInput = () => {
     if (recognitionRef.current) {
@@ -120,9 +146,37 @@ const FullScreenChat = () => {
 
   return (
     <div className={`fullscreen-chat ${chatClass}`}>
-      <div className="chat-header flex">
-        <h1>Zc-Invoice's Helper </h1> <Bot className='mx-2' />
+      {/* Sliding history panel - now wider (w-80 instead of w-64) */}
+      <div
+        className={`fixed top-0 left-0 h-full w-80 bg-white dark:bg-gray-900 shadow-lg transition-transform duration-300 z-40 ${showHistory ? 'translate-x-0' : '-translate-x-full'
+          }`}
+      >
+        <div className="flex justify-between items-center p-4 border-b dark:border-gray-700">
+          <h2 className="text-lg font-semibold dark:text-white">Chat History</h2>
+          <button
+            onClick={() => setShowHistory(false)}
+            className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
+          >
+            <X size={20} className="text-gray-600 dark:text-gray-300" />
+          </button>
+        </div>
+        <History />
       </div>
+
+      {/* Top bar */}
+      <div className="chat-header">
+        <button
+          onClick={() => setShowHistory(prev => !prev)}
+          className={`history-button ${showHistory ? 'text-blue-500' : ''}`}
+        >
+          <HistoryIcon size={24} />
+        </button>
+        <h1 className="text-xl font-bold flex items-center">
+          Zc-Invoice's Helper <Bot className="mx-2" />
+        </h1>
+      </div>
+
+      {/* Main chat display */}
       <div className="chat-history">
         {messages.map((msg, index) => (
           <div
@@ -138,8 +192,9 @@ const FullScreenChat = () => {
             <TypingDots />
           </div>
         )}
-
       </div>
+
+      {/* Input area */}
       <div className="chat-input">
         <input
           ref={inputRef}
@@ -152,12 +207,17 @@ const FullScreenChat = () => {
         <div className="button-container">
           <button
             onClick={handleVoiceInput}
-            className={`fullscreen-voice-button ${listening ? 'recording' : ''}`}
+            className={`voice-button ${listening ? 'recording' : ''}`}
+            title="Voice input"
           >
-            <Mic />
+            <Mic size={20} />
           </button>
-          <button onClick={handleSendMessage} className="send-button">
-            <SendHorizontal size={22} strokeWidth={2} />
+          <button
+            onClick={handleSendMessage}
+            className="send-button"
+            disabled={!input.trim()}
+          >
+            <SendHorizontal size={20} />
           </button>
         </div>
       </div>

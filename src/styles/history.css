@@ -1,0 +1,79 @@
+/* History Component Styles */
+.history-container {
+    width: 100%;
+    overflow-y: auto;
+    padding: 1rem;
+    border-radius: var(--radius);
+}
+
+.history-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: inherit;
+}
+
+.history-empty {
+    color: var(--muted-foreground);
+    text-align: center;
+    padding: 1rem;
+}
+
+.history-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.history-message {
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.user-message {
+    background-color: var(--user-bubble-bg);
+    color: var(--user-bubble-text);
+    align-self: flex-end;
+    max-width: 90%;
+}
+
+.bot-message {
+    background-color: var(--bot-bubble-bg);
+    color: var(--bot-bubble-text);
+    align-self: flex-start;
+    max-width: 90%;
+}
+
+.message-sender {
+    text-transform: capitalize;
+}
+
+
+/* Light/Dark Mode Variables */
+:root {
+    --user-bubble-bg-light: #33416d;
+    --user-bubble-text-light: white;
+    --bot-bubble-bg-light: #585f75;
+    --bot-bubble-text-light: white;
+    
+    --user-bubble-bg-dark: white;
+    --user-bubble-text-dark: #1f2937;
+    --bot-bubble-bg-dark: #9ca3af;
+    --bot-bubble-text-dark: #1f2937;
+}
+
+.light {
+    --user-bubble-bg: var(--user-bubble-bg-light);
+    --user-bubble-text: var(--user-bubble-text-light);
+    --bot-bubble-bg: var(--bot-bubble-bg-light);
+    --bot-bubble-text: var(--bot-bubble-text-light);
+}
+
+.dark {
+    --user-bubble-bg: var(--user-bubble-bg-dark);
+    --user-bubble-text: var(--user-bubble-text-dark);
+    --bot-bubble-bg: var(--bot-bubble-bg-dark);
+    --bot-bubble-text: var(--bot-bubble-text-dark);
+}
