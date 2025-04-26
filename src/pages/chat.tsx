@@ -3,8 +3,8 @@ import axios from 'axios';
 import { useTheme } from 'next-themes';
 import router from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
-import { Bot, Mic, SendHorizontal, History as HistoryIcon, X } from 'lucide-react';
-import History from 'C:/Users/MSI/Desktop/PFE/invoicing-sys-pfe/invoicing-sys/src/components/chat/History';
+import { Bot, Mic, SendHorizontal, History as HistoryIcon, X, FilePlus, Eraser } from 'lucide-react';
+import History from '@/components/chat/History';
 
 declare global {
   interface Window {
@@ -35,6 +35,7 @@ const FullScreenChat = () => {
   const { setRoutes } = useBreadcrumb();
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const [historyUpdated, setHistoryUpdated] = useState(false);
 
   useEffect(() => {
     setRoutes([{ title: `Zc-AI ☻`, href: '/chat' }]);
@@ -44,12 +45,17 @@ const FullScreenChat = () => {
 
   useEffect(() => {
     const saved = localStorage.getItem('chatHistory');
-    if (saved) setMessages(JSON.parse(saved));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      setMessages(parsed);
+      setHistoryUpdated(prev => !prev);
+    }
   }, []);
 
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem('chatHistory', JSON.stringify(messages));
+      setHistoryUpdated(prev => !prev);
     }
   }, [messages]);
 
@@ -63,7 +69,9 @@ const FullScreenChat = () => {
       timestamp: Date.now()
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    const updatedMessages = [...messages, userMessage];
+    setMessages(updatedMessages);
+    localStorage.setItem('chatHistory', JSON.stringify(updatedMessages));
     setInput('');
     setLoading(true);
 
@@ -85,7 +93,9 @@ const FullScreenChat = () => {
         message: botText,
         timestamp: Date.now()
       };
-      setMessages(prev => [...prev, botMessage]);
+      const updatedMessagesWithBot = [...updatedMessages, botMessage];
+      setMessages(updatedMessagesWithBot);
+      localStorage.setItem('chatHistory', JSON.stringify(updatedMessagesWithBot));
     } catch (err) {
       console.error('Error communicating with Rasa:', err);
       const errorMessage: Message = {
@@ -93,10 +103,18 @@ const FullScreenChat = () => {
         message: 'Error communicating with Rasa.',
         timestamp: Date.now()
       };
-      setMessages(prev => [...prev, errorMessage]);
+      const updatedMessagesWithError = [...updatedMessages, errorMessage];
+      setMessages(updatedMessagesWithError);
+      localStorage.setItem('chatHistory', JSON.stringify(updatedMessagesWithError));
     } finally {
       setLoading(false);
     }
+  };
+
+  const clearHistory = () => {
+    localStorage.removeItem('chatHistory');
+    setHistoryUpdated(prev => !prev);
+    setMessages([]);
   };
 
   const handleVoiceInput = () => {
@@ -146,38 +164,57 @@ const FullScreenChat = () => {
 
   return (
     <div className={`fullscreen-chat ${chatClass}`}>
-      {/* Sliding history panel - now wider (w-80 instead of w-64) */}
+      {/* Sliding history panel */}
       <div
         className={`fixed top-0 left-0 h-full w-80 bg-white dark:bg-gray-900 shadow-lg transition-transform duration-300 z-40 ${showHistory ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
         <div className="flex justify-between items-center p-4 border-b dark:border-gray-700">
           <h2 className="text-lg font-semibold dark:text-white">Chat History</h2>
-          <button
-            onClick={() => setShowHistory(false)}
-            className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
-          >
-            <X size={20} className="text-gray-600 dark:text-gray-300" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={clearHistory}
+              className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
+              title="Clear all history"
+            >
+              <Eraser size={20} className="text-gray-600 dark:text-gray-300" />
+            </button>
+            <button
+              onClick={() => setShowHistory(false)}
+              className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
+            >
+              <X size={20} className="text-gray-600 dark:text-gray-300" />
+            </button>
+          </div>
         </div>
-        <History />
+        <History key={historyUpdated ? 'updated' : 'default'} />
       </div>
 
       {/* Top bar */}
       <div className="chat-header">
-        <button
-          onClick={() => setShowHistory(prev => !prev)}
-          className={`history-button ${showHistory ? 'text-blue-500' : ''}`}
-        >
-          <HistoryIcon size={24} />
-        </button>
+        <div className="flex items-center">
+          <button
+            onClick={() => setShowHistory(prev => !prev)}
+            className={`history-button ${showHistory ? 'text-blue-500' : ''}`}
+          >
+            <HistoryIcon size={24} />
+          </button>
+          <button
+            onClick={() => setMessages([])}
+            className="new-button hover:bg-gray-200 dark:hover:bg-gray-700"
+            title="New conversation"
+          >
+            <FilePlus size={20} />
+          </button>
+        </div>
+
         <h1 className="text-xl font-bold flex items-center">
           Zc-Invoice's Helper <Bot className="mx-2" />
         </h1>
       </div>
 
       {/* Main chat display */}
-      <div className="chat-history">
+      <div className="chat-history" style={{ height: 'calc(100vh - 180px)' }}>
         {messages.map((msg, index) => (
           <div
             key={index}

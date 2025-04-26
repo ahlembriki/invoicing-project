@@ -16,7 +16,8 @@ import {
   Printer,
   Wallet,
   Shield,
-  Cpu
+  Cpu,
+  Bot
 } from 'lucide-react';
 import { IMenuItem } from './interfaces/MenuItem.interface';
 
@@ -156,6 +157,12 @@ const baseMenuItems = [
         icon: <Wrench className="h-5 w-5" />
       }
     ]
+  },
+  {
+    id: 8,
+    code: 'Zc-AI',
+    href: '/chat',
+    icon: <Bot className="h-5 w-5" />,
   }
 ];
 

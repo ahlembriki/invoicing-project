@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { api } from '@/api';
-import { Bot, Maximize, SendHorizontal, X, Mic, History as HistoryIcon } from 'lucide-react';
+import { Bot, Maximize, SendHorizontal, X, Mic, History as HistoryIcon, FilePlus } from 'lucide-react';
 import { useChatToggle } from '@/context/ChatContext';
 import History from './History';
 
@@ -29,6 +29,7 @@ const ChatPopup = () => {
     const [listening, setListening] = useState(false);
     const [loading, setLoading] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
+    const [historyUpdated, setHistoryUpdated] = useState(false);
 
     const inputRef = useRef<HTMLInputElement>(null);
     const recognitionRef = useRef<any>(null);
@@ -39,12 +40,17 @@ const ChatPopup = () => {
 
     useEffect(() => {
         const saved = localStorage.getItem('chatHistory');
-        if (saved) setMessages(JSON.parse(saved));
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            setMessages(parsed);
+            setHistoryUpdated(prev => !prev);
+        }
     }, []);
 
     useEffect(() => {
         if (messages.length > 0) {
             localStorage.setItem('chatHistory', JSON.stringify(messages));
+            setHistoryUpdated(prev => !prev);
         }
     }, [messages]);
 
@@ -62,7 +68,9 @@ const ChatPopup = () => {
             timestamp: Date.now()
         };
 
-        setMessages(prev => [...prev, userMessage]);
+        const updatedMessages = [...messages, userMessage];
+        setMessages(updatedMessages);
+        localStorage.setItem('chatHistory', JSON.stringify(updatedMessages));
         setInput('');
         setLoading(true);
 
@@ -122,7 +130,9 @@ const ChatPopup = () => {
                 message: botText,
                 timestamp: Date.now()
             };
-            setMessages(prev => [...prev, botMessage]);
+            const updatedMessagesWithBot = [...updatedMessages, botMessage];
+            setMessages(updatedMessagesWithBot);
+            localStorage.setItem('chatHistory', JSON.stringify(updatedMessagesWithBot));
         } catch (error) {
             console.error('Error communicating with Rasa:', error);
             const errorMessage: Message = {
@@ -130,7 +140,9 @@ const ChatPopup = () => {
                 message: 'Error communicating with Rasa.',
                 timestamp: Date.now()
             };
-            setMessages(prev => [...prev, errorMessage]);
+            const updatedMessagesWithError = [...updatedMessages, errorMessage];
+            setMessages(updatedMessagesWithError);
+            localStorage.setItem('chatHistory', JSON.stringify(updatedMessagesWithError));
         } finally {
             setLoading(false);
         }
@@ -198,13 +210,22 @@ const ChatPopup = () => {
             {isOpen && (
                 <div className={`chat-popup ${chatClass}`}>
                     <div className="chat-header relative flex items-center justify-between">
-                        <button
-                            onClick={() => setShowHistory(!showHistory)}
-                            title="Toggle history"
-                            className={`ml-2 ${showHistory ? 'text-blue-500' : ''}`}
-                        >
-                            <HistoryIcon size={18} strokeWidth={2.5} />
-                        </button>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setShowHistory(!showHistory)}
+                                title="Toggle history"
+                                className={`ml-2 ${showHistory ? 'text-blue-500' : ''}`}
+                            >
+                                <HistoryIcon size={18} strokeWidth={2.5} />
+                            </button>
+                            <button
+                                onClick={() => setMessages([])}
+                                className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
+                                title="New conversation"
+                            >
+                                <FilePlus size={18} strokeWidth={2.5} />
+                            </button>
+                        </div>
 
                         <span className="chat-title absolute left-1/2 -translate-x-1/2 flex items-center">
                             Zc-AI <Bot className="mx-2" />
@@ -220,9 +241,11 @@ const ChatPopup = () => {
                         </div>
                     </div>
 
-
-
-                    {showHistory && <History  />}
+                    {showHistory && (
+                        <div className="absolute left-0 right-0 top-12 bottom-20 bg-white dark:bg-gray-800 border-t dark:border-gray-700 overflow-y-auto">
+                            <History key={historyUpdated ? 'updated' : 'default'} />
+                        </div>
+                    )}
 
                     <div className="chat-history">
                         {messages.map((msg, index) => (
