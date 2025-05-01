@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { BuyingInvoice } from '@/types/invoices/buying-invoice';
+import { BUYING_INVOICE_STATUS, BuyingInvoice } from '@/types/invoices/buying-invoice';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -62,7 +62,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -81,16 +81,30 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
+      {/* Modify */}
+        {
+          (invoice.status===BUYING_INVOICE_STATUS.Draft
+            || invoice.status===BUYING_INVOICE_STATUS.Validated
+          )&&(
+            <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/edit`)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            openDeleteDialog?.();
-          }}>
-          <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
-        </DropdownMenuItem>
+          )
+        }
+          {/* Delete */}
+          {
+            (invoice.status!==BUYING_INVOICE_STATUS.Paid
+              && invoice.status!==BUYING_INVOICE_STATUS.PartiallyPaid
+            )&&(
+          <DropdownMenuItem
+            onClick={() => {
+              targetInvoice();
+              openDeleteDialog?.();
+            }}>
+            <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
+          </DropdownMenuItem>
+            )
+          }
       </DropdownMenuContent>
     </DropdownMenu>
   );

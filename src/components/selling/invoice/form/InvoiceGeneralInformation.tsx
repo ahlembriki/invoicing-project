@@ -73,7 +73,7 @@ export const InvoiceGeneralInformation = ({
               isPending={loading}
             />
           ) : (
-            <UneditableCalendarDayPicker value={invoiceManager?.date} />
+            <UneditableCalendarDayPicker value={invoiceManager?.dueDate} />
           )}
         </div>
       </div>

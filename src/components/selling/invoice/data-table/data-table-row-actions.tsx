@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { useInvoiceManager } from '../hooks/useInvoiceManager';
 import { useInvoiceActions } from './ActionsContext';
-import { Invoice } from '@/types/invoices/selling-invoice';
+import { Invoice, INVOICE_STATUS } from '@/types/invoices/selling-invoice';
 
 interface DataTableRowActionsProps {
   row: Row<Invoice>;
@@ -43,7 +43,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/selling/invoice/' + invoice.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/selling/invoice/${invoice.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -62,9 +62,22 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push('/selling/invoice/' + invoice.id)}>
+        {/* Modify */}
+        {
+          (invoice.status===INVOICE_STATUS.Draft
+            || invoice.status===INVOICE_STATUS.Validated
+          )&&(
+            <DropdownMenuItem onClick={() => router.push(`/selling/invoice/${invoice.id}/edit`)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+          )
+        }
+        
+        {/* Delete */}
+        {
+          (invoice.status!==INVOICE_STATUS.Paid
+            && invoice.status!==INVOICE_STATUS.PartiallyPaid
+          )&&(
         <DropdownMenuItem
           onClick={() => {
             targetInvoice();
@@ -72,7 +85,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
         </DropdownMenuItem>
-      </DropdownMenuContent>
+          )
+        }
+      </DropdownMenuContent>            
+
     </DropdownMenu>
   );
 }

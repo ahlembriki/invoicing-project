@@ -11,7 +11,7 @@ import {
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import { Row } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
-import { Download, Settings2, Trash2 } from 'lucide-react';
+import { Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { useInvoiceManager } from '@/components/buying/invoice/hooks/useInvoiceManager';
 import { useInvoiceActions } from '@/components/buying/invoice/data-table/ActionsContext';
 import { useMutation } from '@tanstack/react-query';
@@ -115,11 +115,15 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">
           {tCommon('commands.actions')}
         </DropdownMenuLabel>
-
+         {/* Inspect */}
+         <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/view`)}>
+          <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={handleDownload}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push('/buying/invoice/' + invoice.id)}>
+
+ <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/edit`)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
 

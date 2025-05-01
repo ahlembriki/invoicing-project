@@ -131,7 +131,7 @@ export const InvoiceEmbeddedMain: React.FC<InvoiceEmbeddedMainProps> = ({
       api.buyingInvoice.duplicate(duplicateInvoiceDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('invoice.action_duplicate_success'));
-      await router.push('/buying/invoice/' + data.id);
+      await router.push(`/buying/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
     onError: (error) => {

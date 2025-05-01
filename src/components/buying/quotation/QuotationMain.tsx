@@ -126,7 +126,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       api.buyingQuotation.duplicate(duplicateQuotationDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('quotation.action_duplicate_success'));
-      await router.push('/buying/quotation/' + data.id);
+      await router.push(`/buying/quotation/${data.id}/edit`);
       setDuplicateDialog(false);
     },
     onError: (error) => {
@@ -147,7 +147,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
     
       if (variables.createInvoice && data.invoices?.length) {
         const lastInvoiceId = data.invoices[data.invoices.length - 1].id;
-        router.push(`/buying/invoice/${lastInvoiceId}`);
+        router.push(`/buying/invoice/${lastInvoiceId}/edit`);
       }
        },
     onError: (error) => {

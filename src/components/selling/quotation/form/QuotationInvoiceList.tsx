@@ -34,7 +34,7 @@ export const QuotationInvoiceList = ({ className, invoices }: QuotationInvoiceLi
                   </Label>
                   <Link
                     className="underline cursor-pointer"
-                    href={`/selling/invoice/${invoice.id}`}>
+                    href={`/selling/invoice/${invoice.id}/view`}>
                     {invoice.sequential}
                   </Link>
                 </li>

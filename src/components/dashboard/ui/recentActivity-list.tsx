@@ -63,9 +63,9 @@ export const RecentActivitiesList: React.FC<RecentActivitiesListProps> = ({
         `;
 
         const handleActivityClick=(index:number)=>{
-            recentActivitiesFilter==='quotations' &&  router.push(`/${use}/quotation/`+ index.toString());
-            recentActivitiesFilter==='invoices' &&  router.push(`/${use}/invoice/` + index.toString());
-            recentActivitiesFilter==='payments' &&  router.push(`/${use}/payment/`+ index.toString());
+            recentActivitiesFilter==='quotations' &&  router.push(`/${use}/quotation/${index}/view`);
+            recentActivitiesFilter==='invoices' &&  router.push(`/${use}/invoice/${index}/view`);
+            recentActivitiesFilter==='payments' &&  router.push(`/${use}/payment/${index}/view`);
         }
     
         switch (recentActivitiesFilter) {

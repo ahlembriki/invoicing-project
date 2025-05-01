@@ -8,6 +8,7 @@ import {
   Printer,
   Save,
   Send,
+  Settings2,
   Trash,
   X
 } from 'lucide-react';
@@ -43,7 +44,7 @@ export const QUOTATION_LIFECYCLE_ACTIONS: Record<string, QuotationLifecycle> = {
     icon: <FilePlus className="h-5 w-5" />,
     when: {
       membership: 'IN',
-      set: [undefined, QUOTATION_STATUS.Draft, QUOTATION_STATUS.Sent]
+      set: [undefined, QUOTATION_STATUS.Draft]
     }
   },
   sent: {
@@ -124,5 +125,14 @@ export const QUOTATION_LIFECYCLE_ACTIONS: Record<string, QuotationLifecycle> = {
       membership: 'OUT',
       set: [undefined]
     }
-  }
+  },
+  modify: {
+    label: 'commands.modify',
+    variant: 'default',
+    icon: <Settings2 className="h-5 w-5 " />,
+    when: {
+      membership: 'IN',
+      set: [QUOTATION_STATUS.Draft,QUOTATION_STATUS.Validated]
+    }
+  },
 };

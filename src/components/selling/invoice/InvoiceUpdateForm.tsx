@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
 import {
@@ -44,16 +44,18 @@ import useTaxWithholding from '@/hooks/content/useTaxWitholding';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
 import useInvoiceRangeDates from '@/hooks/content/useInvoiceRangeDates';
+import { useWarnOnLeave } from '@/hooks/other/useWarnOnLeave';
+import { LeaveWarningDialog } from '@/components/common/LeaveWarningDialog';
 
 interface InvoiceFormProps {
   className?: string;
   invoiceId: string;
+  editQuery?:boolean;
 }
 
-export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) => {
+export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: InvoiceFormProps) => {
   //next-router
   const router = useRouter();
-
   //translations
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
@@ -63,6 +65,8 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   const quotationManager = useQuotationManager();
   const controlManager = useInvoiceControlManager();
   const articleManager = useInvoiceArticleManager();
+    const [initialDueDate,setInitialDueDate]=useState<any>(null)
+  
 
   //Fetch options
   const {
@@ -71,7 +75,11 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     refetch: refetchInvoice
   } = useQuery({
     queryKey: ['invoice', invoiceId],
-    queryFn: () => api.invoice.findOne(parseInt(invoiceId))
+    queryFn: async () => {
+      const invoice = await api.invoice.findOne(parseInt(invoiceId))
+      setInitialDueDate(invoice.dueDate)
+      return invoice
+    }
   });
   const invoice = React.useMemo(() => {
     return invoiceResp || null;
@@ -91,8 +99,11 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   //recognize if the form can be edited
   const editMode = React.useMemo(() => {
     const editModeStatuses = [INVOICE_STATUS.Validated, INVOICE_STATUS.Draft];
+    if (!editQuery) {
+      return editQuery;
+    }
     return invoice?.status && editModeStatuses.includes(invoice?.status);
-  }, [invoice]);
+  }, [invoice?.status,editQuery]);
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
@@ -238,9 +249,10 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   const { mutate: updateInvoice, isPending: isUpdatingPending } = useMutation({
     mutationFn: (data: { invoice: UpdateInvoiceDto; files: File[] }) =>
       api.invoice.update(data.invoice, data.files),
-    onSuccess: () => {
-      refetchInvoice();
+    onSuccess: async() => {
       toast.success('Facture modifié avec succès');
+      setInitialDueDate(invoiceManager.dueDate)
+      globalReset();
       router.push('/selling/invoices');
 
     },
@@ -254,6 +266,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     }
   });
 
+ 
   //update handler
   const onSubmit = (status: INVOICE_STATUS) => {
     const articlesDto: ArticleInvoiceEntry[] = articleManager.getArticles()?.map((article) => ({
@@ -305,7 +318,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       },
       uploads: invoiceManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
     };
-    const validation = api.invoice.validate(invoice, dateRange);
+    const validation =  api.invoice.validate(invoice, dateRange)    
     if (validation.message) {
       toast.error(validation.message, { position: validation.position || 'bottom-right' });
     } else {
@@ -316,10 +329,32 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     }
   };
 
+    const handleConfirm = useCallback(async () => {
+      if (invoiceManager.id) {
+        await api.invoice.remove(invoiceManager.id);
+        globalReset();
+      }
+    }, [invoiceManager, globalReset]);
+
+      const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(
+        !isDisabled || initialDueDate===null ,
+         initialDueDate===null  ? handleConfirm : undefined
+      );
+
   //component representation
   if (debounceFetching) return <Spinner className="h-screen" />;
   return (
-    <div className={cn('overflow-auto px-10 py-6', className)}>
+    <>
+
+<LeaveWarningDialog
+     open={showDialog}
+     onConfirmLeave={confirmLeave}
+     onCancelLeave={cancelLeave}
+     updateType={  initialDueDate===null   ?'toInvoice':'simple'}
+
+   />
+
+<div className={cn('overflow-auto px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
         {/* First Card */}
@@ -344,7 +379,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
                   loading={debounceFetching}
                 />
                 {/* File Upload & Notes */}
-                <InvoiceExtraOptions />
+                <InvoiceExtraOptions edit={editMode}/>
                 {/* Other Information */}
                 <div className="flex gap-10 m-5">
                   <InvoiceGeneralConditions
@@ -398,5 +433,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
         </div>
       </div>
     </div>
+    </>
   );
 };

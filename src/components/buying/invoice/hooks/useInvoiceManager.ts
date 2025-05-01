@@ -164,6 +164,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       interlocutor,
       discount,
       discountType,
+      quotationId,
       notes,
       generalConditions,
       bankAccount,
@@ -188,6 +189,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       discount,
       discountType,
       notes,
+      quotationId,
       generalConditions,
       bankAccountId: bankAccount?.id,
       currencyId: currency?.id,
@@ -227,7 +229,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       taxWithholdingId: invoice?.taxWithholdingId ?? undefined,
       taxWithholdingAmount: invoice?.taxWithholdingAmount,
 
-
+      referenceDocFile: invoice.referenceDocFile || undefined,
       referenceDoc: invoice.referenceDoc,
       referenceDocId: invoice.referenceDocId
     }));

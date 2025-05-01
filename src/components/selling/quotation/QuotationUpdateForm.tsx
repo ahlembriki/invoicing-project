@@ -39,13 +39,16 @@ import { QuotationFinancialInformation } from './form/QuotationFinancialInformat
 import { QuotationControlSection } from './form/QuotationControlSection';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
+import { useWarnOnLeave } from '../../../hooks/other/useWarnOnLeave';
+import { LeaveWarningDialog } from '../../common/LeaveWarningDialog';
 
 interface QuotationFormProps {
   className?: string;
   quotationId: string;
+  editQuery?:boolean
 }
 
-export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormProps) => {
+export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: QuotationFormProps) => {
   //next-router
   const router = useRouter();
 
@@ -85,8 +88,12 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   //recognize if the form can be edited
   const editMode = React.useMemo(() => {
     const editModeStatuses = [QUOTATION_STATUS.Validated, QUOTATION_STATUS.Draft];
-    return quotation?.status && editModeStatuses.includes(quotation?.status);
-  }, [quotation]);
+    if (!editQuery) {
+      return editQuery;
+    }
+    return quotation?.status && editModeStatuses.includes(quotation.status);
+  }, [quotation?.status,editQuery]);
+
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
@@ -208,11 +215,12 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   const { mutate: updateQuotation, isPending: isUpdatingPending } = useMutation({
     mutationFn: (data: { quotation: UpdateQuotationDto; files: File[] }) =>
       api.quotation.update(data.quotation, data.files),
-    onSuccess: (data) => {
+    onSuccess: async(data) => {
       if (data.status == QUOTATION_STATUS.Invoiced) {
         toast.success('Devis facturé avec succès');
-        router.push(`/selling/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
+        router.push(`/selling/invoice/${data.invoices[data?.invoices?.length - 1].id}/edit`);
       } else {
+        globalReset();
         toast.success('Devis modifié avec succès');
         router.push('/selling/quotations');
 
@@ -282,10 +290,17 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
       });
     }
   };
-
-  //component representation
+  const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(!isDisabled);
   if (debounceFetching) return <Spinner className="h-screen" />;
   return (
+    <>
+   <LeaveWarningDialog
+        open={showDialog}
+        onConfirmLeave={confirmLeave}
+        onCancelLeave={cancelLeave}
+        updateType={'simple'}
+
+      />
     <div className={cn('overflow-auto px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
@@ -311,7 +326,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                   loading={debounceFetching}
                 />
                 {/* File Upload & Notes */}
-                <QuotationExtraOptions />
+                <QuotationExtraOptions edit={editMode} />
                 {/* Other Information */}
                 <div className="flex gap-10 m-5">
                   <QuotationGeneralConditions
@@ -364,5 +379,6 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
         </div>
       </div>
     </div>
+    </>
   );
 };

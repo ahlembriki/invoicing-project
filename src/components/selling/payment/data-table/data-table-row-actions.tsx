@@ -42,7 +42,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/selling/payment/' + payment.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/selling/payment/${payment.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -54,7 +54,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={() => router.push('/selling/payment/' + payment.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/selling/payment/${payment.id}/edit`)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
         <DropdownMenuItem

@@ -1,5 +1,5 @@
 import { INVOICE_STATUS } from '@/types/invoices/selling-invoice';
-import { Archive, Copy, FilePlus, Printer, Save, Send, Trash, X } from 'lucide-react';
+import { Archive, Copy, FilePlus, Printer, Save, Send, Settings2, Trash, X } from 'lucide-react';
 
 export interface InvoiceLifecycle {
   label: string;
@@ -32,7 +32,7 @@ export const INVOICE_LIFECYCLE_ACTIONS: Record<string, InvoiceLifecycle> = {
     icon: <FilePlus className="h-5 w-5" />,
     when: {
       membership: 'IN',
-      set: [undefined, INVOICE_STATUS.Draft, INVOICE_STATUS.Sent]
+      set: [undefined, INVOICE_STATUS.Draft]
     }
   },
   sent: {
@@ -67,8 +67,8 @@ export const INVOICE_LIFECYCLE_ACTIONS: Record<string, InvoiceLifecycle> = {
     variant: 'default',
     icon: <Trash className="h-5 w-5" />,
     when: {
-      membership: 'OUT',
-      set: [undefined]
+      membership: 'IN',
+      set: [INVOICE_STATUS.Draft,INVOICE_STATUS.Validated,INVOICE_STATUS.Sent,INVOICE_STATUS.Unpaid,INVOICE_STATUS.Expired]
     }
   },
   archive: {
@@ -85,5 +85,14 @@ export const INVOICE_LIFECYCLE_ACTIONS: Record<string, InvoiceLifecycle> = {
       membership: 'OUT',
       set: [undefined]
     }
-  }
+  },
+  modify: {
+    label: 'commands.modify',
+    variant: 'default',
+    icon: <Settings2 className="h-5 w-5 " />,
+    when: {
+      membership: 'IN',
+      set: [INVOICE_STATUS.Draft,INVOICE_STATUS.Validated]
+    }
+  },
 };

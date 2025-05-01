@@ -155,6 +155,7 @@ export const QuotationGeneralInformation = ({
               </Label>
             )}
           </div>
+          {/**Interlocutor */}
           <div className="w-1/2">
             <Label>{tInvoicing('quotation.attributes.interlocutor')} (*)</Label>
             {edit ? (
@@ -197,6 +198,7 @@ export const QuotationGeneralInformation = ({
             )}
           </div>
         </div>
+        {/** Adresees */}
         {!(
           (isInvoicingAddressHidden && isDeliveryAddressHidden) ||
           quotationManager.firm?.id == undefined

@@ -57,7 +57,9 @@
     "paid": "Payé",
     "unpaid": "Non Payé",
     "expired": "Expiré",
-    "unassociate": "Dissocier"
+    "unassociate": "Dissocier",
+    "exit":"Quitter"
+
   },
   "elements": "Éléments",
   "files": {

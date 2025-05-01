@@ -1,13 +1,15 @@
 import React from 'react';
-import { QuotationUpdateForm } from '@/components/buying/quotation/QuotationUpdateForm';
 import { useRouter } from 'next/router';
+import { PaymentUpdateForm } from '@/components/buying/payment/PaymentUpdateForm';
 
 export default function Page() {
   const router = useRouter();
   const id = router.query.id as string;
+  const mode = router.query.mode as string;
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <QuotationUpdateForm quotationId={id} />
+      <PaymentUpdateForm paymentId={id} editMode={mode==='edit'}/>
     </div>
   );
 }

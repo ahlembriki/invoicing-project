@@ -254,6 +254,7 @@ export function FileUploader(props: FileUploaderProps) {
                   onRemove(index);
                 }}
                 progress={progresses?.[file.name]}
+                disabled={disabled}
               />
             ))}
           </div>
@@ -272,9 +273,12 @@ interface FileCardProps {
   file: File;
   onRemove: () => void;
   progress?: number;
+  disabled?:boolean,
+
 }
 
-function FileCard({ file, progress, onRemove }: FileCardProps) {
+function FileCard({ file, progress, onRemove, disabled = false,
+}: FileCardProps) {
   // Trigger download when clicking on the file
   const handleFileDownload = () => {
     //@ts-ignore
@@ -313,9 +317,9 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
           onClick={handleFileDownload}>
           <Download className="size-4" aria-hidden="true" />
         </Button>
-        <Button type="button" variant="outline" size="icon" className="size-7" onClick={onRemove}>
+        {!disabled && <Button type="button" variant="outline" size="icon" className="size-7" onClick={onRemove}>
           <Cross2Icon className="size-4" aria-hidden="true" />
-        </Button>
+        </Button>}
       </div>
     </div>
   );

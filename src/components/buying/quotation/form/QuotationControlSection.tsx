@@ -59,6 +59,7 @@ interface QuotationControlSectionProps {
   refetch?: () => void;
   loading?: boolean;
   edit?: boolean;
+  haveSeq?:boolean;
 }
 
 export const QuotationControlSection = ({
@@ -74,7 +75,8 @@ export const QuotationControlSection = ({
   reset,
   refetch,
   loading,
-  edit = true
+  edit = true,
+  haveSeq=true
 }: QuotationControlSectionProps) => {
   const router = useRouter();
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -113,7 +115,8 @@ export const QuotationControlSection = ({
       api.buyingQuotation.duplicate(duplicateQuotationDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('quotation.action_duplicate_success'));
-      await router.push('/buying/quotation/' + data.id);
+      reset()
+      await router.push(`/buying/quotation/${data.id}/edit`);
       setDuplicateDialog(false);
     },
     onError: (error) => {
@@ -129,9 +132,10 @@ export const QuotationControlSection = ({
   //Delete Quotation
   const { mutate: removeQuotation, isPending: isDeletePending } = useMutation({
     mutationFn: (id: number) => api.buyingQuotation.remove(id),
-    onSuccess: () => {
+    onSuccess: async() => {
       toast.success(tInvoicing('quotation.action_remove_success'));
-      router.push('/buying/quotations');
+      reset()
+      await router.push('/buying/quotations');
     },
     onError: (error) => {
       toast.error(getErrorMessage('', error, tInvoicing('quotation.action_remove_failure')));
@@ -146,8 +150,8 @@ export const QuotationControlSection = ({
       api.buyingQuotation.invoice(data.id, data.createInvoice),
     onSuccess: (data) => {
       toast.success('Devis facturé avec succès');
-      refetch?.();
-      router.push(`/buying/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
+      reset()
+      router.push(`/buying/invoice/${data.invoices[data?.invoices?.length - 1].id}/edit`);
     },
     onError: (error) => {
       const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
@@ -220,10 +224,29 @@ export const QuotationControlSection = ({
       loading: false
     },
     {
+      ...QUOTATION_LIFECYCLE_ACTIONS.modify,
+      key: 'modify',
+      onClick: async() => {
+        reset()
+      await router.push(`/buying/quotation/${quotationManager.id}/edit`);
+      },
+      loading: false
+    },
+    {
       ...QUOTATION_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
         setDeleteDialog(true);
+      },
+      loading: false
+    },
+    
+    {
+      ...QUOTATION_LIFECYCLE_ACTIONS.exit,
+      key: 'exit',
+      onClick: async() => {
+        reset()
+      await router.push('/buying/quotations');
       },
       loading: false
     },
@@ -239,8 +262,26 @@ export const QuotationControlSection = ({
         setActionDialog(true);
       },
       loading: false
-    }
+    },
   ];
+  const shouldDisplayButton = (key: string,display:boolean): boolean => {
+  switch (key) {
+    case 'save' : return display && edit;
+    case 'draft' : return display ;
+    case 'validated' : return display ;
+    case 'to_invoice' : return display && haveSeq ;
+    case 'duplicate' : return display && haveSeq;
+    case 'download' : return display && haveSeq;
+    case 'modify' : return display && !edit;
+    case 'delete' : return display && haveSeq;
+    case 'exit' : return display && edit && !haveSeq;
+    case 'reset' : return display && edit;
+ 
+    default:
+      return false;
+  }
+};
+
   const sequential = quotationManager.sequential;
   return (
     <>
@@ -305,23 +346,24 @@ export const QuotationControlSection = ({
           {buttonsWithHandlers.map((lifecycle: BuyingQuotationLifecycle) => {
             const idisplay = lifecycle.when?.set?.includes(status);
             const display = lifecycle.when?.membership == 'IN' ? idisplay : !idisplay;
-            const disabled =
-              isDataAltered && (lifecycle.key === 'save' || lifecycle.key === 'reset');
-            return (
-              display && (
-                <Button
-                  disabled={disabled}
-                  variant={lifecycle.variant}
-                  key={lifecycle.label}
-                  className="flex items-center"
-                  onClick={lifecycle.onClick}>
-                  {lifecycle.icon}
-                  <span className="mx-1">{tCommon(lifecycle.label)}</span>
-                  <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
-                </Button>
-              )
-            );
-          })}
+            const disabled = isDataAltered && (lifecycle.key === 'save' || lifecycle.key === 'reset');
+            if(shouldDisplayButton(lifecycle.key,display))
+              return(
+              <Button
+              disabled={disabled}
+              variant={lifecycle.variant}
+              key={lifecycle.label}
+              className="flex items-center"
+              onClick={lifecycle.onClick}>
+              {lifecycle.icon}
+              <span className="mx-1">{tCommon(lifecycle.label)}</span>
+              <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
+            </Button>)}
+            )
+          }
+            
+            
+     
         </div>
         {/* Invoice list */}
         {status === BUYING_QUOTATION_STATUS.Invoiced && invoices.length != 0 && (
@@ -330,54 +372,66 @@ export const QuotationControlSection = ({
         <div className={cn('w-full mt-5 border-b')}>
           <div>
             {/* bank account choices */}
-             {!controlManager.isBankAccountDetailsHidden && (
-              <React.Fragment>
-                {bankAccounts.length == 0 && (
-                  <div>
-                    <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                    <Label className="flex p-5 items-center justify-center gap-2 underline ">
-                      <AlertCircle />
-                      {tInvoicing('controls.no_bank_accounts')}
-                    </Label>
-                  </div>
-                )}
-                {bankAccounts.length != 0 && (
-                  <div>
-                    <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                    <div className="my-5">
-                      <SelectShimmer isPending={loading}>
-                        <Select
-                          key={quotationManager.bankAccount?.id || 'bankAccount'}
-                          onValueChange={(e) =>
-                            quotationManager.set(
-                              'bankAccount',
-                              bankAccounts.find((account) => account.id == parseInt(e))
-                            )
-                          }
-                          defaultValue={quotationManager?.bankAccount?.id?.toString() || ''}>
-                          <SelectTrigger className="mty1 w-full">
-                            <SelectValue
-                              placeholder={tInvoicing('controls.bank_select_placeholder')}
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {bankAccounts?.map((account: BankAccount) => {
-                              return (
-                                <SelectItem key={account.id} value={account?.id?.toString() || ''}>
-                                  <span className="font-bold">{account?.name}</span> - (
-                                  {account?.currency?.code && tCurrency(account?.currency?.code)}(
-                                  {account?.currency?.symbol})
-                                </SelectItem>
-                              );
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </SelectShimmer>
-                    </div>
-                  </div>
-                )}
-              </React.Fragment>
-            )}
+              {!controlManager.isBankAccountDetailsHidden && (
+                          <React.Fragment>
+                            {bankAccounts.length == 0 ? (
+                              <div>
+                                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
+                                <Label className="flex p-5 items-center justify-center gap-2 underline ">
+                                  <AlertCircle />
+                                  {tInvoicing('controls.no_bank_accounts')}
+                                </Label>
+                              </div>
+                            ): 
+                            (edit ? (
+                              
+                              <div>
+                                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
+                                <div className="my-5">
+                                  <SelectShimmer isPending={loading}>
+                                    <Select
+                                      key={quotationManager.bankAccount?.id || 'bankAccount'}
+                                      onValueChange={(e) =>
+                                        quotationManager.set(
+                                          'bankAccount',
+                                          bankAccounts.find((account) => account.id == parseInt(e))
+                                        )
+                                      }
+                                      defaultValue={quotationManager?.bankAccount?.id?.toString() || ''}>
+                                      <SelectTrigger className="mty1 w-full">
+                                        <SelectValue
+                                          placeholder={tInvoicing('controls.bank_select_placeholder')}
+                                        />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {bankAccounts?.map((account: BankAccount) => {
+                                          return (
+                                            <SelectItem key={account.id} value={account?.id?.toString() || ''}>
+                                              <span className="font-bold">{account?.name}</span> - (
+                                              {account?.currency?.code && tCurrency(account?.currency?.code)}(
+                                              {account?.currency?.symbol})
+                                            </SelectItem>
+                                          );
+                                        })}
+                                      </SelectContent>
+                                    </Select>
+                                  </SelectShimmer>
+                                </div>
+                              </div>
+                              ):(
+                                <UneditableInput
+                                  className="font-bold my-4"
+                                  value={
+                                    quotationManager.bankAccount?`${quotationManager.bankAccount.name} - ${quotationManager.bankAccount?.currency?.code && tCurrency(quotationManager.bankAccount?.currency?.code)} ${quotationManager.bankAccount?.currency?.symbol}`
+                                    :tInvoicing('controls.no_bank_account_selected')
+                                  }
+                                />
+                              )
+                          )
+                        }            
+                        </React.Fragment>
+            
+                        )}
           
             
             {/* currency choices */}
@@ -433,6 +487,7 @@ export const QuotationControlSection = ({
             <Label className="w-full">{tInvoicing('controls.bank_details')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+              disabled={!edit}
                 onClick={() => {
                   controlManager.set(
                     'isBankAccountDetailsHidden',
@@ -449,6 +504,7 @@ export const QuotationControlSection = ({
             <Label className="w-full">{tInvoicing('controls.article_description')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+              disabled={!edit}
                 onClick={() => {
                   articleManager.removeArticleDescription();
                   controlManager.set(
@@ -466,6 +522,7 @@ export const QuotationControlSection = ({
             <Label className="w-full">{tInvoicing('quotation.attributes.general_condition')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+              disabled={!edit}
                 onClick={() => {
                   quotationManager.set('generalConditions', '');
                   controlManager.set(

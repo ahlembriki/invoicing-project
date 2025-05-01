@@ -21,7 +21,7 @@ export const UneditableInput = ({ className, value, isPending }: UneditableInput
           wordWrap: 'break-word', // Wrap long words
           overflowWrap: 'break-word' // Ensure long words wrap properly
         }}>
-        {value || ''}
+        {value ?? ''}
       </Label>
     );
   else return <Skeleton className="w-full h-11 rounded-md" />;

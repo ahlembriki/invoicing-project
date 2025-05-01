@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { api, } from '@/api';
 import {
@@ -44,13 +44,16 @@ import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
 import { BUYING_QUOTATION_STATUS } from '@/types/quotations/buying-quotation';
 import { InvoiceReferenceDocument } from './form/InvoiceReferenceDocument';
+import { useWarnOnLeave } from '@/hooks/other/useWarnOnLeave';
+import { LeaveWarningDialog } from '@/components/common/LeaveWarningDialog';
 
 interface InvoiceFormProps {
   className?: string;
   invoiceId: string;
+  editQuery?:boolean
 }
 
-export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) => {
+export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: InvoiceFormProps) => {
   //next-router
   const router = useRouter();
 
@@ -64,6 +67,10 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   const controlManager = useInvoiceControlManager();
   const articleManager = useInvoiceArticleManager();
 
+  const [initialSeq,setInitialSeq]=useState<any>(null)
+  const [initialDueDate,setInitialDueDate]=useState<any>(null)
+
+
   //Fetch options
   const {
     isPending: isFetchPending,
@@ -72,22 +79,28 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   } = useQuery({
     queryKey: ['invoice', invoiceId],
     queryFn: async () => {
+     try{
       const invoice = await api.buyingInvoice.findOne(parseInt(invoiceId));
+      setInitialSeq(invoice.sequential)
+      setInitialDueDate(invoice.dueDate)
 
       if (invoice.referenceDocId) {
         const blob = await api.upload.fetchBlobById(invoice.referenceDocId);
-        if (!blob) {
-          throw new Error('Impossible de récupérer le fichier.');
+        if (blob) { 
+         const file = new File([blob], invoice.referenceDoc?.filename || "referenceDoc", { type: blob.type })
+        return { ...invoice, referenceDocFile: file };
+
         }
-        const file = new File([blob], invoice.referenceDoc?.filename || "referenceDoc", { type: blob.type })
-
-        invoiceManager.set('referenceDocFile', file);
+      
       }
-
-
-      return invoice;
+     return invoice;
     }
-  });
+    catch (error) {
+      throw new Error('Failed to fetch invoice');
+    }
+  },
+}
+);
   const invoice = React.useMemo(() => {
     return invoiceResp || null;
   }, [invoiceResp]);
@@ -106,8 +119,11 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   //recognize if the form can be edited
   const editMode = React.useMemo(() => {
     const editModeStatuses = [BUYING_INVOICE_STATUS.Validated, BUYING_INVOICE_STATUS.Draft];
+    if (!editQuery) {
+      return editQuery;
+    }
     return invoice?.status && editModeStatuses.includes(invoice?.status);
-  }, [invoice]);
+  }, [invoice?.status,editQuery]);
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
@@ -206,16 +222,16 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   ]);
 
   //full invoice setter across multiple stores
-  const setInvoiceData = (data: Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>) => {
-    //invoice infos
-    data && invoiceManager.setInvoice({
+  const setInvoiceData = React.useCallback((data: Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>) => {
+    if (!data) return;
+
+    invoiceManager.setInvoice({
       ...data,
       referenceDoc: data.referenceDoc,
       referenceDocId: data.referenceDocId,
       referenceDocFile: data.referenceDocFile,
     }, firms, firmBankAccounts);
     data?.quotation && quotationManager.set('sequential', data?.quotation?.sequential);
-    //invoice meta infos
     controlManager.setControls({
       isBankAccountDetailsHidden: !data?.invoiceMetaData?.hasBankingDetails,
       isArticleDescriptionHidden: !data?.invoiceMetaData?.showArticleDescription,
@@ -223,39 +239,35 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       isTaxStampHidden: !data?.invoiceMetaData?.hasTaxStamp,
       isTaxWithholdingHidden: !data?.invoiceMetaData?.hasTaxWithholding
     });
-    //invoice article infos
+
     articleManager.setArticles(data?.articleInvoiceEntries || []);
-  };
+  }, [firms, firmBankAccounts]);
 
-  //initialized value to detect changement while modifying the invoice
+  // Initialized state
   const { isDisabled, globalReset } = useInitializedState({
-    data: invoice || ({} as Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>),
-    getCurrentData: () => {
-      return {
-        invoice: invoiceManager.getInvoice(),
-        articles: articleManager.getArticles(),
-        controls: controlManager.getControls(),
-
-      };
-    },
-    setFormData: (data: Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>) => {
-      setInvoiceData(data);
-    },
-    resetData: () => {
+    data: invoice || {},
+    getCurrentData: React.useCallback(() => ({
+      invoice: invoiceManager.getInvoice(),
+      articles: articleManager.getArticles(),
+      controls: controlManager.getControls(),
+    }), [invoiceManager, articleManager, controlManager]),
+    setFormData: setInvoiceData,
+    resetData: React.useCallback(() => {
       invoiceManager.reset();
       articleManager.reset();
       controlManager.reset();
-    },
+    }, [invoiceManager, articleManager, controlManager]),
     loading: fetching
   });
-
   //update invoice mutator
   const { mutate: updateInvoice, isPending: isUpdatingPending } = useMutation({
     mutationFn: (data: { invoice: UpdateBuyingInvoiceDto; files: File[] }) =>
       api.buyingInvoice.update(data.invoice, data.files),
-    onSuccess: () => {
-      refetchInvoice();
+    onSuccess: async() => {
       toast.success('Facture modifié avec succès');
+      setInitialSeq(invoiceManager.sequential)
+      setInitialDueDate(invoiceManager.dueDate)
+      globalReset();
       router.push('/buying/invoices');
 
     },
@@ -268,7 +280,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       toast.error(message);
     }
   });
-
   //update handler
   const onSubmit = async (status: BUYING_INVOICE_STATUS) => {
     const articlesDto: BuyingArticleInvoiceEntry[] = articleManager.getArticles()?.map((article) => ({
@@ -316,7 +327,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
         hasTaxStamp: !controlManager.isTaxStampHidden,
         hasTaxWithholding: !controlManager.isTaxWithholdingHidden
       },
-
       referenceDocId: invoiceManager.referenceDocId,
       referenceDocFile: invoiceManager.referenceDocFile,
 
@@ -335,9 +345,33 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     }
   };
 
+    const handleConfirm = useCallback(async () => {
+      if (invoiceManager.id) {
+        await api.buyingInvoice.remove(invoiceManager.id);
+        globalReset();
+      }
+    }, [invoiceManager, globalReset]);
+
+      const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(
+        !isDisabled || initialDueDate===null ||  initialSeq===null, 
+        initialDueDate===null  ||  initialSeq===null? handleConfirm : undefined
+      );
+
+
+
   //component representation
   if (debounceFetching) return <Spinner className="h-screen" />;
   return (
+    <>
+    
+    <LeaveWarningDialog
+         open={showDialog}
+         onConfirmLeave={confirmLeave}
+         onCancelLeave={cancelLeave}
+         updateType={initialDueDate===null ?'toInvoice':  initialSeq===null?'duplicate':'simple'}
+    
+       />
+    
     <div className={cn('overflow-auto px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
@@ -363,7 +397,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
                   loading={debounceFetching}
                 />
                 {/* File Upload & Notes */}
-                <InvoiceExtraOptions />
+                <InvoiceExtraOptions edit={editMode}/>
                 {/* Other Information */}
                 <div className="flex gap-10 m-5">
                   <InvoiceGeneralConditions
@@ -409,6 +443,8 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
                   loading={debounceFetching}
                   reset={globalReset}
                   edit={editMode}
+                  haveSeq={initialSeq!==null}
+
                 />
               </CardContent>
             </Card>
@@ -416,5 +452,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
         </div>
       </div>
     </div>
+    </>
   );
 };

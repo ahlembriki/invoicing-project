@@ -45,7 +45,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/selling/quotation/' + quotation.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/selling/quotation/${quotation.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -65,9 +65,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
         </DropdownMenuItem>
         {(quotation.status == QUOTATION_STATUS.Draft ||
-          quotation.status == QUOTATION_STATUS.Validated ||
-          quotation.status == QUOTATION_STATUS.Sent) && (
-          <DropdownMenuItem onClick={() => router.push('/selling/quotation/' + quotation.id)}>
+          quotation.status == QUOTATION_STATUS.Validated) 
+          && (
+            <DropdownMenuItem onClick={() => router.push(`/selling/quotation/${quotation.id}/edit`)}>
             <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
           </DropdownMenuItem>
         )}

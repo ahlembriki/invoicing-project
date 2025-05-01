@@ -39,7 +39,7 @@ export const InvoicePaymentList = ({
                   (currency) => currency.id === entry?.payment?.currencyId
                 );
                 const convertedAmount = ciel(
-                  (entry?.amount || 0) / (entry?.convertionRate || 0),
+                  (entry?.amount || 0) / (entry?.convertionRate || 1),
                   currency?.digitAfterComma
                 );
                 return (
@@ -49,7 +49,7 @@ export const InvoicePaymentList = ({
                     </Label>
                     <Link
                       className="underline cursor-pointer"
-                      href={`/buying/payment/${entry?.payment?.id}`}>
+                      href={`/buying/payment/${entry?.payment?.id}/view`}>
                       PAY-{entry.id} : {convertedAmount.toFixed(currency?.digitAfterComma)}
                       {currency?.symbol}
                     </Link>

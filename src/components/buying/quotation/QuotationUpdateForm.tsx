@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
 import { Spinner } from '@/components/common';
@@ -40,21 +40,30 @@ import {
 } from '@/types/quotations/buying-quotation';
 import { QuotationReferenceDocument } from './form/QuotationReferenceDocument';
 import useFirmBankAccount from '@/hooks/content/useFirmBankAccount';
+import { useWarnOnLeave } from '@/hooks/other/useWarnOnLeave';
+import { LeaveWarningDialog } from '@/components/common/LeaveWarningDialog';
 
 interface QuotationFormProps {
   className?: string;
   quotationId: string;
+  editQuery?:boolean;
 }
 
-export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormProps) => {
+export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: QuotationFormProps) => {
   const router = useRouter();
+
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
+
+
 
   // Stores
   const quotationManager = useQuotationManager();
   const controlManager = useQuotationControlManager();
   const articleManager = useQuotationArticleManager();
+    const [initialSeq,setInitialSeq]=useState<any>(null)
+    
+  
 
   // Fetch quotation data
   const {
@@ -66,6 +75,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     queryFn: async () => {
       try {
         const quotation = await api.buyingQuotation.findOne(parseInt(quotationId));
+        setInitialSeq(quotation.sequential)
 
         if (quotation.referenceDocId) {
           const blob = await api.upload.fetchBlobById(quotation.referenceDocId);
@@ -78,8 +88,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
       } catch (error) {
         throw new Error('Failed to fetch quotation');
       }
-    },
-    staleTime: 1000 * 60 * 5 // 5 minutes
+    }
   });
 
   const quotation = React.useMemo(() => quotationResp || null, [quotationResp]);
@@ -100,11 +109,13 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
     }
   }, [quotation?.sequential, quotation?.id, tCommon, tInvoicing]);
 
-  // Edit mode
   const editMode = React.useMemo(() => {
     const editModeStatuses = [BUYING_QUOTATION_STATUS.Validated, BUYING_QUOTATION_STATUS.Draft];
+    if (!editQuery) {
+      return editQuery;
+    }
     return quotation?.status && editModeStatuses.includes(quotation.status);
-  }, [quotation?.status]);
+  }, [quotation?.status, editQuery]);
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
@@ -238,15 +249,16 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
   const { mutate: updateQuotation, isPending: isUpdatingPending } = useMutation({
     mutationFn: (data: { quotation: UpdateBuyingQuotationDto; files: File[] }) =>
       api.buyingQuotation.update(data.quotation, data.files),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       if (data.status === BUYING_QUOTATION_STATUS.Invoiced) {
         toast.success('Devis facturé avec succès');
-        router.push(`/buying/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
+        await refetchQuotation();
+        router.push(`/buying/invoice/${data.invoices[data.invoices.length - 1].id}/edit`);
       } else {
+        await refetchQuotation();
+        globalReset();
         toast.success('Devis modifié avec succès');
-        router.push(`/buying/quotations`);
-
-        refetchQuotation();
+        router.push('/buying/quotations');
       }
     },
     onError: (error) => {
@@ -320,10 +332,27 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
       toast.error('Erreur lors de la validation du devis');
     }
   };
+  const handleConfirm = useCallback(async () => {
+    if (quotationManager.id) {
+      await api.buyingQuotation.remove(quotationManager.id);
+      globalReset();
+    }
+  }, [quotationManager, globalReset]);
 
+  const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(
+    !isDisabled ||  initialSeq===null,
+    initialSeq===null  ? handleConfirm : undefined
+  );
   if (debounceFetching) return <Spinner className="h-screen" />;
 
   return (
+<>
+   <LeaveWarningDialog
+   open={showDialog}
+   onConfirmLeave={confirmLeave}
+   onCancelLeave={cancelLeave}
+   updateType={  initialSeq===null ?'duplicate':'simple'}
+ />
     <div className={cn('overflow-auto px-10 py-6', className)}>
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
         {/* First Card */}
@@ -345,7 +374,7 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                   isArticleDescriptionHidden={controlManager.isArticleDescriptionHidden}
                   loading={debounceFetching}
                 />
-                <QuotationExtraOptions />
+                <QuotationExtraOptions edit={editMode} />
                 <div className="flex gap-10 m-5">
                   <QuotationGeneralConditions
                     className="flex flex-col w-2/3 my-auto"
@@ -386,12 +415,13 @@ export const QuotationUpdateForm = ({ className, quotationId }: QuotationFormPro
                   loading={debounceFetching}
                   reset={globalReset}
                   edit={editMode}
+                  haveSeq={initialSeq!==null}
                   />
                 </CardContent>
               </Card>
             </ScrollArea>
           </div>
         </div>
-      </div>
+      </div></>
   );
 };

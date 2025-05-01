@@ -73,6 +73,8 @@ interface InvoiceControlSectionProps {
   reset: () => void;
   loading?: boolean;
   edit?: boolean;
+  haveSeq?:boolean;
+
 }
 
 export const BuyingInvoiceControlSection = ({
@@ -89,7 +91,9 @@ export const BuyingInvoiceControlSection = ({
   handleSubmitValidated,
   reset,
   loading,
-  edit = true
+  edit = true,
+  haveSeq=true
+
 }: InvoiceControlSectionProps) => {
   const router = useRouter();
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -128,7 +132,8 @@ export const BuyingInvoiceControlSection = ({
       api.buyingInvoice.duplicate(duplicateInvoiceDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('invoice.action_duplicate_success'));
-      await router.push('/buying/invoice/' + data.id);
+      reset()
+      await router.push(`/buying/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
     onError: (error) => {
@@ -144,9 +149,10 @@ export const BuyingInvoiceControlSection = ({
   //Delete Invoice
   const { mutate: removeInvoice, isPending: isDeletePending } = useMutation({
     mutationFn: (id: number) => api.buyingInvoice.remove(id),
-    onSuccess: () => {
+    onSuccess:async () => {
       toast.success(tInvoicing('invoice.action_remove_success'));
-      router.push('/buying/invoices');
+      reset()
+      await router.push('/buying/invoices');
     },
     onError: (error) => {
       toast.error(getErrorMessage('', error, tInvoicing('invoice.action_remove_failure')));
@@ -211,6 +217,15 @@ export const BuyingInvoiceControlSection = ({
       loading: false
     },
     {
+      ...BUYING_INVOICE_LIFECYCLE_ACTIONS.modify,
+      key: 'modify',
+      onClick: async() => {
+        reset()
+      await router.push(`/buying/invoice/${invoiceManager.id}/edit`);
+      },
+      loading: false
+    },
+    {
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
@@ -218,6 +233,15 @@ export const BuyingInvoiceControlSection = ({
       },
       loading: false
     },
+    {
+          ...BUYING_INVOICE_LIFECYCLE_ACTIONS.exit,
+          key: 'exit',
+          onClick: async() => {
+            reset()
+          await router.push('/buying/invoices');
+          },
+          loading: false
+        },
     {
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.reset,
       key: 'reset',
@@ -232,6 +256,23 @@ export const BuyingInvoiceControlSection = ({
       loading: false
     }
   ];
+
+  const shouldDisplayButton = (key: string,display:boolean): boolean => {
+    switch (key) {
+      case 'save' : return display && edit;
+      case 'draft' : return display ;
+      case 'validated' : return display ;
+      case 'duplicate' : return display && haveSeq;
+      case 'download' : return display && haveSeq;
+      case 'modify' : return display && !edit;
+      case 'delete' : return display && haveSeq;
+      case 'exit' : return display && edit && !haveSeq;
+      case 'reset' : return display && edit;
+   
+      default:
+        return false;
+    }
+  };
   const sequential = invoiceManager.sequential;
   return (
     <>
@@ -278,27 +319,26 @@ export const BuyingInvoiceControlSection = ({
               <span className="font-extrabold text-gray-500 mx-2">{tInvoicing(status)}</span>
             </Label>
           )}
-          {/* invoice lifecycle actions */}
-          {buttonsWithHandlers.map((lifecycle: InvoiceLifecycle) => {
-            const idisplay = lifecycle.when?.set?.includes(status);
-            const display = lifecycle.when?.membership == 'IN' ? idisplay : !idisplay;
-            const disabled =
-              isDataAltered && (lifecycle.key === 'save' || lifecycle.key === 'reset');
-            return (
-              display && (
-                <Button
-                  disabled={disabled}
-                  variant={lifecycle.variant}
-                  key={lifecycle.label}
-                  className="flex items-center"
-                  onClick={lifecycle.onClick}>
-                  {lifecycle.icon}
-                  <span className="mx-1">{tCommon(lifecycle.label)}</span>
-                  <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
-                </Button>
-              )
-            );
-          })}
+                    {/* invoice lifecycle actions */}
+                    {buttonsWithHandlers.map((lifecycle: InvoiceLifecycle) => {
+                      const idisplay = lifecycle.when?.set?.includes(status);
+                      const display = lifecycle.when?.membership == 'IN' ? idisplay : !idisplay;
+                      const disabled = isDataAltered && (lifecycle.key === 'save' || lifecycle.key === 'reset');
+
+                  if(shouldDisplayButton(lifecycle.key,display))
+                               return(
+                               <Button
+                               disabled={disabled}
+                               variant={lifecycle.variant}
+                               key={lifecycle.label}
+                               className="flex items-center"
+                               onClick={lifecycle.onClick}>
+                               {lifecycle.icon}
+                               <span className="mx-1">{tCommon(lifecycle.label)}</span>
+                               <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
+                             </Button>)
+                 
+                    })}
         </div>
         {/* associated quotation */}
         <div>
@@ -360,49 +400,66 @@ export const BuyingInvoiceControlSection = ({
         <div className="border-b w-full mt-5">
           {/* bank account choices */}
           <div>
-            {bankAccounts.length == 0 && !controlManager.isBankAccountDetailsHidden && (
-              <div>
-                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                <Label className="flex p-5 items-center justify-center gap-2 underline ">
-                  <AlertCircle />
-                  {tInvoicing('controls.no_bank_accounts')}
-                </Label>
-              </div>
-            )}
-
-            {bankAccounts.length != 0 && !controlManager.isBankAccountDetailsHidden && (
-              <div>
-                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                <div className="my-5">
-                  <SelectShimmer isPending={loading}>
-                    <Select
-                      key={invoiceManager.bankAccount?.id || 'bankAccount'}
-                      onValueChange={(e) =>
-                        invoiceManager.set(
-                          'bankAccount',
-                          bankAccounts.find((account) => account.id == parseInt(e))
-                        )
-                      }
-                      defaultValue={invoiceManager?.bankAccount?.id?.toString() || ''}>
-                      <SelectTrigger className="mty1 w-full">
-                        <SelectValue placeholder={tInvoicing('controls.bank_select_placeholder')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {bankAccounts?.map((account: BankAccount) => {
-                          return (
-                            <SelectItem key={account.id} value={account?.id?.toString() || ''}>
-                              <span className="font-bold">{account?.name}</span> - (
-                              {account?.currency?.code && tCurrency(account?.currency?.code)}(
-                              {account?.currency?.symbol})
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  </SelectShimmer>
-                </div>
-              </div>
-            )}
+              {!controlManager.isBankAccountDetailsHidden && (
+                <React.Fragment>
+                  {bankAccounts.length == 0 ? (
+                    <div>
+                      <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
+                      <Label className="flex p-5 items-center justify-center gap-2 underline ">
+                        <AlertCircle />
+                        {tInvoicing('controls.no_bank_accounts')}
+                      </Label>
+                    </div>
+                  ): 
+                  (edit ? (
+                    
+                    <div>
+                      <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
+                      <div className="my-5">
+                        <SelectShimmer isPending={loading}>
+                          <Select
+                            key={invoiceManager.bankAccount?.id || 'bankAccount'}
+                            onValueChange={(e) =>
+                              invoiceManager.set(
+                                'bankAccount',
+                                bankAccounts.find((account) => account.id == parseInt(e))
+                              )
+                            }
+                            defaultValue={invoiceManager?.bankAccount?.id?.toString() || ''}>
+                            <SelectTrigger className="mty1 w-full">
+                              <SelectValue
+                                placeholder={tInvoicing('controls.bank_select_placeholder')}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {bankAccounts?.map((account: BankAccount) => {
+                                return (
+                                  <SelectItem key={account.id} value={account?.id?.toString() || ''}>
+                                    <span className="font-bold">{account?.name}</span> - (
+                                    {account?.currency?.code && tCurrency(account?.currency?.code)}(
+                                    {account?.currency?.symbol})
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </SelectShimmer>
+                      </div>
+                    </div>
+                    ):(
+                      <UneditableInput
+                        className="font-bold my-4"
+                        value={
+                          invoiceManager.bankAccount?`${invoiceManager.bankAccount.name} - ${invoiceManager.bankAccount?.currency?.code && tCurrency(invoiceManager.bankAccount?.currency?.code)} ${invoiceManager.bankAccount?.currency?.symbol}`
+                          :tInvoicing('controls.no_bank_account_selected')
+                        }
+                      />
+                    )
+                )
+              }            
+              </React.Fragment>
+  
+              )}
             {/* currency choices */}
             <div>
               <h1 className="font-bold">{tInvoicing('controls.currency_details')}</h1>
@@ -461,6 +518,7 @@ export const BuyingInvoiceControlSection = ({
             <Label className="w-full">{tInvoicing('controls.bank_details')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+               disabled={!edit}
                 onClick={() =>
                   controlManager.set(
                     'isBankAccountDetailsHidden',
@@ -476,6 +534,7 @@ export const BuyingInvoiceControlSection = ({
             <Label className="w-full">{tInvoicing('controls.article_description')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+               disabled={!edit}
                 onClick={() => {
                   articleManager.removeArticleDescription();
                   controlManager.set(
@@ -492,6 +551,7 @@ export const BuyingInvoiceControlSection = ({
             <Label className="w-full">{tInvoicing('invoice.attributes.general_condition')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+               disabled={!edit}
                 onClick={() => {
                   invoiceManager.set('generalConditions', '');
                   controlManager.set(
@@ -508,6 +568,7 @@ export const BuyingInvoiceControlSection = ({
             <Label className="w-full">{tInvoicing('invoice.attributes.tax_stamp')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+               disabled={!edit}
                 onClick={() => {
                   // set taxStampId to null if edit
                   if (edit) invoiceManager.set('taxStampId', null);
@@ -517,7 +578,7 @@ export const BuyingInvoiceControlSection = ({
               />
             </div>
           </div>
-          {/* tax stamp */}
+          {/* tax withholding */}
           <div className="flex w-full items-center mt-1">
             <Label className="w-full">{tInvoicing('invoice.attributes.withholding')}</Label>
             <div className="w-full m-1 text-right">
@@ -538,7 +599,7 @@ export const BuyingInvoiceControlSection = ({
           <div className="w-full py-5">
             <h1 className="font-bold">{tInvoicing('controls.withholding')}</h1>
             <div className="my-4">
-              <SelectShimmer isPending={loading}>
+              {edit ? (<SelectShimmer isPending={loading}>
                 <Select
                   key={invoiceManager?.taxWithholdingId || 'taxWithholdingId'}
                   onValueChange={(e) => {
@@ -561,6 +622,22 @@ export const BuyingInvoiceControlSection = ({
                   </SelectContent>
                 </Select>
               </SelectShimmer>
+              ):(
+                <UneditableInput
+                className="font-bold my-4"
+                value={
+                  invoiceManager.taxWithholdingId
+                    ? (() => {
+                        const tax = taxWithholdings?.find(
+                          (t) => t.id === invoiceManager.taxWithholdingId
+                        );
+                        return tax ? `${tax.label} (${tax.rate} %)` : '';
+                      })()
+                      :tInvoicing('controls.no_tax_withholding_selected')
+                    }
+              />
+              
+              )}
             </div>
           </div>
         )}
