@@ -162,11 +162,13 @@
         "update_password": "Change User's Password",
         "activate": "Activate a User",
         "deactivate": "Deactivate User",
+        "delete": "Delete User",
         "hints": {
             "create_dialog_hint": "Enter the details to create a new user. Make sure all the required fields are filled before saving.",
             "update_dialog_hint": "Enter the details to update the user. Make sure all the required fields are filled before saving.",
             "activate_dialog_hint": "This action will reactivate the user and restore their associated roles and permissions. Ensure this action aligns with your intended changes",
             "deactivate_dialog_hint": "This action is irreversible and permanent. Deactivating the user will remove all associated roles and connections, affecting their access and permissions. Please proceed with caution.",
+            "delete_dialog_hint": "This action is irreversible and permanent. Deleting the user will remove all associated roles and connections, affecting their access and permissions. Please proceed with caution.",
             "update_password_hint": "Check this option if you want to change {{name}} {{surname}}'s password"
         },
         "require_password": "Require Password Update",

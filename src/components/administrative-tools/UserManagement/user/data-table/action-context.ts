@@ -5,7 +5,7 @@ export const UserActionsContext = React.createContext({
   openUpdateUserSheet: () => {},
   openActivateUserDialog: () => {},
   openDeactivateUserDialog: () => {},
-  // openDeleteUserDialog: () => {},
+  openDeleteUserDialog: () => {},
   // openDuplicateUserDialog: () => {},
   searchTerm: '',
   setSearchTerm: (_value: string) => {},

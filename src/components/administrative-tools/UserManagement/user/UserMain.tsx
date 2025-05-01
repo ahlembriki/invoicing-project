@@ -17,6 +17,8 @@ import { CreateUserDto, UpdateUserDto } from '@/types';
 import { updateUserSchema } from '@/types/validations/user.validation';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
+import { getErrorMessage } from '@/utils/errors';
+import { useDeleteUserDialog } from './modals/UserDeleteDialog';
 
 interface UserMainProps {
   className?: string;
@@ -53,6 +55,7 @@ export default function UserMain({ className }: UserMainProps) {
     sortDetails,
     500
   );
+  const [deleteDialog, setDeleteDialog] = React.useState(false);
 
   const [searchTerm, setSearchTerm] = React.useState('');
   const { value: debouncedSearchTerm, loading: searching } = useDebounce<string>(searchTerm, 500);
@@ -129,6 +132,18 @@ export default function UserMain({ className }: UserMainProps) {
     onError: (error) => toast(error.message)
   });
 
+    //Remove User
+    const { mutate: removeUser, isPending: isDeletePending } = useMutation({
+      mutationFn: (id: number) => api.user.remove(id),
+      onSuccess: () => {
+        toast.success(/*tInvoicing('invoice.action_remove_success')*/"User Removed Succefully");
+        refetchUsers();
+        setDeleteDialog(false);
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage('invoicing', error,/* tInvoicing('invoice.action_remove_failure')*/"User Remove Failed"));
+      }
+    });
   const handleValidation = (result: any) => {
     const errorMessage = Object.values(result.error.flatten().fieldErrors)
       .flat()
@@ -193,13 +208,19 @@ export default function UserMain({ className }: UserMainProps) {
     isDeactivationPending,
     resetUser: () => userManager.reset()
   });
-
+  const { deleteUserDialog, openDeleteUserDialog } = useDeleteUserDialog({
+    userFullname: `${userManager.firstName} - ${userManager.lastName}`,
+    deleteUser: () => userManager.id && removeUser(userManager.id),
+    isDeactivationPending,
+    resetUser: () => userManager.reset()
+  });
   const context = {
     openCreateUserSheet,
     openUpdateUserSheet,
     openActivateUserDialog,
     openDeactivateUserDialog,
-    // openDeleteUserDialog,
+    openDeleteUserDialog,
+
     // openDuplicateUserDialog,
     //search, filtering, sorting & paging
     searchTerm,
@@ -217,7 +238,8 @@ export default function UserMain({ className }: UserMainProps) {
   const isPending = isUsersPending || paging || resizing || searching || sorting;
 
   return (
-    <ContentSection
+
+            <ContentSection
       title={tSettings('users.singular')}
       desc={tSettings('users.description')}
       className="w-full">
@@ -226,7 +248,8 @@ export default function UserMain({ className }: UserMainProps) {
         {updateUserSheet}
         {activateUserDialog}
         {deactivateUserDialog}
-        {/*{deleteUserDialog}
+        {deleteUserDialog}
+        {/*
         {duplicateUserDialog} */}
         <DataTable
           className="flex flex-col flex-1 overflow-hidden p-1"
@@ -237,5 +260,6 @@ export default function UserMain({ className }: UserMainProps) {
         />
       </UserActionsContext.Provider>
     </ContentSection>
+  
   );
 }

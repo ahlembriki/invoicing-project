@@ -52,6 +52,11 @@ const activate = async (id?: number): Promise<User> => {
   return response.data;
 };
 
+const remove = async (id?: number): Promise<User> => {
+  const response = await axios.delete<User>(`public/user/${id}`);
+  return response.data;
+};
+
 export const user = {
   findPaginated,
   // findAll,
@@ -59,7 +64,7 @@ export const user = {
   create,
   // duplicate,
   update,
-  // remove,
+  remove,
   deactivate,
   activate
 };

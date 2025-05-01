@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import { Row } from '@tanstack/react-table';
-import { Settings2, ShieldCheck, ShieldMinus, Telescope } from 'lucide-react';
+import { Settings2, ShieldCheck, ShieldMinus, Telescope, Trash2 } from 'lucide-react';
 import { useUserManager } from '../hooks/useUserManager';
 import { useUserActions } from './action-context';
 import { User } from '@/types';
@@ -22,7 +22,7 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const user = row.original;
   const { t: tCommon } = useTranslation('common');
-  const { openUpdateUserSheet, openActivateUserDialog, openDeactivateUserDialog } =
+  const { openUpdateUserSheet, openActivateUserDialog, openDeactivateUserDialog ,openDeleteUserDialog} =
     useUserActions();
 
   const userManager = useUserManager();
@@ -55,6 +55,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <Settings2 className="h-5 w-5 mr-2" />
           {tCommon('commands.modify')}
         </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => {
+            targetUser();
+            openDeleteUserDialog();
+          }}
+        >
+          <Trash2 className="h-5 w-5 mr-2" />  {tCommon('commands.delete')}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {user.isActive ? (
           <DropdownMenuItem
@@ -82,15 +90,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         >
           <CopyIcon className="h-5 w-5 mr-2" /> Duplicate
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() => {
-            targetRole();
-            openDeleteRoleDialog();
-          }}
-        >
-          <Trash2 className="h-5 w-5 mr-2" /> Delete
-        </DropdownMenuItem> */}
+ */}
       </DropdownMenuContent>
     </DropdownMenu>
   );
