@@ -38,6 +38,9 @@ export const FirmDeleteDialog: React.FC<FirmDeleteDialogProps> = ({
   const header = (
     <Label className="leading-5">
       Voulez-vous vraiment supprimer <span className="font-semibold">{label}</span> ?
+      <div>This action is irreversible and permanent.
+         Deleting the firm will remove all associated interlocutors those who are not associated to other firms Please proceed with caution.",
+      </div>
     </Label>
   );
 

@@ -72,7 +72,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
 
 
   return (
-    <div className={`flex flex-col h-fit gap-2 overflow-hidden${className}`}>
+    <div className={`flex flex-col h-fit gap-2 lg:overflow-hidden overflow-auto no-scrollbar ${className}`}>
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex gap-2 flex-wrap">
           {periodButtons.map(btn => (
@@ -110,7 +110,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
           format="currency" 
           currency={cabinet?.currency} 
           className={stats.netProfit < 0 ? "border-2 border-red-500" : ''}
-          icon={<ExclamationTriangleIcon className="text-red-500 size-7"  />}
+          icon={stats.netProfit < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
 
           />
         <KPICard 
@@ -119,7 +119,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
           isLoading={isLoading} 
           format="percentage" 
           className={stats.netMargin < 0 ?  "border-2 border-red-500" : ''}
-          icon={<ExclamationTriangleIcon className="text-red-500 size-7"  />}
+          icon={stats.netMargin < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
 
         />
         <KPICard 
@@ -128,7 +128,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
           isLoading={isLoading} 
           format="percentage" 
           className={stats.roi < 0 ?  "border-2 border-red-500" : ''}
-          icon={<ExclamationTriangleIcon className="text-red-500 size-7"  />}
+          icon={stats.roi < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
           />
       </div>
 

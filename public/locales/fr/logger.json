@@ -161,7 +161,7 @@
     "buying_payment_created": "Un nouvel enregistrement de paiement d'achat <strong>{{payment_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "buying_payment_updated": "Le paiement d'achat <strong>{{payment_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "buying_payment_deleted": "Le paiement d'achat <strong>{{payment_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "buying_payment_printed":"Le paiement d'achat <strong>{{invoice_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_payment_printed":"Le paiement d'achat <strong>{{payment_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
 
  
     "selling_quotation_created": "Un nouvel enregistrement de devis de vente <strong>{{quotation_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
@@ -181,7 +181,7 @@
     "selling_payment_created": "Un nouvel enregistrement de paiement de vente <strong>{{payment_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "selling_payment_updated": "Le paiement de vente <strong>{{payment_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "selling_payment_deleted": "Le paiement de vente <strong>{{payment_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "selling_payment_printed":"Le paiement de vente <strong>{{invoice_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_payment_printed":"Le paiement de vente <strong>{{payment_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
 
     "bank_account_created": "Un nouvel enregistrement de compte Bancaire <strong>{{rib}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "bank_account_updated": "Le compte Bancaire <strong>{{rib}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
