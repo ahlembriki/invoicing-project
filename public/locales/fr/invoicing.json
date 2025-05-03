@@ -1,6 +1,8 @@
 {
   "common": {
-    "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici."
+    "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici.",
+    "general_information":"Informations générales"
+
   },
   "no_data_found":"Aucune Donné est trouvée",
 

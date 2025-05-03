@@ -60,6 +60,8 @@ interface QuotationControlSectionProps {
   loading?: boolean;
   edit?: boolean;
   haveSeq?:boolean;
+  mobile?: boolean;
+
 }
 
 export const QuotationControlSection = ({
@@ -76,7 +78,9 @@ export const QuotationControlSection = ({
   refetch,
   loading,
   edit = true,
-  haveSeq=true
+  haveSeq=true,
+  mobile = false, 
+
 }: QuotationControlSectionProps) => {
   const router = useRouter();
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -330,8 +334,8 @@ export const QuotationControlSection = ({
         }}
         onClose={() => setInvoiceDialog(false)}
       />
-      <div className={cn(className)}>
-        <div className="flex flex-col border-b w-full gap-2 pb-5">
+    <div className={cn(className, mobile ? 'p-2' : 'border-b')}>
+        <div className="flex flex-col overflow-hidden border-b w-full gap-2 pb-5">
           {/* quotation status */}
           {status && (
             <Label className="text-base my-2 text-center">
@@ -361,105 +365,51 @@ export const QuotationControlSection = ({
             </Button>)}
             )
           }
-            
-            
-     
         </div>
         {/* Invoice list */}
         {status === BUYING_QUOTATION_STATUS.Invoiced && invoices.length != 0 && (
           <QuotationInvoiceList className="border-b" invoices={invoices} />
         )}
         <div className={cn('w-full mt-5 border-b')}>
-          <div>
-            {/* bank account choices */}
-              {!controlManager.isBankAccountDetailsHidden && (
-                          <React.Fragment>
-                            {bankAccounts.length == 0 ? (
-                              <div>
-                                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                                <Label className="flex p-5 items-center justify-center gap-2 underline ">
-                                  <AlertCircle />
-                                  {tInvoicing('controls.no_bank_accounts')}
-                                </Label>
-                              </div>
-                            ): 
-                            (edit ? (
-                              
-                              <div>
-                                <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
-                                <div className="my-5">
-                                  <SelectShimmer isPending={loading}>
-                                    <Select
-                                      key={quotationManager.bankAccount?.id || 'bankAccount'}
-                                      onValueChange={(e) =>
-                                        quotationManager.set(
-                                          'bankAccount',
-                                          bankAccounts.find((account) => account.id == parseInt(e))
-                                        )
-                                      }
-                                      defaultValue={quotationManager?.bankAccount?.id?.toString() || ''}>
-                                      <SelectTrigger className="mty1 w-full">
-                                        <SelectValue
-                                          placeholder={tInvoicing('controls.bank_select_placeholder')}
-                                        />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {bankAccounts?.map((account: BankAccount) => {
-                                          return (
-                                            <SelectItem key={account.id} value={account?.id?.toString() || ''}>
-                                              <span className="font-bold">{account?.name}</span> - (
-                                              {account?.currency?.code && tCurrency(account?.currency?.code)}(
-                                              {account?.currency?.symbol})
-                                            </SelectItem>
-                                          );
-                                        })}
-                                      </SelectContent>
-                                    </Select>
-                                  </SelectShimmer>
-                                </div>
-                              </div>
-                              ):(
-                                <UneditableInput
-                                  className="font-bold my-4"
-                                  value={
-                                    quotationManager.bankAccount?`${quotationManager.bankAccount.name} - ${quotationManager.bankAccount?.currency?.code && tCurrency(quotationManager.bankAccount?.currency?.code)} ${quotationManager.bankAccount?.currency?.symbol}`
-                                    :tInvoicing('controls.no_bank_account_selected')
-                                  }
-                                />
-                              )
-                          )
-                        }            
-                        </React.Fragment>
-            
-                        )}
-          
-            
-            {/* currency choices */}
-            <h1 className="font-bold">{tInvoicing('controls.currency_details')}</h1>
-            {edit ? (
-              <div>
-                {currencies.length != 0 && (
+          {/* bank account choices */}
+          {!controlManager.isBankAccountDetailsHidden && (
+            <React.Fragment>
+              {bankAccounts.length == 0 ? (
+                <div>
+                  <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
+                  <Label className="flex p-5 items-center justify-center gap-2 underline ">
+                    <AlertCircle />
+                    {tInvoicing('controls.no_bank_accounts')}
+                  </Label>
+                </div>
+              ): 
+              (edit ? (
+                
+                <div>
+                  <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
                   <div className="my-5">
                     <SelectShimmer isPending={loading}>
                       <Select
-                        key={quotationManager.currency?.id || 'currency'}
-                        onValueChange={(e) => {
+                        key={quotationManager.bankAccount?.id || 'bankAccount'}
+                        onValueChange={(e) =>
                           quotationManager.set(
-                            'currency',
-                            currencies.find((currency) => currency.id == parseInt(e))
-                          );
-                        }}
-                        defaultValue={quotationManager?.currency?.id?.toString() || ''}>
+                            'bankAccount',
+                            bankAccounts.find((account) => account.id == parseInt(e))
+                          )
+                        }
+                        defaultValue={quotationManager?.bankAccount?.id?.toString() || ''}>
                         <SelectTrigger className="mty1 w-full">
                           <SelectValue
-                            placeholder={tInvoicing('controls.currency_select_placeholder')}
+                            placeholder={tInvoicing('controls.bank_select_placeholder')}
                           />
                         </SelectTrigger>
                         <SelectContent>
-                          {currencies?.map((currency: Currency) => {
+                          {bankAccounts?.map((account: BankAccount) => {
                             return (
-                              <SelectItem key={currency.id} value={currency?.id?.toString() || ''}>
-                                {currency?.code && tCurrency(currency?.code)} ({currency.symbol})
+                              <SelectItem key={account.id} value={account?.id?.toString() || ''}>
+                                <span className="font-bold">{account?.name}</span> - (
+                                {account?.currency?.code && tCurrency(account?.currency?.code)}(
+                                {account?.currency?.symbol})
                               </SelectItem>
                             );
                           })}
@@ -467,18 +417,67 @@ export const QuotationControlSection = ({
                       </Select>
                     </SelectShimmer>
                   </div>
-                )}
-              </div>
-            ) : (
-              <UneditableInput
-                className="font-bold my-4"
-                value={
-                  quotationManager.currency &&
-                  `${quotationManager.currency?.code && tCurrency(quotationManager.currency?.code)} (${quotationManager?.currency?.symbol})`
-                }
-              />
-            )}
-          </div>
+                </div>
+                ):(
+                  <UneditableInput
+                    className="font-bold my-4"
+                    value={
+                      quotationManager.bankAccount?`${quotationManager.bankAccount.name} - ${quotationManager.bankAccount?.currency?.code && tCurrency(quotationManager.bankAccount?.currency?.code)} ${quotationManager.bankAccount?.currency?.symbol}`
+                      :tInvoicing('controls.no_bank_account_selected')
+                    }
+                  />
+                )
+            )
+          }            
+          </React.Fragment>
+
+          )}
+      
+          {/* currency choices */}
+          <h1 className="font-bold">{tInvoicing('controls.currency_details')}</h1>
+          {edit ? (
+            <div>
+              {currencies.length != 0 && (
+                <div className="my-5">
+                  <SelectShimmer isPending={loading}>
+                    <Select
+                      key={quotationManager.currency?.id || 'currency'}
+                      onValueChange={(e) => {
+                        quotationManager.set(
+                          'currency',
+                          currencies.find((currency) => currency.id == parseInt(e))
+                        );
+                      }}
+                      defaultValue={quotationManager?.currency?.id?.toString() || ''}>
+                      <SelectTrigger className="mty1 w-full">
+                        <SelectValue
+                          placeholder={tInvoicing('controls.currency_select_placeholder')}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currencies?.map((currency: Currency) => {
+                          return (
+                            <SelectItem key={currency.id} value={currency?.id?.toString() || ''}>
+                              {currency?.code && tCurrency(currency?.code)} ({currency.symbol})
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </SelectShimmer>
+                </div>
+              )}
+            </div>
+          ) : (
+            <UneditableInput
+              className="font-bold my-4"
+              value={
+                quotationManager.currency &&
+                `${quotationManager.currency?.code && tCurrency(quotationManager.currency?.code)} (${quotationManager?.currency?.symbol})`
+              }
+            />
+          )}
+          
         </div>
         <div className="w-full py-5">
           <h1 className="font-bold">{tInvoicing('controls.include_on_quotation')}</h1>

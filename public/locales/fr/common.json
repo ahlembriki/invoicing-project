@@ -58,7 +58,9 @@
     "unpaid": "Non Payé",
     "expired": "Expiré",
     "unassociate": "Dissocier",
-    "exit":"Quitter"
+    "exit":"Quitter",
+    "controls": "Contrôles"
+
 
   },
   "elements": "Éléments",
@@ -79,7 +81,9 @@
     "max_one_per_upload_warning": "Impossible de télécharger plus d'un fichier à la fois",
     "max_file_warning": "Impossible de télécharger plus de {{count}} fichiers",
     "file_rejected": "Le fichier {{name}} a été rejeté",
-    "failed_to_upload": "Impossible de télécharger {{target}}"
+    "failed_to_upload": "Impossible de télécharger {{target}}",
+    "chose_file":"Choisir un Fichier"
+
   },
   "languages": {
     "word": "Langue",

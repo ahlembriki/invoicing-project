@@ -23,6 +23,10 @@ import useCabinet from '@/hooks/content/useCabinet';
 import { PaymentExtraOptions } from './form/PaymentExtraOptions';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
+import { useMediaQuery } from '@/hooks/other/useMediaQuery';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface PaymentFormProps {
   className?: string;
@@ -36,6 +40,9 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
   const { setRoutes } = useBreadcrumb();
   const paymentManager = usePaymentManager();
   const invoiceManager = usePaymentInvoiceManager();
+
+  const isMd = useMediaQuery('(max-width: 1279px)'); 
+  
 
   React.useEffect(() => {
     setRoutes(
@@ -135,7 +142,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
 
   const loading = isFetchFirmsPending || isFetchCurrenciesPending || isFetchCabinetPending;
   return (
-    <div className={cn('overflow-auto px-10 py-6', className)}>
+    <div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('flex flex-col gap-4 xl:flex-row xl:gap-4', false ? 'pointer-events-none' : '')}>
         {/* First Card */}
@@ -143,6 +150,35 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
           <ScrollArea className=" border rounded-lg">
             <Card className="border-0 p-2">
               <CardContent className="p-5">
+              {isMd && 
+                <div className='flex justify-end items-center p-1' >
+               
+                <Sheet>
+                  <SheetTrigger asChild>
+                  <Button
+                    className="h-8 px-2 lg:px-3  text-md font-bold"
+                    variant="ghost">
+                    
+                      
+                    <SlidersHorizontal  className="h-5 w-5 mr-3" />
+
+                    {tCommon('commands.controls')}
+                  </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-full max-w-sm pt-">
+                    <ScrollArea className="h-full">
+                      <div className="p-4">
+                      <PaymentControlSection
+                  handleSubmit={onSubmit}
+                  reset={globalReset}
+                  loading={false}
+                />
+                      </div>
+                    </ScrollArea>
+                  </SheetContent>
+                </Sheet>
+                </div>
+              }
                 {/* General Information */}
                 <PaymentGeneralInformation
                   className="pb-5 border-b"
@@ -177,6 +213,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
           </ScrollArea>
         </div>
         {/* Second Card */}
+        {!isMd &&
         <div className="w-full xl:mt-0 xl:w-3/12">
           <ScrollArea className=" h-fit border rounded-lg">
             <Card className="border-0">
@@ -190,6 +227,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
             </Card>
           </ScrollArea>
         </div>
+}
       </div>
     </div>
   );

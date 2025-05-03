@@ -40,6 +40,10 @@ import { InvoiceGeneralInformation } from './form/InvoiceGeneralInformation';
 import { BuyingInvoiceControlSection } from './form/InvoiceControlSection';
 import { InvoiceReferenceDocument } from './form/InvoiceReferenceDocument';
 import { BUYING_QUOTATION_STATUS } from '@/types/quotations/buying-quotation';
+import { useMediaQuery } from '@/hooks/other/useMediaQuery';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface InvoiceFormProps {
   className?: string;
@@ -54,6 +58,9 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
 
+
+      const isMd = useMediaQuery('(max-width: 1279px)'); 
+  
   // Stores
   const invoiceManager = useInvoiceManager();
   const articleManager = useInvoiceArticleManager();
@@ -281,7 +288,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
   // Component representation
   if (debounceLoading) return <Spinner className="h-screen" show={loading} />;
   return (
-    <div className={cn('overflow-auto px-10 py-6', className)}>
+    <div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isCreatePending ? 'pointer-events-none' : '')}>
         {/* First Card */}
@@ -289,10 +296,40 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
               <CardContent className="p-5">
+              {isMd && 
+                <div className='flex justify-end items-center p-1' >
+               
+                <Sheet>
+                  <SheetTrigger asChild>
+                  <Button
+                    className="h-8 px-2 lg:px-3  text-md font-bold"
+                    variant="ghost">
+                    
+                      
+                    <SlidersHorizontal  className="h-5 w-5 mr-3" />
 
-                {/* Reference Document */}
-
-                <InvoiceReferenceDocument />
+                    {tCommon('commands.controls')}
+                  </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-full max-w-sm pt-">
+                    <ScrollArea className="h-full">
+                      <div className="p-4">
+                      <BuyingInvoiceControlSection
+                  bankAccounts={firmBankAccounts}
+                  currencies={currencies}
+                  quotations={quotations}
+                  taxWithholdings={taxWithholdings}
+                  handleSubmitDraft={() => onSubmit(BUYING_INVOICE_STATUS.Draft)}
+                  handleSubmitValidated={() => onSubmit(BUYING_INVOICE_STATUS.Validated)}
+                  reset={globalReset}
+                  loading={debounceLoading}
+                />
+                      </div>
+                    </ScrollArea>
+                  </SheetContent>
+                </Sheet>
+                </div>
+              }
                 {/* General Information */}
                 <InvoiceGeneralInformation
                   className="my-5"
@@ -332,6 +369,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
           </ScrollArea>
         </div>
         {/* Second Card */}
+        {!isMd &&
         <div className="w-full xl:mt-0 xl:w-3/12">
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
@@ -351,6 +389,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
             </Card>
           </ScrollArea>
         </div>
+}
       </div>
     </div>
   );

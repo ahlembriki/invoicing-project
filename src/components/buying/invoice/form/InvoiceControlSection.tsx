@@ -74,6 +74,8 @@ interface InvoiceControlSectionProps {
   loading?: boolean;
   edit?: boolean;
   haveSeq?:boolean;
+  mobile?: boolean;
+
 
 }
 
@@ -92,7 +94,9 @@ export const BuyingInvoiceControlSection = ({
   reset,
   loading,
   edit = true,
-  haveSeq=true
+  haveSeq=true,
+  mobile = false, 
+
 
 }: InvoiceControlSectionProps) => {
   const router = useRouter();
@@ -310,8 +314,8 @@ export const BuyingInvoiceControlSection = ({
         isDeletionPending={isDeletePending}
         onClose={() => setDeleteDialog(false)}
       />
-      <div className={cn(className)}>
-        <div className="flex flex-col border-b w-full gap-2 pb-5">
+      <div className={cn(className, mobile ? 'p-2' : 'border-b')}>
+        <div className="flex flex-col overflow-hidden border-b w-full gap-2 pb-5">
           {/* invoice status */}
           {status && (
             <Label className="text-base my-2 text-center">

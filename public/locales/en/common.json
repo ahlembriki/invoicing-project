@@ -58,7 +58,9 @@
     "expired": "Expired",
     "validate": "Validate",
     "unassociate": "Unassociate",
-    "exit":"Exit"
+    "exit":"Exit",
+    "controls": "Controls"
+
   },
   "elements": "Elements",
   "files": {
@@ -77,7 +79,8 @@
     "max_one_per_upload_warning": "Cannot upload more than 1 file at a time",
     "max_file_warning": "Cannot upload more than {{count}} files",
     "file_rejected": "File {{name}} was rejected",
-    "failed_to_upload": "Failed to upload {{target}}"
+    "failed_to_upload": "Failed to upload {{target}}",
+    "chose_file":"Choose File"
   },
   "languages": {
     "word": "Language",

@@ -33,6 +33,10 @@ import { QuotationFinancialInformation } from './form/QuotationFinancialInformat
 import { QuotationControlSection } from './form/QuotationControlSection';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
+import { useMediaQuery } from '@/hooks/other/useMediaQuery';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface QuotationFormProps {
   className?: string;
@@ -47,6 +51,8 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
 
+  const isMd = useMediaQuery('(max-width: 1279px)'); 
+  
   // Stores
   const quotationManager = useQuotationManager();
   const articleManager = useQuotationArticleManager();
@@ -257,7 +263,7 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
   //component representation
   if (debounceLoading) return <Spinner className="h-screen" show={debounceLoading} />;
   return (
-    <div className={cn('overflow-auto px-10 py-6', className)}>
+    <div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
       {/* Main Container */}
       <div className={cn('block xl:flex gap-4', isCreatePending ? 'pointer-events-none' : '')}>
         {/* First Card */}
@@ -265,6 +271,40 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
               <CardContent className="p-5">
+              {isMd && 
+                <div className='flex justify-end items-center p-1' >
+               
+                <Sheet>
+                  <SheetTrigger asChild>
+                  <Button
+                    className="h-8 px-2 lg:px-3  text-md font-bold"
+                    variant="ghost">
+                    
+                      
+                    <SlidersHorizontal  className="h-5 w-5 mr-3" />
+
+                    {tCommon('commands.controls')}
+                  </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-full max-w-sm pt-">
+                    <ScrollArea className="h-full">
+                      <div className="p-4">
+                      <QuotationControlSection
+                  bankAccounts={bankAccounts}
+                  currencies={currencies}
+                  invoices={[]}
+                  handleSubmitDraft={() => onSubmit(QUOTATION_STATUS.Draft)}
+                  handleSubmitValidated={() => onSubmit(QUOTATION_STATUS.Validated)}
+                  handleSubmitSent={() => onSubmit(QUOTATION_STATUS.Sent)}
+                  reset={globalReset}
+                  loading={debounceLoading}
+                />
+                      </div>
+                    </ScrollArea>
+                  </SheetContent>
+                </Sheet>
+                </div>
+              }
                 {/* General Information */}
                 <QuotationGeneralInformation
                   className="my-5"
@@ -303,6 +343,8 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
           </ScrollArea>
         </div>
         {/* Second Card */}
+        {!isMd &&
+
         <div className="w-full xl:mt-0 xl:w-3/12">
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
@@ -322,6 +364,7 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
             </Card>
           </ScrollArea>
         </div>
+}
       </div>
     </div>
   );

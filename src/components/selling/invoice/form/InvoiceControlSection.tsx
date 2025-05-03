@@ -70,6 +70,8 @@ interface InvoiceControlSectionProps {
   reset: () => void;
   loading?: boolean;
   edit?: boolean;
+  mobile?: boolean;
+
 }
 
 export const InvoiceControlSection = ({
@@ -87,7 +89,9 @@ export const InvoiceControlSection = ({
   handleSubmitSent,
   reset,
   loading,
-  edit = true
+  edit = true,
+  mobile = false, 
+
 }: InvoiceControlSectionProps) => {
   const router = useRouter();
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -316,8 +320,8 @@ export const InvoiceControlSection = ({
         isDeletionPending={isDeletePending}
         onClose={() => setDeleteDialog(false)}
       />
-      <div className={cn(className)}>
-        <div className="flex flex-col border-b w-full gap-2 pb-5">
+      <div className={cn(className, mobile ? 'p-2' : 'border-b')}>
+      <div className="flex flex-col overflow-hidden border-b w-full gap-2 pb-5">
           {/* invoice status */}
           {status && (
             <Label className="text-base my-2 text-center">

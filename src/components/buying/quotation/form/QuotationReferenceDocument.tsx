@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import React, { useRef } from 'react';
 import { useQuotationManager } from '../hooks/useQuotationManager';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
+import FileInput from '@/components/ui/file-input';
 
 interface QuotationReferenceDocumentProps {
   edit?: boolean;
@@ -18,14 +19,12 @@ export const QuotationReferenceDocument = ({edit=true, className, loading }: Quo
   const quotationManager = useQuotationManager();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      const file = files[0];
+  const handleFileChange = (file:File) => {
+
       // Set both properties so validation and UI display work correctly.
       quotationManager.set('referenceDoc', { upload: { filename: file.name }, file });
       quotationManager.set('referenceDocFile', file);
-    }
+    
   };
 
   const handleRemoveFile = () => {
@@ -40,15 +39,15 @@ export const QuotationReferenceDocument = ({edit=true, className, loading }: Quo
   const fileName = quotationManager.referenceDoc?.filename;
 
   return (
-    <div className={cn(className, 'space-y-4')}>
-      <Label className="text-2xl flex justify-between">
+    <div className={cn(className)}>
+      <Label>
         {tInvoicing('quotation.attributes.reference_doc')} (*)
       </Label>
 
       {edit ? (
         <>
          {fileName ? (
-        <div className="flex items-center gap-2 p-2 border rounded">
+        <div className="flex items-center gap-2  px-3 py-2 border rounded">
           <span>{fileName}</span>
           <button onClick={handleRemoveFile} className="text-red-500 hover:text-red-700">
             ×
@@ -57,13 +56,9 @@ export const QuotationReferenceDocument = ({edit=true, className, loading }: Quo
       ) : null}
 
       {fileRemoved || !fileName ?(
-        <input
-        type="file"
-        accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        onChange={handleFileChange}
-        ref={fileInputRef}
-        className="block"
-      />
+
+      <FileInput onFileChange={handleFileChange} />
+
       ):null}</>) 
       : <UneditableInput value={fileName} />
       }
