@@ -160,8 +160,10 @@ const update = async (firm: UpdateFirmDto): Promise<Firm> => {
   return response.data;
 };
 
-const remove = async (id: number) => {
-  const { data, status } = await axios.delete<Firm>(`public/firm/${id}`);
+const remove = async (id: number, password: string) => {
+  const { data, status } = await axios.delete<Firm>(`public/firm/${id}`, {
+    data: { password }
+  });
   return { data, status };
 };
 

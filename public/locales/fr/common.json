@@ -169,5 +169,15 @@
     "main_m": "Principal",
     "main_f": "Principale",
     "or": "ou"
+  },
+  "delete":{
+    "confirm_delete": "Voulez-vous vraiment supprimer",
+    "irreversible_action_warning": "Cette action est irréversible. Toutes les données associées seront définitivement supprimées.",
+    "password": "Mot de passe",
+    "error": {
+      "password_required": "Le mot de passe est requis",
+      "invalid_password": "Mot de passe incorrect"
+    },
+    "cancel": "Annuler"
   }
 }

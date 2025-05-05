@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useInterlocutorManager } from '../hooks/useInterlocutorManager';
 import { useInterlocutorActions } from './ActionsContext';
 import { ArrowUp, Settings2, Telescope, Trash2, Unlink } from 'lucide-react';
+import useInterlocutor from '@/hooks/content/useInterlocutor';
 
 interface DataTableRowActionsProps {
   row: Row<Interlocutor>;
@@ -36,7 +37,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     interlocutorManager.set('name', interlocutor.name);
     interlocutorManager.set('surname', interlocutor.surname);
   };
-
+  let interlocutorForfirms
+  if(interlocutor.id){
+     interlocutorForfirms = useInterlocutor(interlocutor.id)
+  } 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -68,7 +72,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             <ArrowUp className="h-5 w-5 mr-2" /> {tCommon('commands.promote')}
           </DropdownMenuItem>
         )}
-        {firmId && !isMain && (
+        {firmId && !isMain &&  interlocutorForfirms?.interlocutor?.firmsToInterlocutor?.length!==
+        1&& (
           <DropdownMenuItem
             onClick={() => {
               targetInterlocutor();
