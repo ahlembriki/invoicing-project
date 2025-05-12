@@ -94,7 +94,6 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
   const { cabinet, isFetchCabinetPending } = useCabinet();
   const { taxes, isFetchTaxesPending } = useTax();
   const { currencies, isFetchCurrenciesPending } = useCurrency();
-  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount();
   const { defaultCondition, isFetchDefaultConditionPending } = useDefaultCondition(
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.QUOTATION
@@ -172,7 +171,6 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
     isFetchFirmsPending ||
     isFetchTaxesPending ||
     isFetchCabinetPending ||
-    isFetchFirmBankAccountsPending ||
     isFetchCurrenciesPending ||
     isFetchDefaultConditionPending ||
   !commonReady || !invoicingReady || isCreatePending;
@@ -282,7 +280,6 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
                     <ScrollArea className="h-full">
                       <div className="p-4">
                       <QuotationControlSection
-                        bankAccounts={firmBankAccounts}
                         currencies={currencies}
                         invoices={[]}
                         handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
@@ -339,7 +336,6 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
               <CardContent className="p-5">
                 {/* Control Section */}
                 <QuotationControlSection
-                  bankAccounts={firmBankAccounts}
                   currencies={currencies}
                   invoices={[]}
                   handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}

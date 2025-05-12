@@ -99,7 +99,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
   const { cabinet, isFetchCabinetPending } = useCabinet();
   const { taxes, isFetchTaxesPending } = useTax();
   const { currencies, isFetchCurrenciesPending } = useCurrency();
-  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount();
   const { defaultCondition, isFetchDefaultConditionPending } = useDefaultCondition(
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.INVOICE
@@ -193,7 +192,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     isFetchFirmsPending ||
     isFetchTaxesPending ||
     isFetchCabinetPending ||
-    isFetchFirmBankAccountsPending ||
     isFetchCurrenciesPending ||
     isFetchDefaultConditionPending ||
     isCreatePending ||
@@ -315,7 +313,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
                     <ScrollArea className="h-full">
                       <div className="p-4">
                       <BuyingInvoiceControlSection
-                  bankAccounts={firmBankAccounts}
                   currencies={currencies}
                   quotations={quotations}
                   taxWithholdings={taxWithholdings}
@@ -376,7 +373,6 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
               <CardContent className="p-5">
                 {/* Control Section */}
                 <BuyingInvoiceControlSection
-                  bankAccounts={firmBankAccounts}
                   currencies={currencies}
                   quotations={quotations}
                   taxWithholdings={taxWithholdings}

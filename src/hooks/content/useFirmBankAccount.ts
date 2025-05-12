@@ -2,10 +2,10 @@ import React from 'react';
 import { api } from '@/api';
 import { useQuery } from '@tanstack/react-query';
 
-const useFirmBankAccount = (enabled: boolean = true) => {
+const useFirmBankAccount = (enabled: boolean = true,firmId?:number) => {
   const { isPending: isFetchFirmBankAccountsPending, data: firmBankAccountsResp } = useQuery({
-    queryKey: ['firm-bank-accounts'],
-    queryFn: () => api.firmBankAccount.find(),
+    queryKey: ['firm-bank-accounts', firmId],
+    queryFn: () => api.firmBankAccount.find(firmId),
     enabled
   });
 

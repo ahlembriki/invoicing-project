@@ -65,7 +65,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
 
-
     const isMd = useMediaQuery('(max-width: 1279px)'); 
   
   // Stores
@@ -141,7 +140,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
   const { quotations, isFetchQuotationPending } = useQuotationChoices(BUYING_QUOTATION_STATUS.Invoiced);
   const { taxes, isFetchTaxesPending } = useTax();
   const { currencies, isFetchCurrenciesPending } = useCurrency();
-  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount();
   const { taxWithholdings, isFetchTaxWithholdingsPending } = useTaxWithholding();
   const { defaultCondition, isFetchDefaultConditionPending } = useDefaultCondition(
     ACTIVITY_TYPE.BUYING,
@@ -152,7 +150,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
     isFetchFirmsPending ||
     isFetchTaxesPending ||
     isFetchCurrenciesPending ||
-    isFetchFirmBankAccountsPending ||
     isFetchDefaultConditionPending ||
     isFetchQuotationPending ||
     isFetchTaxWithholdingsPending ||
@@ -237,18 +234,19 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
       referenceDoc: data.referenceDoc,
       referenceDocId: data.referenceDocId,
       referenceDocFile: data.referenceDocFile,
-    }, firms, firmBankAccounts);
+    }, firms);
     data?.quotation && quotationManager.set('sequential', data?.quotation?.sequential);
     controlManager.setControls({
       isBankAccountDetailsHidden: !data?.invoiceMetaData?.hasBankingDetails,
       isArticleDescriptionHidden: !data?.invoiceMetaData?.showArticleDescription,
       isGeneralConditionsHidden: !data?.invoiceMetaData?.hasGeneralConditions,
       isTaxStampHidden: !data?.invoiceMetaData?.hasTaxStamp,
-      isTaxWithholdingHidden: !data?.invoiceMetaData?.hasTaxWithholding
+      isTaxWithholdingHidden: !data?.invoiceMetaData?.hasTaxWithholding,
+      bankAccount: data?.bankAccount
     });
 
     articleManager.setArticles(data?.articleInvoiceEntries || []);
-  }, [firms, firmBankAccounts]);
+  }, [firms,]);
 
   // Initialized state
   const { isDisabled, globalReset } = useInitializedState({
@@ -411,7 +409,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
                       <BuyingInvoiceControlSection
                   status={invoiceManager.status}
                   isDataAltered={isDisabled}
-                  bankAccounts={firmBankAccounts}
                   currencies={currencies}
                   quotations={quotations}
                   payments={invoice?.payments || []}
@@ -483,7 +480,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
                 <BuyingInvoiceControlSection
                   status={invoiceManager.status}
                   isDataAltered={isDisabled}
-                  bankAccounts={firmBankAccounts}
                   currencies={currencies}
                   quotations={quotations}
                   payments={invoice?.payments || []}

@@ -1,3 +1,4 @@
+import { FirmBankAccount } from '@/types/firm-bank-account';
 import { create } from 'zustand';
 
 export type InvoiceControlManager = {
@@ -6,7 +7,8 @@ export type InvoiceControlManager = {
   isArticleDescriptionHidden: boolean;
   isTaxStampHidden: boolean;
   isTaxWithholdingHidden: boolean;
-  toggle: (field: keyof InvoiceControlManager) => void;
+  bankAccount: FirmBankAccount | undefined;
+ toggle: (field: keyof InvoiceControlManager) => void;
   set: (field: keyof InvoiceControlManager, value: boolean) => void;
   setControls: (
     data: Omit<InvoiceControlManager, 'toggle' | 'set' | 'getControls' | 'setControls' | 'reset'>
@@ -24,6 +26,7 @@ export const useInvoiceControlManager = create<InvoiceControlManager>()((set, ge
   isArticleDescriptionHidden: false,
   isTaxStampHidden: false,
   isTaxWithholdingHidden: true,
+  bankAccount: undefined,
   toggle: (field: keyof InvoiceControlManager) =>
     set((state) => ({ ...state, [field]: !state[field] })),
   set: (field: keyof InvoiceControlManager, value: boolean) =>
@@ -40,6 +43,7 @@ export const useInvoiceControlManager = create<InvoiceControlManager>()((set, ge
       isGeneralConditionsHidden: false,
       isArticleDescriptionHidden: false,
       isTaxStampHidden: false,
-      isTaxWithholdingHidden: true
+      isTaxWithholdingHidden: true,
+      bankAccount: undefined
     })
 }));

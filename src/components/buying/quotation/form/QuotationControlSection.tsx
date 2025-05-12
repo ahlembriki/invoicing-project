@@ -35,6 +35,8 @@ import { BuyingInvoice } from "@/types/invoices/buying-invoice";
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import useFirmBankAccount from '@/hooks/content/useFirmBankAccount';
+import { FirmBankAccount } from '@/types/firm-bank-account';
 interface BuyingQuotationLifecycle {
   label: string;
   key: string;
@@ -52,7 +54,6 @@ interface QuotationControlSectionProps {
   className?: string;
   status?: BUYING_QUOTATION_STATUS;
   isDataAltered?: boolean;
-  bankAccounts: BankAccount[];
   currencies: Currency[];
   invoices: BuyingInvoice[];
   handleSubmit?: () => void;
@@ -71,7 +72,6 @@ export const QuotationControlSection = ({
   className,
   status = undefined,
   isDataAltered,
-  bankAccounts,
   currencies,
   invoices,
   handleSubmit,
@@ -99,6 +99,20 @@ export const QuotationControlSection = ({
   const [actionName, setActionName] = React.useState<string>();
   const [action, setAction] = React.useState<() => void>(() => {});
 
+  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount(true,quotationManager?.firm?.id);
+
+  React.useEffect(() => {
+    if (quotationManager?.bankAccount && quotationManager?.firm?.id) {
+      const isValidAccount = firmBankAccounts.some(
+        acc => acc.id === quotationManager.bankAccount?.id
+      );
+      
+      if (!isValidAccount) {
+        quotationManager.set('bankAccount', null);
+      }
+    }
+  }, [quotationManager?.firm?.id, firmBankAccounts]); 
+  
   //Download Quotation
   const { mutate: downloadQuotation } = useMutation({
     mutationFn: (data: { id: number}) =>
@@ -403,9 +417,9 @@ export const QuotationControlSection = ({
         )}
         <div className={cn('w-full mt-5 border-b')}>
           {/* bank account choices */}
-          {!controlManager.isBankAccountDetailsHidden && (
+          {!controlManager.isBankAccountDetailsHidden && !isFetchFirmBankAccountsPending && (
             <React.Fragment>
-              {bankAccounts.length == 0 ? (
+              {firmBankAccounts.length == 0 ? (
                 <div>
                   <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
                   <Label className="flex p-5 items-center justify-center gap-2 underline ">
@@ -419,34 +433,35 @@ export const QuotationControlSection = ({
                 <div>
                   <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
                   <div className="my-5">
-                    <SelectShimmer isPending={loading}>
-                      <Select
-                        key={quotationManager.bankAccount?.id || 'bankAccount'}
-                        onValueChange={(e) =>
-                          quotationManager.set(
-                            'bankAccount',
-                            bankAccounts.find((account) => account.id == parseInt(e))
-                          )
-                        }
-                        defaultValue={quotationManager?.bankAccount?.id?.toString() || ''}>
-                        <SelectTrigger className="mty1 w-full">
-                          <SelectValue
-                            placeholder={tInvoicing('controls.bank_select_placeholder')}
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {bankAccounts?.map((account: BankAccount) => {
-                            return (
-                              <SelectItem key={account.id} value={account?.id?.toString() || ''}>
-                                <span className="font-bold">{account?.name}</span> - (
-                                {account?.currency?.code && tCurrency(account?.currency?.code)}(
-                                {account?.currency?.symbol})
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </SelectShimmer>
+                  <SelectShimmer isPending={loading}>
+                          <Select
+                            disabled={!quotationManager?.firm?.id}
+                            key={`bankAccount-${quotationManager?.firm?.id}`}                        
+                            onValueChange={(e) =>
+                              quotationManager.set(
+                                'bankAccount',
+                                firmBankAccounts.find((account) => account.id == parseInt(e))
+                              )
+                            }
+                            value={quotationManager?.bankAccount?.id?.toString()}>
+                            <SelectTrigger className="mty1 w-full">
+                              <SelectValue
+                                placeholder={tInvoicing('controls.bank_select_placeholder')}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {firmBankAccounts?.map((account: FirmBankAccount) => {
+                                return (
+                                  <SelectItem key={account.id} value={account?.id?.toString() || ''}>
+                                    <span className="font-bold">{account?.name}</span> - (
+                                    {account?.currency?.code && tCurrency(account?.currency?.code)}(
+                                    {account?.currency?.symbol})
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </SelectShimmer>
                   </div>
                 </div>
                 ):(

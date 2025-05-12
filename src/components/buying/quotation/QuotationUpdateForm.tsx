@@ -130,14 +130,13 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
   ]);
   const { taxes, isFetchTaxesPending } = useTax();
   const { currencies, isFetchCurrenciesPending } = useCurrency();
-  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount();
   const { defaultCondition, isFetchDefaultConditionPending } = useDefaultCondition(
     ACTIVITY_TYPE.BUYING,
     DOCUMENT_TYPE.QUOTATION
   );
 
   const fetching = isFetchPending || isFetchFirmsPending || isFetchTaxesPending ||
-    isFetchCurrenciesPending || isFetchFirmBankAccountsPending ||
+    isFetchCurrenciesPending ||
     isFetchDefaultConditionPending || !commonReady || !invoicingReady;
 
   const { value: debounceFetching } = useDebounce(fetching, 500);
@@ -222,16 +221,17 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
       referenceDoc: data.referenceDoc,
       referenceDocId: data.referenceDocId,
       referenceDocFile: data.referenceDocFile,
-    }, firms, firmBankAccounts);
+    }, firms);
 
     controlManager.setControls({
       isBankAccountDetailsHidden: !data?.quotationMetaData?.hasBankingDetails,
       isArticleDescriptionHidden: !data?.quotationMetaData?.showArticleDescription,
-      isGeneralConditionsHidden: !data?.quotationMetaData?.hasGeneralConditions
+      isGeneralConditionsHidden: !data?.quotationMetaData?.hasGeneralConditions,
+      bankAccount: data?.bankAccount
     });
 
     articleManager.setArticles(data?.articleQuotationEntries || []);
-  }, [firms, firmBankAccounts]);
+  }, [firms]);
 
   // Initialized state
   const { isDisabled, globalReset } = useInitializedState({
@@ -392,7 +392,6 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
                         <QuotationControlSection
                           status={quotationManager.status}
                           isDataAltered={isDisabled}
-                          bankAccounts={firmBankAccounts}
                           currencies={currencies}
                           invoices={quotation?.invoices || []}
                           handleSubmit={() => onSubmit(quotationManager.status)}
@@ -456,7 +455,6 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
         <QuotationControlSection
           status={quotationManager.status}
           isDataAltered={isDisabled}
-          bankAccounts={firmBankAccounts}
           currencies={currencies}
           invoices={quotation?.invoices || []}
           handleSubmit={() => onSubmit(quotationManager.status)}

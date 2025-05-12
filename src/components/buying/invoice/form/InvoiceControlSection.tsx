@@ -42,6 +42,8 @@ import { InvoiceActionDialog } from '../dialogs/InvoiceActionDialog';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import useFirmBankAccount from '@/hooks/content/useFirmBankAccount';
+import { FirmBankAccount } from '@/types/firm-bank-account';
 
 interface InvoiceLifecycle {
   label: string;
@@ -60,7 +62,6 @@ interface InvoiceControlSectionProps {
   className?: string;
   status?: BUYING_INVOICE_STATUS;
   isDataAltered?: boolean;
-  bankAccounts: BankAccount[];
   currencies: Currency[];
   quotations: BuyingQuotation[];
   payments?: BuyingPaymentInvoiceEntry[];
@@ -86,7 +87,6 @@ export const BuyingInvoiceControlSection = ({
   className,
   status = undefined,
   isDataAltered,
-  bankAccounts,
   currencies,
   quotations,
   payments = [],
@@ -115,8 +115,20 @@ export const BuyingInvoiceControlSection = ({
   const [actionDialog, setActionDialog] = React.useState<boolean>(false);
   const [actionName, setActionName] = React.useState<string>();
   const [action, setAction] = React.useState<() => void>(() => { });
+  
+  const { firmBankAccounts, isFetchFirmBankAccountsPending } = useFirmBankAccount(true,invoiceManager?.firm?.id);
 
- 
+  React.useEffect(() => {
+    if (invoiceManager?.bankAccount && invoiceManager?.firm?.id) {
+      const isValidAccount = firmBankAccounts.some(
+        acc => acc.id === invoiceManager.bankAccount?.id
+      );
+      
+      if (!isValidAccount) {
+        invoiceManager.set('bankAccount', null);
+      }
+    }
+  }, [invoiceManager?.firm?.id, firmBankAccounts]); 
   const { mutate: downloadInvoice } = useMutation({
     mutationFn: (data: { id: number }) =>
       api.buyingInvoice.download(data.id),
@@ -427,9 +439,9 @@ export const BuyingInvoiceControlSection = ({
         <div className="border-b w-full mt-5">
           {/* bank account choices */}
           <div>
-              {!controlManager.isBankAccountDetailsHidden && (
+              {!controlManager.isBankAccountDetailsHidden && !isFetchFirmBankAccountsPending && (
                 <React.Fragment>
-                  {bankAccounts.length == 0 ? (
+                  {firmBankAccounts.length == 0 ? (
                     <div>
                       <h1 className="font-bold">{tInvoicing('controls.bank_details')}</h1>
                       <Label className="flex p-5 items-center justify-center gap-2 underline ">
@@ -445,21 +457,22 @@ export const BuyingInvoiceControlSection = ({
                       <div className="my-5">
                         <SelectShimmer isPending={loading}>
                           <Select
-                            key={invoiceManager.bankAccount?.id || 'bankAccount'}
+                            disabled={!invoiceManager?.firm?.id}
+                            key={`bankAccount-${invoiceManager?.firm?.id}`}                        
                             onValueChange={(e) =>
                               invoiceManager.set(
                                 'bankAccount',
-                                bankAccounts.find((account) => account.id == parseInt(e))
+                                firmBankAccounts.find((account) => account.id == parseInt(e))
                               )
                             }
-                            defaultValue={invoiceManager?.bankAccount?.id?.toString() || ''}>
+                            value={invoiceManager?.bankAccount?.id?.toString()}>
                             <SelectTrigger className="mty1 w-full">
                               <SelectValue
                                 placeholder={tInvoicing('controls.bank_select_placeholder')}
                               />
                             </SelectTrigger>
                             <SelectContent>
-                              {bankAccounts?.map((account: BankAccount) => {
+                              {firmBankAccounts?.map((account: FirmBankAccount) => {
                                 return (
                                   <SelectItem key={account.id} value={account?.id?.toString() || ''}>
                                     <span className="font-bold">{account?.name}</span> - (

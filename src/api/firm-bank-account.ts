@@ -51,8 +51,12 @@ const findPaginated = async (
   return response.data;
 };
 
-const find = async (): Promise<FirmBankAccount[]> => {
-  const response = await axios.get('public/firm-bank-account/all');
+const find = async (firmId?:number): Promise<FirmBankAccount[]> => {
+  let requestUrl = `public/firm-bank-account/all`;
+  if (firmId) {
+    requestUrl += `?filter=firmId||$eq||${firmId}`;
+  }
+  const response = await axios.get(requestUrl);
   return response.data;
 };
 
