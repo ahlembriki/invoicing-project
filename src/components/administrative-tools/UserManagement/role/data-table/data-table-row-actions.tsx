@@ -26,7 +26,7 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const role = row.original;
   const { t: tCommon } = useTranslation('common');
-  const { openUpdateRoleSheet, openDeleteRoleDialog, openDuplicateRoleDialog } = useRoleActions();
+  const { openUpdateRoleSheet,openInspectRoleSheet, openDeleteRoleDialog, openDuplicateRoleDialog } = useRoleActions();
 
   const roleManager = useRoleManager();
 
@@ -50,7 +50,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => {}}>
+        <DropdownMenuItem onClick={() => {
+          targetRole();
+          openInspectRoleSheet();
+        }}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Modify */}
@@ -77,7 +80,6 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <CopyIcon className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         {/* Delete */}
         <DropdownMenuItem
           onClick={() => {

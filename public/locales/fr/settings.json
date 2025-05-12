@@ -159,12 +159,14 @@
     "add_button_label": "Nouvel Utilisateur",
     "new": "Nouvel Utilisateur",
     "update": "Mise à jour d'un Utilisateur",
+    "inspect": "Inspecter l'utilisateur",
     "update_password": "Changer le mot de passe",
     "activate": "Activation d'un Utilisateur",
     "deactivate": "Désactiver l'utilisateur",
     "hints": {
       "create_dialog_hint": "Entrez les détails pour créer un nouvel utilisateur. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
       "update_dialog_hint": "Entrez les détails pour mettre à jour l'utilisateur. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
+      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet utilisateur.",
       "activate_dialog_hint": "Cette action réactivera l'utilisateur et restaurera ses rôles et autorisations associés. Assurez-vous que cette action correspond aux modifications que vous souhaitez apporter.",
       "deactivate_dialog_hint": "Cette action est irréversible et permanente. La désactivation de l'utilisateur supprimera tous les rôles et connexions associés, affectant ainsi son accès et ses autorisations. Veuillez procéder avec prudence.",
       "update_password_hint": "Cochez cette option si vous souhaitez modifier le mot de passe de {{name}} {{surname}}"
@@ -186,11 +188,13 @@
     "add_button_label": "Nouveau Rôle",
     "new": "Nouveau Rôle",
     "update": "Mise à jour d'un Rôle",
+    "inspect": "Inspecter le rôle",
     "delete": "Supprimer le rôle",
     "duplicate": "Dupliquer le rôle",
     "hints": {
       "create_dialog_hint": "Entrez les détails pour créer un nouveau rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
       "update_dialog_hint": "Entrez les détails pour mettre à jour le rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
+      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet role.",      
       "delete_dialog_hint": "Cette action est permanente et ne peut pas être annulée. Toutes les associations avec ce rôle seront également supprimées.",
       "duplicate_dialog_hint": "Cette action dupliquera le rôle, y compris toutes ses associations. Vous pouvez annuler cette action ultérieurement si nécessaire."
     }

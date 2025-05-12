@@ -8,7 +8,6 @@ import { getUserColumns } from './data-table/columns';
 import { DataTable } from './data-table/data-table';
 import { useUserManager } from './hooks/useUserManager';
 import { useUserCreateSheet } from './modals/UserCreateSheet';
-import { useUserUpdateSheet } from './modals/UserUpdateSheet';
 import { useActivateUserDialog } from './modals/UserActivateDialog';
 import { useDeactivateUserDialog } from './modals/UserDeactivateDialog';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
@@ -19,6 +18,8 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '@/utils/errors';
 import { useDeleteUserDialog } from './modals/UserDeleteDialog';
+import { useUserInspectSheet } from './modals/UserInspectSheet';
+import { useUserUpdateSheet } from './modals/UserUpdateSheet';
 
 interface UserMainProps {
   className?: string;
@@ -100,6 +101,8 @@ export default function UserMain({ className }: UserMainProps) {
       toast(error.message);
     }
   });
+
+  
 
   const { mutate: updateUser, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: { id?: number; user: UpdateUserDto }) => api.user.update(data.id, data.user),
@@ -195,6 +198,7 @@ export default function UserMain({ className }: UserMainProps) {
     resetUser: () => userManager.reset()
   });
 
+  const { inspectUserSheet, openInspectUserSheet, closeInspectUserSheet } = useUserInspectSheet();
   const { activateUserDialog, openActivateUserDialog } = useActivateUserDialog({
     userFullname: `${userManager.firstName} - ${userManager.lastName}`,
     activateUser: () => activateUser(userManager.id),
@@ -217,6 +221,7 @@ export default function UserMain({ className }: UserMainProps) {
   const context = {
     openCreateUserSheet,
     openUpdateUserSheet,
+    openInspectUserSheet,
     openActivateUserDialog,
     openDeactivateUserDialog,
     openDeleteUserDialog,
@@ -246,6 +251,7 @@ export default function UserMain({ className }: UserMainProps) {
       <UserActionsContext.Provider value={context}>
         {createUserSheet}
         {updateUserSheet}
+        {inspectUserSheet}
         {activateUserDialog}
         {deactivateUserDialog}
         {deleteUserDialog}

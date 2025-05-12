@@ -17,19 +17,23 @@ import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 import { CheckedState } from '@radix-ui/react-checkbox';
 import { useTranslation } from 'react-i18next';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
+import { UneditableCalendarDayPicker } from '@/components/ui/uneditable/uneditable-calendar-day-picker';
 
 interface UserFormProps {
   className?: string;
   roles?: Role[];
   forceShowPasswordInputs?: boolean;
   loading?: boolean;
+  edit?: boolean;
 }
 
 export const UserForm: React.FC<UserFormProps> = ({
   className,
   roles,
   forceShowPasswordInputs = true,
-  loading
+  loading,
+  edit=true
 }) => {
   const { t: tCommon } = useTranslation('common');
   const { t: tSettings } = useTranslation('settings');
@@ -56,22 +60,31 @@ export const UserForm: React.FC<UserFormProps> = ({
           <div className="w-1/2">
             <Label>{tSettings('users.attributes.first_name')}</Label>
             <div className="mt-1">
+             {edit ? (
               <Input
                 placeholder="Ex. John"
                 value={userManager.firstName}
                 onChange={(e) => userManager.set('firstName', e.target.value)}
               />
+             )
+            :(
+            <UneditableInput value={userManager.firstName} />
+            )} 
             </div>
           </div>
           {/* lastName */}
           <div className="w-1/2">
             <Label>{tSettings('users.attributes.last_name')}</Label>
             <div className="mt-1">
+              {edit ?  (
               <Input
                 placeholder="Ex. Doe"
                 value={userManager.lastName}
                 onChange={(e) => userManager.set('lastName', e.target.value)}
-              />
+              />)
+              :(
+              <UneditableInput value={userManager.lastName} />
+              )}
             </div>
           </div>
         </div>
@@ -79,26 +92,32 @@ export const UserForm: React.FC<UserFormProps> = ({
         <div>
           <Label>{tSettings('users.attributes.email')} (*)</Label>
           <div className="mt-1">
-            <Input
+            {edit ? (<Input
               type="email"
               placeholder="Ex. This is awesome!"
               value={userManager.email}
               onChange={(e) => userManager.set('email', e.target.value)}
               autoComplete="off"
-            />
+            />):(
+              <UneditableInput value={userManager.email} />
+            )}
           </div>
         </div>
         {/* dateOfBirth */}
         <div>
           <Label>{tSettings('users.attributes.date_of_birth')}</Label>
           <div className="w-full mt-2">
-            <DatePicker
+            {edit ? (<DatePicker
               className="w-full"
               value={userManager.dateOfBirth || undefined}
               onChange={(value: Date) => {
                 userManager.set('dateOfBirth', value);
               }}
-            />
+            />):(
+            <UneditableCalendarDayPicker value={userManager?.dateOfBirth || undefined} />
+            )}
+
+
           </div>
         </div>
       </div>
@@ -109,14 +128,16 @@ export const UserForm: React.FC<UserFormProps> = ({
         <div>
           <Label>{tSettings('users.attributes.username')} (*)</Label>
           <div className="mt-1">
-            <Input
+            {edit ? (<Input
               placeholder="Ex. Awesome Administrator"
               value={userManager.username}
               onChange={(e) => userManager.set('username', e.target.value)}
-            />
+            />):(
+              <UneditableInput value={userManager.username} />
+            )}
           </div>
         </div>
-        {!forceShowPasswordInputs && (
+        {!forceShowPasswordInputs && edit && (
           <div className="items-top flex space-x-2 my-4">
             <Checkbox
               id="show-password-inputs"
@@ -138,7 +159,7 @@ export const UserForm: React.FC<UserFormProps> = ({
             </div>
           </div>
         )}
-        {(forceShowPasswordInputs || showPasswordInputs) && (
+        {(forceShowPasswordInputs || showPasswordInputs) && edit && (
           <div>
             <Label>{tSettings('users.attributes.password')}</Label>
             <div className="mt-1">
@@ -161,7 +182,7 @@ export const UserForm: React.FC<UserFormProps> = ({
           </div>
         )}
 
-        {(forceShowPasswordInputs || showPasswordInputs) && (
+        {(forceShowPasswordInputs || showPasswordInputs)&&  edit && (
           <div>
             <Label>{tSettings('users.attributes.confirm_password')}</Label>
             <div className="mt-1">
@@ -188,7 +209,7 @@ export const UserForm: React.FC<UserFormProps> = ({
         <div>
           <Label>{tSettings('users.attributes.role')} (*)</Label>
           <div className="w-full mt-1">
-            <Select
+            {edit ? (<Select
               onValueChange={(value) => {
                 userManager.set('roleId', parseInt(value));
               }}
@@ -203,10 +224,13 @@ export const UserForm: React.FC<UserFormProps> = ({
                   </SelectItem>
                 ))}
               </SelectContent>
-            </Select>
+            </Select>):(
+              <UneditableInput value={roles?.find((role)=>role.id===userManager.roleId)?.label || ""} />
+            )}
           </div>
         </div>
         {/* require password */}
+        { edit &&
         <div className="items-top flex space-x-2 my-2">
           <Checkbox id="force-password-change" />
           <div className="grid gap-1.5 leading-none">
@@ -219,7 +243,7 @@ export const UserForm: React.FC<UserFormProps> = ({
               {tSettings('users.require_password_hint')}
             </p>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

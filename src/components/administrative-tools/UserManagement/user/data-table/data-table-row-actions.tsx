@@ -25,7 +25,7 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const user = row.original;
   const { t: tCommon } = useTranslation('common');
-  const { openUpdateUserSheet, openActivateUserDialog, openDeactivateUserDialog ,openDeleteUserDialog} =
+  const { openUpdateUserSheet,openInspectUserSheet, openActivateUserDialog, openDeactivateUserDialog ,openDeleteUserDialog} =
     useUserActions();
 
   const userManager = useUserManager();
@@ -48,7 +48,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => {}}>
+        <DropdownMenuItem onClick={() => {
+          targetUser();
+          openInspectUserSheet();
+        }}>
           <Telescope className="h-5 w-5 mr-2" />
           {tCommon('commands.inspect')}
         </DropdownMenuItem>

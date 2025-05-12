@@ -3,6 +3,7 @@ import React from 'react';
 export const UserActionsContext = React.createContext({
   openCreateUserSheet: () => {},
   openUpdateUserSheet: () => {},
+  openInspectUserSheet: () => {},
   openActivateUserDialog: () => {},
   openDeactivateUserDialog: () => {},
   openDeleteUserDialog: () => {},

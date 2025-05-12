@@ -46,7 +46,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
           toast.error(tCommon('403.insufficient_permissions'));
           return;
         }
-        openCreateRoleSheet
+        openCreateRoleSheet()
       }
         }>
         <PackagePlus className="h-6 w-6" />

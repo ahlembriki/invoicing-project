@@ -17,6 +17,7 @@ import { CreateRoleDto, UpdateRoleDto } from '@/types';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { useRoleInspectSheet } from './modals/RoleInspectSheet';
 
 interface RoleMainProps {
   className?: string;
@@ -170,6 +171,7 @@ export default function RoleMain({ className }: RoleMainProps) {
     isUpdatePending: isUpdatePending,
     resetRole: () => roleManager.reset()
   });
+  const { inspectRoleSheet, openInspectRoleSheet, closeInspectRoleSheet } = useRoleInspectSheet();
 
   const { deleteRoleDialog, openDeleteRoleDialog, closeDeleteRoleDialog } = useRoleDeleteDialog({
     roleLabel: roleManager.label,
@@ -189,6 +191,7 @@ export default function RoleMain({ className }: RoleMainProps) {
   const context = {
     openCreateRoleSheet,
     openUpdateRoleSheet,
+    openInspectRoleSheet,
     openDeleteRoleDialog,
     openDuplicateRoleDialog,
     //search, filtering, sorting & paging
@@ -215,6 +218,7 @@ export default function RoleMain({ className }: RoleMainProps) {
       <RoleActionsContext.Provider value={context}>
         {createRoleSheet}
         {updateRoleSheet}
+        {inspectRoleSheet}
         {deleteRoleDialog}
         {duplicateRoleDialog}
         <DataTable

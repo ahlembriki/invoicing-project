@@ -19,7 +19,6 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
   const { t: tSettings } = useTranslation('settings');
   const { openCreateUserSheet, setPage, searchTerm, setSearchTerm } = useUserActions();
   const hasCreatePermission = useHasPermissions([PERMISSIONS.USER_CREATE]);
-
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex flex-1 items-center space-x-2">
@@ -46,7 +45,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
           toast.error(tCommon('403.insufficient_permissions'));
           return;
         }
-        openCreateUserSheet}
+        openCreateUserSheet()}
         }>
         <PackagePlus className="h-6 w-6" />
         {tSettings('users.add_button_label')}
