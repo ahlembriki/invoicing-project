@@ -14,6 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { useFirmBankAccountManager } from '../hooks/useFirmBankAccountManager';
 import { ArrowUp, Settings2, Trash2 } from 'lucide-react';
 import { useBankAccountActions } from './ActionsContext';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
   row: Row<BankAccount>;
@@ -24,6 +27,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { t: tCommon } = useTranslation('common');
   const bankAccountManager = useFirmBankAccountManager();
   const { openUpdateDialog, openDeleteDialog, openPromoteDialog } = useBankAccountActions();
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.FIRM_BANK_ACCOUNT_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.FIRM_BANK_ACCOUNT_DELETE]);
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -34,27 +40,42 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <DropdownMenuContent align="center" className="w-[160px]">
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {/* Modify */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             bankAccountManager.setBankAccount(account);
             openUpdateDialog();
           }}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+        {/* Promote */}
         {!account.isMain && (
           <DropdownMenuItem
             onClick={() => {
+              if (!hasModifyPermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               bankAccountManager.setBankAccount(account);
               openPromoteDialog();
             }}>
             <ArrowUp className="h-5 w-5 mr-2" /> {tCommon('commands.promote')}
           </DropdownMenuItem>
         )}
+        {/* Delete */}
         {!account.isMain && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {
+                if (!hasDeletePermission) { 
+                  toast.error(tCommon('403.insufficient_permissions'));
+                  return;
+                }
                 bankAccountManager.setBankAccount(account);
                 openDeleteDialog();
               }}>

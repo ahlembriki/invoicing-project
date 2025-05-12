@@ -13,6 +13,8 @@ import { Package, ShoppingCart } from 'lucide-react';
 import { InvoiceEmbeddedMain as SellingInvoiceEmbeddedMain} from '@/components/selling/invoice/InvoiceEmbeddedMain';
 import { InvoiceEmbeddedMain as BuyingInvoiceEmbeddedMain} from '@/components/buying/invoice/InvoiceEmbeddedMain';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 
 export default function Page() {
@@ -60,16 +62,15 @@ export default function Page() {
     <FirmDetails firmId={id} active={openSections[0]}>
       {(active) => (
         <>
-          <div className="flex-none">
-            <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('invoice.singular')}</h3>
-            <p className="text-lg">{tInvoicing('invoice.card_description')}</p>
-          </div>
-          <Separator className="my-4 flex-none" />
           {active === 'client' && (
-            <SellingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            <ProtectedRoute requiredPermissions={[PERMISSIONS.SELLING_INVOICE_READ, PERMISSIONS.FIRM_READ]}>
+              <SellingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            </ProtectedRoute>
           )}
           {active === 'supplier' && (
-            <BuyingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            <ProtectedRoute requiredPermissions={[PERMISSIONS.BUYING_INVOICE_READ, PERMISSIONS.FIRM_READ]}>
+              <BuyingInvoiceEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            </ProtectedRoute>
           )}
         </>
       )}

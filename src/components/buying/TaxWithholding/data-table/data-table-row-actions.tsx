@@ -18,6 +18,8 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/api';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -103,6 +105,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       toast.error('Failed to download PDF');
     }
   };
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_UPDATE]);
 
   return (
     <DropdownMenu>
@@ -119,16 +122,27 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
          <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
+        {/* Download */}
         <DropdownMenuItem onClick={handleDownload}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-
- <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/edit`)}>
+        {/* Modify */}
+         <DropdownMenuItem onClick={() =>{
+          if (!hasModifyPermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
+          router.push(`/buying/invoice/${invoice.id}/edit`)}
+         } >
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
-
+        {/* Delete */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDeleteDialog?.();
 

@@ -19,6 +19,8 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/api';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -38,6 +40,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
 
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_UPDATE]);
+  const hasDuplicatePermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_CREATE,PERMISSIONS.BUYING_INVOICE_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_DELETE]);
 
   const { mutate: downloadInvoice } = useMutation({
     mutationFn: (data: { id: number}) =>
@@ -76,6 +81,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {/* Duplicate */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDuplicatePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDuplicateDialog?.();
           }}>
@@ -86,7 +95,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           (invoice.status===BUYING_INVOICE_STATUS.Draft
             || invoice.status===BUYING_INVOICE_STATUS.Validated
           )&&(
-            <DropdownMenuItem onClick={() => router.push(`/buying/invoice/${invoice.id}/edit`)}>
+            <DropdownMenuItem onClick={() =>{
+
+               router.push(`/buying/invoice/${invoice.id}/edit`)
+               }}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
           )
@@ -98,6 +110,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             )&&(
           <DropdownMenuItem
             onClick={() => {
+              if (!hasDeletePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               targetInvoice();
               openDeleteDialog?.();
             }}>

@@ -11,6 +11,8 @@ import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { Package, ShoppingCart } from 'lucide-react';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 export default function Page() {
   const router = useRouter();
@@ -54,17 +56,17 @@ export default function Page() {
    <FirmDetails firmId={id} active={openSections[0]}>
      {(active) => (
        <>
-         <div className="flex-none">
-           <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('payment.singular')}</h3>
-           <p className="text-lg">{tInvoicing('payment.card_description')}</p>
-         </div>
-         <Separator className="my-4 flex-none" />
-         {active === 'client' && (
-           <SellingPaymentEmbeddedMain firmId={parseInt(id)} routes={routes} />
-         )}
-         {active === 'supplier' && (
-           <BuyingPaymentEmbeddedMain firmId={parseInt(id)} routes={routes} />
-         )}
+
+          {active === 'client' && (
+            <ProtectedRoute requiredPermissions={[PERMISSIONS.SELLING_PAYMENT_READ, PERMISSIONS.FIRM_READ]}>
+              <SellingPaymentEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            </ProtectedRoute>
+          )}
+          {active === 'supplier' && (
+            <ProtectedRoute requiredPermissions={[PERMISSIONS.BUYING_PAYMENT_READ, PERMISSIONS.FIRM_READ]}>
+              <BuyingPaymentEmbeddedMain firmId={parseInt(id)} routes={routes} />
+            </ProtectedRoute>
+          )}
        </>
      )}
    </FirmDetails>

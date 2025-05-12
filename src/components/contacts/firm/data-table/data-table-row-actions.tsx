@@ -15,6 +15,9 @@ import { useTranslation } from 'react-i18next';
 import { useFirmManager } from '@/components/contacts/firm/hooks/useFirmManager';
 import { useFirmActions } from './ActionsContext';
 import { Settings2, Telescope, Trash2 } from 'lucide-react';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
   row: Row<Firm>;
@@ -26,7 +29,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const router = useRouter();
   const firmManager = useFirmManager();
   const { openDeleteDialog } = useFirmActions();
-
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.FIRM_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.FIRM_DELETE]);
   const targetFirm = () => {
     firmManager.set('id', firm.id);
     firmManager.set('name', firm.name);
@@ -42,14 +46,25 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <DropdownMenuContent align="center" className="w-[160px]">
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push(`/contacts/firm/${firm.id}/overview`)}>
+        <DropdownMenuItem 
+          onClick={() => router.push(`/contacts/firm/${firm.id}/overview`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/contacts/modify-firm/${firm.id}`)}>
+        <DropdownMenuItem 
+          onClick={() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
+            router.push(`/contacts/modify-firm/${firm.id}`)}}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetFirm();
             openDeleteDialog();
           }}>

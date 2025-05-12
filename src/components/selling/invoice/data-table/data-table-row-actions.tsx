@@ -15,6 +15,10 @@ import { Copy, Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { useInvoiceManager } from '../hooks/useInvoiceManager';
 import { useInvoiceActions } from './ActionsContext';
 import { Invoice, INVOICE_STATUS } from '@/types/invoices/selling-invoice';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
+import { has } from 'lodash';
 
 interface DataTableRowActionsProps {
   row: Row<Invoice>;
@@ -31,6 +35,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     invoiceManager.set('id', invoice?.id);
     invoiceManager.set('sequential', invoice?.sequential);
   };
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_UPDATE]);
+  const hasDuplicatePermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_CREATE,PERMISSIONS.SELLING_INVOICE_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_DELETE]);
 
   return (
     <DropdownMenu>
@@ -57,6 +64,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {/* Duplicate */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDuplicatePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDuplicateDialog?.();
           }}>
@@ -67,7 +78,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           (invoice.status===INVOICE_STATUS.Draft
             || invoice.status===INVOICE_STATUS.Validated
           )&&(
-            <DropdownMenuItem onClick={() => router.push(`/selling/invoice/${invoice.id}/edit`)}>
+            <DropdownMenuItem onClick={() => {
+              if (!hasModifyPermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
+              router.push(`/selling/invoice/${invoice.id}/edit`)}
+              }>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
           )
@@ -80,6 +97,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           )&&(
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDeleteDialog?.();
           }}>

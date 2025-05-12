@@ -35,7 +35,14 @@ export default function Page() {
     
   return (
     <InterlocutorDetails interlocutorId={id}>
-    {/** <LoggerMain interlocutorId={id} />  */}  
+    {/** 
+     
+         <ProtectedRoute requiredPermissions={[PERMISSIONS.LOGGS_READ, PERMISSIONS.INTERLOCUTOR_READ]}>
+     <LoggerMain interlocutorId={id} /> 
+          </ProtectedRoute>
+      
+     
+     */}  
 <ComingSoon />
     </InterlocutorDetails>
   );

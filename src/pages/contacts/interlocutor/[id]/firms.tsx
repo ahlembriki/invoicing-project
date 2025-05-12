@@ -1,11 +1,10 @@
 import React from 'react';
 import { useRouter } from 'next/router';
-import { FirmDetails } from '@/components/contacts/firm/FirmDetails';
-import { InterlocutorEmbeddedMain } from '@/components/contacts/interlocutor/InterlocutorEmbeddedMain';
 import { useTranslation } from 'react-i18next';
 import { InterlocutorDetails } from '@/components/contacts/interlocutor/InterlocutorDetails';
-import { ComingSoon } from '@/components/common';
 import { FirmEmbeddedMain } from '@/components/contacts/firm/FirmEmbeddedMain';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 export default function Page() {
   const router = useRouter();
   const id = router.query.id as string;
@@ -24,7 +23,10 @@ export default function Page() {
 
   return ( 
       <InterlocutorDetails interlocutorId={id}>
+             <ProtectedRoute requiredPermissions={[PERMISSIONS.INTERLOCUTOR_READ, PERMISSIONS.FIRM_READ]}>
+        
       <FirmEmbeddedMain interlocutorId={parseInt(id)} routes={routes} />
+      </ProtectedRoute>
       </InterlocutorDetails>
     );
 }

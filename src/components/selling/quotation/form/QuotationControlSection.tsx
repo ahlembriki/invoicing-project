@@ -33,6 +33,9 @@ import { QuotationInvoiceDialog } from '../dialogs/QuotationInvoiceDialog';
 import { QuotationInvoiceList } from './QuotationInvoiceList';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import { Invoice } from '@/types/invoices/selling-invoice';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 
 interface QuotationLifecycle {
   label: string;
@@ -204,6 +207,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.validated,
       key: 'validated',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.validate'));
         !!handleSubmitValidated &&
           setAction(() => {
@@ -217,6 +224,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.sent,
       key: 'sent',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.send'));
         !!handleSubmitSent &&
           setAction(() => {
@@ -230,6 +241,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.accepted,
       key: 'accepted',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.accept'));
         !!handleSubmitAccepted &&
           setAction(() => {
@@ -243,6 +258,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.rejected,
       key: 'rejected',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.reject'));
         !!handleSubmitRejected &&
           setAction(() => {
@@ -256,6 +275,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.invoiced,
       key: 'to_invoice',
       onClick: () => {
+        if (!hasInvoicePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setInvoiceDialog(true);
       },
       loading: false
@@ -264,6 +287,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.duplicate,
       key: 'duplicate',
       onClick: () => {
+        if (!hasDuplicatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDuplicateDialog(true);
       },
       loading: false
@@ -278,6 +305,10 @@ export const QuotationControlSection = ({
         ...QUOTATION_LIFECYCLE_ACTIONS.modify,
         key: 'modify',
         onClick: async() => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
           reset()
         await router.push(`/selling/quotation/${quotationManager.id}/edit`);
         },
@@ -287,6 +318,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
+        if (!hasDeletePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDeleteDialog(true);
       },
       loading: false
@@ -305,6 +340,13 @@ export const QuotationControlSection = ({
       loading: false
     }
   ];
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.SELLING_QUOTATION_UPDATE]);
+      const hasDuplicatePermission = useHasPermissions([PERMISSIONS.SELLING_QUOTATION_CREATE,PERMISSIONS.SELLING_QUOTATION_UPDATE]);
+      const hasDeletePermission = useHasPermissions([PERMISSIONS.SELLING_QUOTATION_DELETE]);
+      const hasInvoicePermission = useHasPermissions([
+        PERMISSIONS.SELLING_INVOICE_CREATE,
+        PERMISSIONS.SELLING_INVOICE_UPDATE,
+        PERMISSIONS.SELLING_QUOTATION_UPDATE]);
   const shouldDisplayButton = (key: string,display:boolean): boolean => {
     switch (key) {
       case 'save' : return display && edit;

@@ -19,6 +19,8 @@ import useInitializedState from '@/hooks/use-initialized-state';
 import { UploadedInformation } from './UploadedInformation';
 import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface CabinetMainProps {
   className?: string;
@@ -80,6 +82,7 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
       updateCabinet(data as Cabinet);
     }
   };
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.CABINET_UPDATE]);
 
   if (error) return 'An error has occurred: ' + error.message;
   return (
@@ -99,7 +102,13 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
         currencies={currencies}
       />
       <div className="flex gap-2 justify-end mt-5">
-        <Button onClick={handleSubmit} disabled={isDisabled}>
+        <Button onClick={()=>{
+          if (!hasModifyPermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
+          handleSubmit}} 
+          disabled={isDisabled}>
           {tCommon('commands.save')}
           <Spinner className="ml-2" size={'small'} show={isUpdatePending} />
         </Button>

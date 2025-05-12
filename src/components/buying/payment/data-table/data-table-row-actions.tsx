@@ -16,6 +16,10 @@ import { Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { usePaymentActions } from './ActionsContext';
 import { usePaymentManager } from '../hooks/usePaymentManager';
 import { BuyingPayment } from '@/types/payments/buying-payment';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
+import { has } from 'lodash';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingPayment>;
@@ -31,7 +35,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const targetInvoice = () => {
     paymentManager.set('id', payment?.id);
   };
-
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_DELETE]);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -55,11 +60,22 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
         {/* Modify */}
-        <DropdownMenuItem onClick={() => router.push(`/buying/payment/${payment.id}/edit`)}>
+        <DropdownMenuItem onClick={() => {
+           if (!hasModifyPermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
+          router.push(`/buying/payment/${payment.id}/edit`)
+          }}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+        {/* Delete */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDeleteDialog();
           }}>

@@ -1,5 +1,6 @@
 import { LoginDto, RegisterDto } from '@/types';
 import axios from './axios';
+import { useAuthStore } from '@/stores/authStore';
 
 // Function to save tokens in localStorage
 const saveTokens = (accessToken: string, refreshToken: string) => {
@@ -16,10 +17,12 @@ const clearTokens = () => {
 // API call for login
 const login = async (dto: LoginDto) => {
   const response = await axios.post('public/auth/login', dto);
+  const { setPermissions } = useAuthStore.getState(); // Changed here
 
   if (response.status === 200) {
     const { access_token, refresh_token } = response.data;
     saveTokens(access_token, refresh_token);
+    setPermissions(response.data.permissions);
   }
 
   return response.data;
@@ -36,6 +39,7 @@ const register = async (dto: RegisterDto) => {
 // Function to refresh the access token
 const refreshAccessToken = async () => {
   const refreshToken = localStorage.getItem('refresh_token');
+  const { setPermissions } = useAuthStore.getState(); // Changed here
 
   if (!refreshToken) return;
 
@@ -45,20 +49,18 @@ const refreshAccessToken = async () => {
 
   if (response.status === 200 || response.status === 201) {
     const { access_token, refresh_token: newRefreshToken } = response.data;
-
-    // Save new tokens to localStorage
     localStorage.setItem('access_token', access_token);
     localStorage.setItem('refresh_token', newRefreshToken);
-
-    return access_token; // Return the new access token
+    setPermissions(response.data.permissions);
+    return access_token;
   } else {
     throw new Error('Failed to refresh token');
   }
 };
-
 // Function to log out the user
 const logout = () => {
   clearTokens();
+  useAuthStore.getState().setPermissions([]);
 };
 
 const isTokenValid = () => {

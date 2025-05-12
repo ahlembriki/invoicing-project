@@ -5,6 +5,8 @@ import { FirmDetails } from '@/components/contacts/firm/FirmDetails';
 import { LoggerMain } from '@/components/administrative-tools/Logger/LoggerMain';
 import { useTranslation } from 'react-i18next';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 export default function Page() {
   const router = useRouter();
@@ -36,7 +38,9 @@ export default function Page() {
   return (
 
     <FirmDetails firmId={id}>
+           <ProtectedRoute requiredPermissions={[PERMISSIONS.LOGGS_READ, PERMISSIONS.FIRM_READ]}>
       <LoggerMain  firmId={id}/>
+      </ProtectedRoute>
     </FirmDetails>
   );
 }

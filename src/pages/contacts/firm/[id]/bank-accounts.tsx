@@ -5,6 +5,9 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import { FirmDetails } from '@/components/contacts/firm/FirmDetails';
 import { FirmBankAccountMain } from '@/components/FirmBankAccount/FirmBankAccountMain';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 
 export default function Page() {
 
@@ -21,12 +24,22 @@ export default function Page() {
       title: `${tContact('firm.singular')} N°${id}`,
       href: '/contacts/firm?id=' + id
     }
-  ];
 
+  ];
+ const { setRoutes } = useBreadcrumb();
+      React.useEffect(() => {
+        setRoutes([
+          ...routes,
+          {title:tContact('bank_accounts.plural')}
+        ]);
+      }, [router.locale,id]);
+        
   return (
 
-     <FirmDetails firmId={id} >
-      <FirmBankAccountMain  firmId={+id} routes={routes}/>
+     <FirmDetails firmId={id} >    
+     <ProtectedRoute requiredPermissions={[PERMISSIONS.FIRM_BANK_ACCOUNT_READ, PERMISSIONS.FIRM_READ]}>
+        <FirmBankAccountMain  firmId={+id} routes={routes}/>
+     </ProtectedRoute>
 
      </FirmDetails> 
      

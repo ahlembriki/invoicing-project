@@ -2,6 +2,8 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import { FirmUpdateForm } from '@/components/contacts/firm/FirmUpdateForm';
 import { Page404 } from '@/components/common';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 export default function Page() {
   const router = useRouter();
@@ -10,7 +12,9 @@ export default function Page() {
   if (!id) return <Page404 />;
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <FirmUpdateForm firmId={parseInt(id)} className="mx-5 lg:mx-10" />
+      <ProtectedRoute requiredPermissions={[PERMISSIONS.FIRM_UPDATE, PERMISSIONS.FIRM_READ]}>
+        <FirmUpdateForm firmId={parseInt(id)} className="mx-5 lg:mx-10" />
+      </ProtectedRoute>
     </div>
   );
 }

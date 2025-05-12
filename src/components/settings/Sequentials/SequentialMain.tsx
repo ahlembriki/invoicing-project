@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import ContentSection from '@/components/common/ContentSection';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface SequentialMainProps {
   className?: string;
@@ -70,6 +72,9 @@ export const SequentialMain: React.FC<SequentialMainProps> = ({ className }) => 
     sequentialsManager.sellingQuotation &&
       updateQuotationSequential(sequentialsManager.sellingQuotation);
   };
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.SEQUENTIAL_UPDATE]);
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.SEQUENTIAL_CREATE]);
+
 
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden', className)}>
@@ -105,7 +110,13 @@ export const SequentialMain: React.FC<SequentialMainProps> = ({ className }) => 
             />
           </div>
           <div className="flex justify-end w-full gap-2 mt-5">
-            <Button onClick={handleSubmit}>
+            <Button onClick={()=>{
+                if (!hasModifyPermission || !hasCreatePermission) {
+                  toast.error(tCommon('403.insufficient_permissions'));
+                  return;
+                }
+              handleSubmit}
+              }>
               {tCommon('commands.save')}
               {isSequentialsPending && <Spinner show />}
             </Button>

@@ -39,6 +39,9 @@ import { InvoiceDeleteDialog } from '../dialogs/InvoiceDeleteDialog';
 import { InvoiceDuplicateDialog } from '../dialogs/InvoiceDuplicateDialog';
 import { InvoiceDownloadDialog } from '../dialogs/InvoiceDownloadDialog';
 import { InvoiceActionDialog } from '../dialogs/InvoiceActionDialog';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 
 interface InvoiceLifecycle {
   label: string;
@@ -196,6 +199,10 @@ export const BuyingInvoiceControlSection = ({
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.validated,
       key: 'validated',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.validate'));
         !!handleSubmitValidated &&
           setAction(() => {
@@ -210,6 +217,10 @@ export const BuyingInvoiceControlSection = ({
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.duplicate,
       key: 'duplicate',
       onClick: () => {
+        if (!hasDuplicatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDuplicateDialog(true);
       },
       loading: false
@@ -224,6 +235,10 @@ export const BuyingInvoiceControlSection = ({
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.modify,
       key: 'modify',
       onClick: async() => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         reset()
       await router.push(`/buying/invoice/${invoiceManager.id}/edit`);
       },
@@ -233,6 +248,10 @@ export const BuyingInvoiceControlSection = ({
       ...BUYING_INVOICE_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
+        if (!hasDeletePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDeleteDialog(true);
       },
       loading: false
@@ -261,6 +280,10 @@ export const BuyingInvoiceControlSection = ({
     }
   ];
 
+    const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_UPDATE]);
+    const hasDuplicatePermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_CREATE,PERMISSIONS.BUYING_INVOICE_UPDATE]);
+    const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_INVOICE_DELETE]);
+  
   const shouldDisplayButton = (key: string,display:boolean): boolean => {
     switch (key) {
       case 'save' : return display && edit;
@@ -587,6 +610,7 @@ export const BuyingInvoiceControlSection = ({
             <Label className="w-full">{tInvoicing('invoice.attributes.withholding')}</Label>
             <div className="w-full m-1 text-right">
               <Switch
+                disabled={!edit}
                 onClick={() => {
                   invoiceManager.set('taxWithholdingId', null);
                   controlManager.set(

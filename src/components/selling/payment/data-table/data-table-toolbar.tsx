@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { DataTableViewOptions } from './data-table-view-options';
 import { usePaymentActions } from './ActionsContext';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -16,7 +19,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
-
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.SELLING_PAYMENT_CREATE]);
   const { setPage, searchTerm, setSearchTerm } = usePaymentActions();
   return (
     <div className="flex items-center justify-between gap-2">
@@ -43,6 +46,10 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
         className="h-8 px-2 lg:px-3"
         variant="ghost"
         onClick={() => {
+          if (!hasCreatePermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
           router.push('/selling/new-payment');
         }}>
         <PackagePlus className="h-6 w-6" />

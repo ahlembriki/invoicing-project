@@ -17,6 +17,8 @@ import { PaymentDownloadDialog } from '../dialogs/PaymentDownloadDialog';
 import { PaymentDeleteDialog } from '../dialogs/PaymentDeleteDialog';
 import { usePaymentManager } from '../hooks/usePaymentManager';
 import { Spinner } from '@/components/common';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface PaymentLifecycle {
   label: string;
@@ -120,6 +122,10 @@ export const PaymentControlSection = ({
         ...PAYMENT_LIFECYCLE_ACTIONS.modify,
         key: 'modify',
         onClick: async() => {
+          if (!hasModifyPermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
           reset()
         await router.push(`/buying/payment/${paymentManager.id}/edit`);
         },
@@ -129,6 +135,10 @@ export const PaymentControlSection = ({
       ...PAYMENT_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
+        if (!hasDeletePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDeleteDialog(true);
       },
       loading: false
@@ -142,7 +152,9 @@ export const PaymentControlSection = ({
       loading: false
     }
   ];
-
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_DELETE]);
+  
   const shouldDisplayButton = (key: string): boolean => {
     switch (key) {
       case 'save' : return isDataAltered===undefined  ||  edit;

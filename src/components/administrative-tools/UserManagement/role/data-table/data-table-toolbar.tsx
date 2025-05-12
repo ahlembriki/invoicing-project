@@ -6,6 +6,9 @@ import { DataTableViewOptions } from './data-table-view-options';
 import { useRoleActions } from './action-context';
 import { PackagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -14,6 +17,7 @@ interface DataTableToolbarProps<TData> {
 export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>) {
   const { t: tCommon } = useTranslation('common');
   const { t: tSettings } = useTranslation('settings');
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.ROLE_CRETE]);
 
   const { openCreateRoleSheet, setPage, searchTerm, setSearchTerm } = useRoleActions();
   return (
@@ -37,7 +41,14 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
           </Button>
         )}
       </div>
-      <Button className="h-8 px-2 lg:px-3" variant="ghost" onClick={openCreateRoleSheet}>
+      <Button className="h-8 px-2 lg:px-3" variant="ghost" onClick={()=>{
+        if (!hasCreatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
+        openCreateRoleSheet
+      }
+        }>
         <PackagePlus className="h-6 w-6" />
         {tSettings('roles.add_button_label')}
       </Button>

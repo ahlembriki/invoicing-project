@@ -32,6 +32,9 @@ import { QuotationInvoiceList } from './QuotationInvoiceList';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import { BUYING_QUOTATION_STATUS, DuplicateBuyingQuotationDto } from '@/types/quotations/buying-quotation';
 import { BuyingInvoice } from "@/types/invoices/buying-invoice";
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 interface BuyingQuotationLifecycle {
   label: string;
   key: string;
@@ -193,6 +196,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.validated,
       key: 'validated',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.validate'));
         !!handleSubmitValidated &&
           setAction(() => {
@@ -206,6 +213,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.invoiced,
       key: 'to_invoice',
       onClick: () => {
+        if (!hasInvoicePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setInvoiceDialog(true);
       },
       loading: false
@@ -214,6 +225,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.duplicate,
       key: 'duplicate',
       onClick: () => {
+        if (!hasDuplicatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDuplicateDialog(true);
       },
       loading: false
@@ -231,6 +246,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.modify,
       key: 'modify',
       onClick: async() => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         reset()
       await router.push(`/buying/quotation/${quotationManager.id}/edit`);
       },
@@ -240,6 +259,10 @@ export const QuotationControlSection = ({
       ...QUOTATION_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
+        if (!hasDeletePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDeleteDialog(true);
       },
       loading: false
@@ -268,6 +291,14 @@ export const QuotationControlSection = ({
       loading: false
     },
   ];
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_UPDATE]);
+  const hasDuplicatePermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_CREATE,PERMISSIONS.BUYING_QUOTATION_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_DELETE]);
+  const hasInvoicePermission = useHasPermissions([
+    PERMISSIONS.BUYING_INVOICE_CREATE,
+    PERMISSIONS.BUYING_INVOICE_UPDATE,
+    PERMISSIONS.BUYING_QUOTATION_UPDATE]);
+
   const shouldDisplayButton = (key: string,display:boolean): boolean => {
   switch (key) {
     case 'save' : return display && edit;

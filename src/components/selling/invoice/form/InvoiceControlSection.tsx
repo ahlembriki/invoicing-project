@@ -39,6 +39,9 @@ import { InvoiceDownloadDialog } from '../dialogs/InvoiceDownloadDialog';
 import { InvoiceDeleteDialog } from '../dialogs/InvoiceDeleteDialog';
 import { InvoiceActionDialog } from '../dialogs/InvoiceActionDialog';
 import { INVOICE_LIFECYCLE_ACTIONS } from '@/constants/invoice.lifecycle';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 
 interface InvoiceLifecycle {
   label: string;
@@ -192,6 +195,10 @@ export const InvoiceControlSection = ({
       ...INVOICE_LIFECYCLE_ACTIONS.validated,
       key: 'validated',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.validate'));
         !!handleSubmitValidated &&
           setAction(() => {
@@ -205,6 +212,10 @@ export const InvoiceControlSection = ({
       ...INVOICE_LIFECYCLE_ACTIONS.sent,
       key: 'sent',
       onClick: () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setActionName(tCommon('commands.send'));
         !!handleSubmitSent &&
           setAction(() => {
@@ -218,6 +229,10 @@ export const InvoiceControlSection = ({
       ...INVOICE_LIFECYCLE_ACTIONS.duplicate,
       key: 'duplicate',
       onClick: () => {
+        if (!hasDuplicatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDuplicateDialog(true);
       },
       loading: false
@@ -232,6 +247,10 @@ export const InvoiceControlSection = ({
           ...INVOICE_LIFECYCLE_ACTIONS.modify,
           key: 'modify',
           onClick: async() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             reset()
           await router.push(`/selling/invoice/${invoiceManager.id}/edit`);
           },
@@ -241,6 +260,10 @@ export const InvoiceControlSection = ({
       ...INVOICE_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
       onClick: () => {
+        if (!hasDeletePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
         setDeleteDialog(true);
       },
       loading: false
@@ -259,6 +282,10 @@ export const InvoiceControlSection = ({
       loading: false
     }
   ];
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_UPDATE]);
+  const hasDuplicatePermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_CREATE,PERMISSIONS.SELLING_INVOICE_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.SELLING_INVOICE_DELETE]);
+    
   const shouldDisplayButton = (key: string,display:boolean): boolean => {
     switch (key) {
       case 'save' : return display && edit;
