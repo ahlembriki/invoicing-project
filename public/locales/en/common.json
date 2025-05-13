@@ -65,7 +65,8 @@
     "validate": "Validate",
     "unassociate": "Unassociate",
     "exit":"Exit",
-    "controls": "Controls"
+    "controls": "Controls",
+    "logout": "Logout"
 
   },
   "elements": "Elements",

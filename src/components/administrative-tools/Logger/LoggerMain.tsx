@@ -86,13 +86,17 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
   return (
     <LoggerActionsContext.Provider value={context}>
       <div className={cn('flex flex-col flex-1 overflow-hidden m-5 lg:mx-10', className)}>
-        <div className="space-y-0.5 py-5 sm:py-0">
+        {!firmId && (
+          <>
+          <div className="space-y-0.5 py-5 sm:py-0">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             {tLogger('common.singular')}
           </h1>
           <p className="text-muted-foreground">{tLogger('common.description')}</p>
         </div>
         <Separator className="my-4 lg:my-6" />
+          </>
+          )}
         <div className="flex flex-1 flex-col overflow-hidden md:space-y-2">
           <DataTable
             className="flex flex-col flex-1 overflow-hidden p-1 mb-5"
@@ -103,6 +107,7 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
             hasNextPage={hasNextPage}
             loadMoreLogs={loadMoreLogs}
             isPending={isPending}
+            forFirm={!!firmId}
           />
         </div>
       </div>

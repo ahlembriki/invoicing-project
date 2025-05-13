@@ -40,6 +40,7 @@ interface DataTableProps<TData, TValue> {
   hasNextPage: boolean;
   loadMoreLogs: () => void;
   isPending: boolean;
+  forFirm?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -50,7 +51,8 @@ export function DataTable<TData, TValue>({
   socketLogs,
   hasNextPage,
   loadMoreLogs,
-  isPending
+  isPending,
+  forFirm
 }: DataTableProps<TData, TValue>) {
   const { t: tCommon } = useTranslation('common');
   const [rowSelection, setRowSelection] = React.useState({});
@@ -143,7 +145,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className={cn(className, 'space-y-6')}>
-      <DataTableToolbar table={table} />
+      <DataTableToolbar table={table} forFirm={forFirm}/>
       <div
         ref={tableContainerRef}
         className={cn('rounded-md border overflow-auto', containerClassName)}>

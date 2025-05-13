@@ -6,8 +6,11 @@ import { api } from '@/api';
 import { useQuery } from '@tanstack/react-query';
 
 export const useLogTranslator = (log: Log) => {
-  const { user } = useUser(log.userId);
+  //const { user } = useUser(log.userId);
   const logInfo=log.logInfo;
+  const username= logInfo?.performedBy
+  console.log('user', username);
+  console.log('logInfo', logInfo);
 
   //condition Related entity
   //--------------------------------------------------User
@@ -246,7 +249,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           user_name: User?.username,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -258,7 +261,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           user_name: AcitivatedUser?.username,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -271,7 +274,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           role_label: Role?.label,
-          username: user?.username
+          username: username
         }}
         />
     );
@@ -284,7 +287,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           role_label: DuplicatedRole?.role_label,
           duplicate_label: DuplicatedRole?.duplicate_label,
-          username: user?.username
+          username: username
         }}
         />
     );
@@ -297,7 +300,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           firm_name: Firm?.firm_name,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -310,7 +313,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           firm_name: Interlocutor?.firm_name,
           interlocutor: `${Interlocutor?.name} ${Interlocutor?.surname}`,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -323,7 +326,7 @@ export const useLogTranslator = (log: Log) => {
           firm_name: PromotedInterlocutor?.firm_name,
           promoted: `${PromotedInterlocutor?.promoted_name} ${PromotedInterlocutor?.promoted_surname}`,
           demoted: `${PromotedInterlocutor?.demoted_name} ${PromotedInterlocutor?.demoted_surname}`,
-          username: user?.username
+          username: username
         }}
       
       />
@@ -337,7 +340,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           firm_name: AssociatedInterlocutor?.firm_name,
           interlocutor: `${AssociatedInterlocutor?.interlocutor_name} ${AssociatedInterlocutor?.interlocutor_surname}`,
-          username: user?.username
+          username: username
         }}
       
       />
@@ -351,7 +354,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           quotation_seq: SellingQuotation?.sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -363,7 +366,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           quotation_seq: InvoicedSellingQuotation?.quotation_sequential,
           invoice_seq: InvoicedSellingQuotation?.invoice_sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -375,7 +378,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           quotation_seq: DuplicatedSellingQuotation?.quotation_sequential,
           duplicate_seq: DuplicatedSellingQuotation?.duplicate_sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -388,7 +391,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           quotation_seq: BuyingQuotation?.sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -400,7 +403,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           quotation_seq: InvoicedBuyingQuotation?.quotation_sequential,
           invoice_seq: NewInvoicedBuyingQuotation?.sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -412,7 +415,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           quotation_seq: DuplicatedBuyingQuotation?.sequential,
           duplicate_seq: NewDuplicateBuyingQuotation && NewDuplicateBuyingQuotation?.sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -425,7 +428,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           invoice_seq: SellingInvoice?.sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -437,7 +440,7 @@ export const useLogTranslator = (log: Log) => {
         values={{
           invoice_seq: DuplicatedSellingInvoice?.invoice_sequential,
           duplicate_seq: DuplicatedSellingInvoice?.duplicate_sequential,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -450,7 +453,7 @@ export const useLogTranslator = (log: Log) => {
           i18nKey={`events.${log.event}`}
           values={{
             invoice_seq: BuyingInvoice?.sequential,
-            username: user?.username
+            username: username
           }}
         />
       );
@@ -462,7 +465,7 @@ export const useLogTranslator = (log: Log) => {
           values={{
             invoice_seq: DuplicatedBuyingInvoice?.sequential,
             duplicate_seq: NewDuplicateBuyingInvoice && NewDuplicateBuyingInvoice?.sequential,
-            username: user?.username
+            username: username
           }}
          
         />
@@ -476,7 +479,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           payment_seq: `PAY-${SellingPayment?.id}`,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -489,7 +492,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           payment_seq: `PAY-${BuyingPayment?.id}`,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -502,7 +505,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           activity_label: Activity?.label,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -515,7 +518,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           rib: BankAccount?.rib,
-          username: user?.username
+          username: username
         }}
       />
     );
@@ -529,7 +532,7 @@ export const useLogTranslator = (log: Log) => {
           values={{
             rib: FirmBankAccount?.rib,
             firm_name: FirmBankAccount?.firm_name,
-            username: user?.username
+            username: username
           }}
         />
       );
@@ -542,7 +545,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           label: PaymentCondition?.label,
-          username: user?.username
+          username: username
         }}
         />
     );
@@ -555,7 +558,7 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           label: TaxWithholding?.label,
-          username: user?.username
+          username: username
         }}
         />
     );
@@ -568,13 +571,13 @@ export const useLogTranslator = (log: Log) => {
         i18nKey={`events.${log.event}`}
         values={{
           label: Tax?.label,
-          username: user?.username
+          username: username
         }}
         />
     );
   }
   else
     return (
-      <Trans ns="logger" i18nKey={`events.${log.event}`} values={{ username: user?.username }} />
+      <Trans ns="logger" i18nKey={`events.${log.event}`} values={{ username: username }} />
     );
 };

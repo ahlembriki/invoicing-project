@@ -17,7 +17,6 @@ axios.interceptors.request.use(
     const locale = typeof window !== 'undefined' ? window.localStorage.getItem('locale') : 'fr';
     config.headers['x-custom-lang'] = locale;
 
-    // Add the current access token to the headers
     const accessToken = localStorage.getItem('access_token');
     if (accessToken) {
       config.headers['Authorization'] = `Bearer ${accessToken}`;
@@ -30,11 +29,12 @@ axios.interceptors.request.use(
   }
 );
 
-// Flag to prevent multiple refresh requests at once
 let isRefreshing = false;
-let failedQueue: any[] = [];
+let failedQueue: {
+  resolve: (token: string) => void;
+  reject: (error: any) => void;
+}[] = [];
 
-// Helper function to process the failed requests queue
 const processQueue = (error: any, token: string | null = null) => {
   failedQueue.forEach((promise) => {
     if (token) {
@@ -43,11 +43,9 @@ const processQueue = (error: any, token: string | null = null) => {
       promise.reject(error);
     }
   });
-
   failedQueue = [];
 };
 
-// Add a response interceptor to handle expired tokens
 axios.interceptors.response.use(
   function (response) {
     return response;
@@ -55,11 +53,11 @@ axios.interceptors.response.use(
   async function (error) {
     const originalRequest = error.config;
 
-    // Check if the error is due to token expiration (401 Unauthorized)
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isRefreshRequest = originalRequest.url.includes('auth/refresh-token');
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isRefreshRequest) {
       if (isRefreshing) {
-        // Queue the failed requests while refreshing the token
-        return new Promise(function (resolve, reject) {
+        return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
@@ -73,20 +71,20 @@ axios.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Attempt to refresh the access token
         const newAccessToken = await auth.refreshAccessToken();
+
+        if (!newAccessToken) throw new Error('No new token returned');
+
         originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
 
         processQueue(null, newAccessToken);
-        isRefreshing = false;
-
-        return axios(originalRequest); // Retry the original request
+        return axios(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        isRefreshing = false;
-
-        auth.logout(); // Clear tokens and log out the user
+        auth.logout();
         return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
       }
     }
 

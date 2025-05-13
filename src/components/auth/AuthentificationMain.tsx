@@ -33,6 +33,7 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
         description: "We're delighted to see you again."
       });
       authContext.setAuthenticated(true);
+      router.push('/dashboard');
     },
     onError: (error) => {
       toast('🫢 oops!', {
@@ -48,6 +49,8 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
       toast('🎯 Account Created Successfully', {
         description: 'You can now login to your account.'
       });
+      router.push('/dashboard');
+
     },
     onError: (error) => {
       toast('🫢 oops!', {
