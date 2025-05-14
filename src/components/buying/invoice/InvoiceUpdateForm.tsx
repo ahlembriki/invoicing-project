@@ -428,7 +428,6 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
                 </Sheet>
                 </div>
               }
-                {/* Reference Document */}
                 <InvoiceGeneralInformation
                   className="mb-5"
                   firms={firms}

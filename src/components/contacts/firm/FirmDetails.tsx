@@ -32,6 +32,11 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({ className, firmId, chi
       href: `/contacts/firm/${firmId}/overview`
     },
     {
+      title: tContacts('firm.detailmenu.general-details'),
+      icon: <Info size={18} />,
+      href: `/contacts/firm/${firmId}/general-details`
+    },
+    {
       title: tContacts('firm.detailmenu.interlocutors'),
       icon: <Users size={18} />,
       href: `/contacts/firm/${firmId}/interlocutors`

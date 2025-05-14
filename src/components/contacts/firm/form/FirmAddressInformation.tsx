@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { Address, Country } from '@/types';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface FirmAddressInformationProps {
   className?: string;
@@ -25,6 +26,7 @@ interface FirmAddressInformationProps {
   handleCopyAddress: () => void;
   disabled?: boolean;
   loading?: boolean;
+  edit?: boolean;
 }
 
 const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
@@ -38,11 +40,13 @@ const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
     countries,
     handleCopyAddress,
     disabled,
-    loading
+    loading,
+    edit = true
   }) => {
     const { t: tCommon } = useTranslation('common');
     const { t: tCountry } = useTranslation('country');
     const { t: tContacts } = useTranslation('contacts');
+    const { t: tInvoice } = useTranslation('invoicing');
     return (
       <Card className={className}>
         <CardHeader className="p-5">
@@ -55,52 +59,58 @@ const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
         </CardHeader>
         <CardContent>
           <div className="mt-3 w-full">
-            <Label
+            {edit && (<Label
               className="flex items-center gap-2 underline my-2 justify-end cursor-pointer"
               onClick={handleCopyAddress}>
               <Copy />
               {tCommon('commands.copy')} {tContacts(otherAddressLabel || '')}
-            </Label>
+            </Label>)}
 
             <div>
               <Label>{tContacts('common.address.address')} (*)</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. 188 Avenue 14 Janvier"
                 disabled={disabled}
                 value={address?.address}
                 onChange={(e) => setAddressField?.('address', e.target.value)}
-              />
+              />):(
+                <UneditableInput value={address?.address} />
+              )}
             </div>
           </div>
           <div className="mt-3 w-full">
             <div>
               <Label>{tContacts('common.address.address2')}</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. 188 Avenue 14 Janvier"
                 disabled={disabled}
                 value={address?.address2}
                 onChange={(e) => setAddressField?.('address2', e.target.value)}
-              />
+              />):(
+                <UneditableInput value={address?.address2 || tInvoice("no_data_found")} />
+              )}
             </div>
             <div className="flex w-full mt-3">
               <div className="w-2/3">
                 <Label>{tContacts('common.address.region')} (*)</Label>
-                <Input
+                {edit ? (<Input
                   isPending={loading}
                   className="mt-1"
                   placeholder="Ex. Bizerte"
                   disabled={disabled}
                   value={address?.region}
                   onChange={(e) => setAddressField?.('region', e.target.value)}
-                />
+                />):(
+                  <UneditableInput value={address?.region} />
+                )}
               </div>
               <div className="w-1/3 ml-2">
                 <Label>{tContacts('common.address.zip_code')} (*)</Label>
-                <Input
+                {edit ? (<Input
                   type="number"
                   isPending={loading}
                   className="mt-1"
@@ -108,7 +118,9 @@ const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
                   disabled={disabled}
                   value={address?.zipcode}
                   onChange={(e) => setAddressField?.('zipcode', e.target.value)}
-                />
+                />):(
+                  <UneditableInput value={address?.zipcode} />
+                )}
               </div>
             </div>
           </div>
@@ -116,7 +128,7 @@ const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
           <div className="mt-2 mr-2 w-full">
             <Label>{tContacts('common.address.country')}</Label>
             <div className="mt-2">
-              <SelectShimmer isPending={loading}>
+              {edit ? (<SelectShimmer isPending={loading}>
                 <Select
                   key={address?.countryId || 'country'}
                   disabled={disabled}
@@ -133,7 +145,9 @@ const FirmAddressInformation = React.memo<FirmAddressInformationProps>(
                     ))}
                   </SelectContent>
                 </Select>
-              </SelectShimmer>
+              </SelectShimmer>):(
+                <UneditableInput value={address?.country?.alpha2code} />
+              )}
             </div>
           </div>
         </CardContent>

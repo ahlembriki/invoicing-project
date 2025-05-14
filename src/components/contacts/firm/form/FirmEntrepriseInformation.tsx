@@ -16,6 +16,7 @@ import { Activity, Currency, PaymentCondition } from '@/types';
 import { useFirmManager } from '@/components/contacts/firm/hooks/useFirmManager';
 import { useTranslation } from 'react-i18next';
 import { PhoneInput } from '@/components/ui/phone-input';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface FirmProfessionalInformationProps {
   className?: string;
@@ -23,6 +24,7 @@ interface FirmProfessionalInformationProps {
   currencies?: Currency[];
   paymentConditions?: PaymentCondition[];
   loading?: boolean;
+  edit?: boolean;
 }
 
 const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = ({
@@ -30,11 +32,13 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
   activities,
   currencies,
   paymentConditions,
-  loading
+  loading,
+  edit = true
 }) => {
   const { t: tContact } = useTranslation('contacts');
   const { t: tCurrency } = useTranslation('currency');
 
+  const { t: tInvoice } = useTranslation('invoicing');
   const firmManager = useFirmManager();
   return (
     <Card className={className}>
@@ -52,6 +56,7 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
             <Label>{tContact('firm.attributes.type')} (*)</Label>
             <div className="flex items-center my-4">
               <RadioGroup
+                disabled={!edit}
                 value={firmManager.isPerson ? 'particulier' : 'entreprise'}
                 className="block md:flex justify-center items-center"
                 onValueChange={(e) => {
@@ -76,41 +81,49 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
           {!firmManager.isPerson && (
             <div className="w-3/5">
               <Label>{tContact('firm.attributes.tax_number')} (*)</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. 123456789"
                 value={firmManager?.taxIdNumber}
                 onChange={(e) => firmManager.set('taxIdNumber', e.target.value)}
-              />
+              />):(
+                <UneditableInput value={firmManager.taxIdNumber} />
+              )} 
+
             </div>
           )}
         </div>
         <div className="flex mt-2">
           <div className="mr-1 w-1/3">
             <Label>{tContact('firm.attributes.entreprise_name')} (*)</Label>
-            <Input
+            {edit ? (<Input
               isPending={loading}
               className="mt-1"
               placeholder="Ex. Zedney Creative"
               value={firmManager?.enterpriseName}
               onChange={(e) => firmManager.set('enterpriseName', e.target.value)}
-            />
+            />):(
+            <UneditableInput value={firmManager.enterpriseName} />
+          )}
           </div>
           <div className="mx-1 w-1/3">
             <Label>{tContact('firm.attributes.website')}</Label>
-            <Input
+            {edit ? (<Input
               isPending={loading}
               type="url"
               className="mt-1"
               placeholder="Ex. zedneycreative.com"
               value={firmManager?.website}
               onChange={(e) => firmManager.set('website', e.target.value)}
-            />
+            />):(
+              <UneditableInput value={firmManager.website || tInvoice("no_data_found")} />
+            )}
           </div>
           <div className="mx-1 w-1/3">
             <Label>{tContact('firm.attributes.phone')}</Label>
             <PhoneInput
+              disabled={!edit}
               isPending={!!loading}
               type="tel"
               defaultCountry="TN"
@@ -126,7 +139,7 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
           <div className="mt-1 mr-2 w-1/2">
             <Label>{tContact('firm.attributes.activity')}</Label>
             <div className="mt-2">
-              <SelectShimmer isPending={loading}>
+              {edit ? (<SelectShimmer isPending={loading}>
                 <Select
                   key={firmManager.activity?.id || 'activity'}
                   onValueChange={(e) =>
@@ -144,13 +157,15 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
                     ))}
                   </SelectContent>
                 </Select>
-              </SelectShimmer>
+              </SelectShimmer>):(
+                <UneditableInput value={firmManager.activity?.label || tInvoice("no_data_found")} />
+              )}
             </div>
           </div>
           <div className="mt-1 mr-2 w-1/2">
             <Label>{tContact('firm.attributes.currency')}</Label>
             <div className="mt-2">
-              <SelectShimmer isPending={loading}>
+              {edit ? (<SelectShimmer isPending={loading}>
                 <Select
                   key={firmManager.currency?.id || 'currency'}
                   onValueChange={(e) =>
@@ -168,7 +183,9 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
                     ))}
                   </SelectContent>
                 </Select>
-              </SelectShimmer>
+              </SelectShimmer>):(
+                <UneditableInput value={firmManager.currency?.code || tInvoice("no_data_found")} />
+              )}
             </div>
           </div>
         </div>
@@ -176,7 +193,7 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
           <div className="mr-2 w-full">
             <Label>{tContact('firm.attributes.payment_conditions')}</Label>
             <div className="mt-1">
-              <SelectShimmer isPending={loading}>
+              {edit ? (<SelectShimmer isPending={loading}>
                 <Select
                   key={firmManager.paymentCondition?.id || 'paymentCondition'}
                   onValueChange={(e) =>
@@ -194,7 +211,9 @@ const FirmProfessionalInformation: React.FC<FirmProfessionalInformationProps> = 
                     ))}
                   </SelectContent>
                 </Select>
-              </SelectShimmer>
+              </SelectShimmer>):(
+                <UneditableInput value={firmManager.paymentCondition?.label} />
+              )}
             </div>
           </div>
         </div>

@@ -24,11 +24,12 @@ export const InterlocutorDetails: React.FC<InterlocutorDetailsProps> = ({ classN
 
   //menu items
   const sidebarNavItems = [
+
     {
-      title: tContacts('interlocutor.detailmenu.overview'),
-      icon: <Info size={18} />,
-      href: `/contacts/interlocutor/${interlocutorId}/overview`
-    },
+        title: tContacts('firm.detailmenu.general-details'),
+        icon: <Info size={18} />,
+        href: `/contacts/interlocutor/${interlocutorId}/general-details`
+      },
     {
       title: tContacts('interlocutor.detailmenu.firms'),
       icon: <Building className="h-5 w-5" />,
@@ -44,11 +45,7 @@ export const InterlocutorDetails: React.FC<InterlocutorDetailsProps> = ({ classN
       icon: <FileText size={18} />,
       href: `/contacts/interlocutor/${interlocutorId}/invoices`
     },
-    {
-      title: tContacts('interlocutor.detailmenu.chronological'),
-      icon: <Hourglass size={18} />,
-      href: `/contacts/interlocutor/${interlocutorId}/chronological`
-    }
+
   ];
 
   return (

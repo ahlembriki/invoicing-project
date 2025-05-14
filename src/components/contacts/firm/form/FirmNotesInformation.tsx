@@ -10,12 +10,14 @@ interface FirmNotesInformation {
   className?: string;
   placeholder?: string;
   loading?: boolean;
+  edit?: boolean;
 }
 
 const FirmNotesInformation: React.FC<FirmNotesInformation> = ({
   className,
   placeholder = '',
-  loading
+  loading,
+  edit = true
 }) => {
   const { t } = useTranslation('contacts');
   const firmManager = useFirmManager();
@@ -31,6 +33,7 @@ const FirmNotesInformation: React.FC<FirmNotesInformation> = ({
       </CardHeader>
       <CardContent>
         <Textarea
+          disabled={!edit}
           isPending={loading || false}
           placeholder={placeholder}
           className="resize-none"

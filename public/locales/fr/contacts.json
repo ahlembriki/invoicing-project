@@ -54,7 +54,8 @@
       "quotations": "Devis",
       "invoices": "Factures",
       "payments": "Paiements",
-      "bank-accounts": "Comptes Bancaires"
+      "bank-accounts": "Comptes Bancaires",
+      "general-details": "Détails Généraux"
     },
     "introduce_info": "Saisissez les informations de l'entreprise",
     "introduce_info_description": "Veuillez renseigner les détails de la nouvelle entreprise en fournissant toutes les informations requises.",

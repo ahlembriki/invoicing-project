@@ -54,7 +54,8 @@
       "quotations": "Quotations",
       "invoices": "Invoices",
       "payments": "Payments",
-      "bank-accounts": "Bank Accounts"
+      "bank-accounts": "Bank Accounts",
+      "general-details": "General Details"
     },
     "introduce_info": "Enter the company information",
     "introduce_info_description": "Please provide the required details of the new company in the fields below.",
