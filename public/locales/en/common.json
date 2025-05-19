@@ -90,7 +90,9 @@
     "selling": "Selling",
     "administrative_tools": "Administrative Tools",
     "settings": "Settings",
-    "Zc-AI": "Zc-AI"
+    "Zc-AI": "Zc-AI",
+    "FS-AI":"Zc-Invoice's Helper"
+
   },
   "order": {
     "asc": "Ascending",
@@ -166,5 +168,10 @@
     "main_m": "Main",
     "main_f": "Main",
     "or": "or"
-  }
+  },
+  "ZedneyAI": {
+    "error": "An error occurred. Please try again.",
+    "placeholder": "Type your question here...",
+    "no_history": "No history found.",
+    "ConvoHistory": "Conversation History"  }
 }

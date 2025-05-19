@@ -33,10 +33,11 @@ const App = ({ Component, pageProps }: AppProps) => {
             defaultTheme="white"
             enableSystem
             disableTransitionOnChange>
-            <ChatProvider>
+            {
+              <ChatProvider>
                 <Application Component={Component} pageProps={pageProps} items={menuItems} />
                 <ChatPopup />
-            </ChatProvider>
+              </ChatProvider>}
           </ThemeProvider>
         </QueryClientProvider>
 

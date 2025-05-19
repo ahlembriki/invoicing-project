@@ -8,6 +8,8 @@ import { api } from '@/api';
 import { Bot, Maximize, SendHorizontal, X, Mic, History as HistoryIcon, FilePlus } from 'lucide-react';
 import { useChatToggle } from '@/context/ChatContext';
 import History from './History';
+import { useTranslation } from 'react-i18next';
+
 
 declare global {
     interface Window {
@@ -30,13 +32,15 @@ const ChatPopup = () => {
     const [loading, setLoading] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
     const [historyUpdated, setHistoryUpdated] = useState(false);
-
+    const { t: tCommon } = useTranslation('common');
     const inputRef = useRef<HTMLInputElement>(null);
     const recognitionRef = useRef<any>(null);
     const router = useRouter();
     const { theme } = useTheme();
     const { chatEnabled } = useChatToggle();
     const chatClass = theme === 'dark' ? 'chat-light' : 'chat-dark';
+    const isBrowser = typeof window !== 'undefined';
+    const accessToken = isBrowser ? localStorage.getItem('access_token') : null;
 
     useEffect(() => {
         const saved = localStorage.getItem('chatHistory');
@@ -70,7 +74,7 @@ const ChatPopup = () => {
 
         const updatedMessages = [...messages, userMessage];
         setMessages(updatedMessages);
-        localStorage.setItem('chatHistory', JSON.stringify(updatedMessages));
+        if (isBrowser) localStorage.setItem('chatHistory', JSON.stringify(updatedMessages));
         setInput('');
         setLoading(true);
 
@@ -78,47 +82,12 @@ const ChatPopup = () => {
             const res = await axios.post('http://localhost:5005/webhooks/rest/webhook', {
                 sender: 'user',
                 message: messageToSend,
+                metadata: { token: accessToken } // 👈 add token here
+
             });
 
             const botText = res.data?.[0]?.text || 'No response received';
 
-            if (botText.startsWith('http://localhost:3001/en/buying/invoice')) {
-                const invoiceNumber = botText.split('/').pop();
-                if (invoiceNumber) {
-                    try {
-                        const invoice = await api.buyingInvoice.findOne(invoiceNumber);
-                        if (invoice) {
-                            router.prefetch(`/en/buying/invoice/${invoiceNumber}`).then(() => {
-                                router.push(`/en/buying/invoice/${invoiceNumber}`);
-                            });
-                        } else {
-                            toast.error('Invoice not found.');
-                        }
-                    } catch (error) {
-                        toast.error('Error fetching invoice.');
-                    }
-                }
-                return;
-            }
-
-            if (botText.startsWith('http://localhost:3001/en/selling/invoice')) {
-                const invoiceNumber = botText.split('/').pop();
-                if (invoiceNumber) {
-                    try {
-                        const invoice = await api.invoice.findOne(invoiceNumber);
-                        if (invoice) {
-                            router.prefetch(`/en/selling/invoice/${invoice}`).then(() => {
-                                router.push(`/en/selling/invoice/${invoice}`);
-                            });
-                        } else {
-                            toast.error('Invoice not found.');
-                        }
-                    } catch (error) {
-                        toast.error('Error fetching invoice.');
-                    }
-                }
-                return;
-            }
 
             if (botText.startsWith('http')) {
                 router.prefetch(botText).then(() => router.push(botText));
@@ -137,7 +106,7 @@ const ChatPopup = () => {
             console.error('Error communicating with Rasa:', error);
             const errorMessage: Message = {
                 sender: 'bot',
-                message: 'Error communicating with Rasa.',
+                message: (tCommon('ZedneyAI.error')),
                 timestamp: Date.now()
             };
             const updatedMessagesWithError = [...updatedMessages, errorMessage];
@@ -182,6 +151,7 @@ const ChatPopup = () => {
             if (SpeechRecognition) {
                 const recognition = new SpeechRecognition();
                 recognition.lang = 'fr-FR';
+                recognition.lang = 'en-US';
                 recognition.continuous = false;
                 recognition.interimResults = false;
 
@@ -228,7 +198,7 @@ const ChatPopup = () => {
                         </div>
 
                         <span className="chat-title absolute left-1/2 -translate-x-1/2 flex items-center">
-                            Zc-AI <Bot className="mx-2" />
+                            {tCommon('menu.Zc-AI')} <Bot className="mx-2" />
                         </span>
 
                         <div className="chat-header-buttons flex gap-2 mr-2">
@@ -270,7 +240,7 @@ const ChatPopup = () => {
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            placeholder="Type your message..."
+                            placeholder={tCommon('ZedneyAI.placeholder')}
                             className="input-field"
                         />
                         <div className="flex gap-2">

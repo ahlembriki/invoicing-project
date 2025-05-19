@@ -67,7 +67,6 @@
     "plural": "Fichiers",
     "drag_files_sentance": "Faites glisser et déposez les fichiers ici ou cliquez pour sélectionner les fichiers",
     "drag_single_file_sentance": "Faites glisser et déposez le fichier ici ou cliquez pour sélectionner le fichier",
-
     "multiple_files_max_size_sentence": "Vous pouvez télécharger {{count}} fichiers (jusqu'à {{size}} chacun)",
     "single_file_max_size_sentence": "Vous pouvez télécharger un fichier d'une taille maximale de {{size}}",
     "no_selected_file": "Aucun fichier sélectionné",
@@ -91,7 +90,8 @@
     "selling": "Vente",
     "administrative_tools": "Outils Administratifs",
     "settings": "Réglage",
-    "Zc-AI": "Zc-IA"
+    "Zc-AI": "Zc-IA",
+    "FS-AI": "Assistant de Zc-Invoice"
   },
   "order": {
     "asc": "Croissant",
@@ -164,5 +164,11 @@
     "main_m": "Principal",
     "main_f": "Principale",
     "or": "ou"
-  }
+  },
+  "ZedneyAI": {
+    "placeholder": "Posez votre question ici...",
+    "error": "Une erreur s'est produite lors de la récupération de la réponse.",
+    "no_history": "Aucun historique trouvé.",
+    "ConvoHistory": "Historique de la conversation"
+    }
 }

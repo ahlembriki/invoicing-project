@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { useTranslation } from 'react-i18next';
 
 const History = () => {
   const [history, setHistory] = useState<{ sender: string; message: string }[]>([]);
   const router = useRouter();
+  const { t: tCommon } = useTranslation('common');
 
   useEffect(() => {
     const loadHistory = () => {
@@ -26,12 +28,8 @@ const History = () => {
 
   return (
     <div className={`p-4 h-full overflow-y-auto`}>
-      <h2 className={`text-lg font-bold mb-3 ${router.pathname === '/chat' ? 'text-gray-800 dark:text-white' : 'text-gray-700 dark:text-gray-200'}`}>
-        Conversation History
-      </h2>
-
       {history.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400 text-sm">No history available</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm">{(tCommon('ZedneyAI.no_history'))}</p>
       ) : (
         <div className="space-y-2">
           {history.map((msg, idx) => (

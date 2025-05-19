@@ -4,12 +4,12 @@ const ChatContext = createContext<{
   chatEnabled: boolean;
   toggleChat: () => void;
 }>({
-  chatEnabled: true,
-  toggleChat: () => {},
+  chatEnabled: false,
+  toggleChat: () => { },
 });
 
 export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
-  const [chatEnabled, setChatEnabled] = useState(true);
+  const [chatEnabled, setChatEnabled] = useState(false);
   const toggleChat = () => setChatEnabled(prev => !prev);
 
   return (

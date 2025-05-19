@@ -5,6 +5,7 @@ import router from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { Bot, Mic, SendHorizontal, History as HistoryIcon, X, FilePlus, Eraser } from 'lucide-react';
 import History from '@/components/chat/History';
+import { useTranslation } from 'react-i18next';
 
 declare global {
   interface Window {
@@ -31,6 +32,7 @@ const FullScreenChat = () => {
   const [loading, setLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const { theme } = useTheme();
+  const { t: tCommon } = useTranslation('common');
   const inputRef = useRef<HTMLInputElement>(null);
   const { setRoutes } = useBreadcrumb();
   const [listening, setListening] = useState(false);
@@ -38,7 +40,7 @@ const FullScreenChat = () => {
   const [historyUpdated, setHistoryUpdated] = useState(false);
 
   useEffect(() => {
-    setRoutes([{ title: `Zc-AI ☻`, href: '/chat' }]);
+    setRoutes([{ title: tCommon('menu.Zc-AI'), href: '/chat' }]);
   }, [router.locale]);
 
   const chatClass = theme === 'light' ? 'chat-light' : 'chat-dark';
@@ -97,10 +99,10 @@ const FullScreenChat = () => {
       setMessages(updatedMessagesWithBot);
       localStorage.setItem('chatHistory', JSON.stringify(updatedMessagesWithBot));
     } catch (err) {
-      console.error('Error communicating with Rasa:', err);
+      console.error(tCommon('ZedneyAI.error'), err);
       const errorMessage: Message = {
         sender: 'bot',
-        message: 'Error communicating with Rasa.',
+        message: (tCommon('ZedneyAI.error')),
         timestamp: Date.now()
       };
       const updatedMessagesWithError = [...updatedMessages, errorMessage];
@@ -130,9 +132,9 @@ const FullScreenChat = () => {
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
         recognition.lang = 'en-US';
+        recognition.lang = 'fr-FR';
         recognition.continuous = false;
         recognition.interimResults = false;
-
         recognition.onresult = (event: any) => {
           const text = event.results[0][0].transcript;
           setInput(text);
@@ -170,7 +172,7 @@ const FullScreenChat = () => {
           }`}
       >
         <div className="flex justify-between items-center p-4 border-b dark:border-gray-700">
-          <h2 className="text-lg font-semibold dark:text-white">Chat History</h2>
+          <h2 className="text-lg font-semibold dark:text-white">{tCommon('ZedneyAI.ConvoHistory')}</h2>
           <div className="flex items-center gap-2">
             <button
               onClick={clearHistory}
@@ -209,7 +211,7 @@ const FullScreenChat = () => {
         </div>
 
         <h1 className="text-xl font-bold flex items-center">
-          Zc-Invoice's Helper <Bot className="mx-2" />
+          {tCommon('menu.FS-AI')} <Bot className="mx-2" />
         </h1>
       </div>
 
@@ -238,7 +240,7 @@ const FullScreenChat = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message..."
+          placeholder={tCommon('ZedneyAI.placeholder')}
           className="input-field"
         />
         <div className="button-container">

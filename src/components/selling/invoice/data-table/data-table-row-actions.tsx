@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { useInvoiceManager } from '../hooks/useInvoiceManager';
 import { useInvoiceActions } from './ActionsContext';
-import { Invoice } from '@/types/invoices/selling-invoice';
+import { Invoice, INVOICE_STATUS } from '@/types/invoices/selling-invoice';
 
 interface DataTableRowActionsProps {
   row: Row<Invoice>;
@@ -55,23 +55,30 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
         {/* Duplicate */}
-        <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            openDuplicateDialog?.();
-          }}>
-          <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
-        </DropdownMenuItem>
+        {(invoice.status == INVOICE_STATUS.Draft ||
+          invoice.status == INVOICE_STATUS.Validated) &&
+          <DropdownMenuItem
+            onClick={() => {
+              targetInvoice();
+              openDuplicateDialog?.();
+            }}>
+            <Copy className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
+          </DropdownMenuItem>
+        }
         <DropdownMenuItem onClick={() => router.push('/selling/invoice/' + invoice.id)}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => {
-            targetInvoice();
-            openDeleteDialog?.();
-          }}>
-          <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
-        </DropdownMenuItem>
+        {(invoice.status != INVOICE_STATUS.Paid &&
+          invoice.status != INVOICE_STATUS.PartiallyPaid) &&
+          <DropdownMenuItem
+            onClick={() => {
+              targetInvoice();
+              openDeleteDialog?.();
+            }}>
+
+            <Trash2 className="h-5 w-5 mr-2" /> {tCommon('commands.delete')}
+          </DropdownMenuItem>
+        }
       </DropdownMenuContent>
     </DropdownMenu>
   );
