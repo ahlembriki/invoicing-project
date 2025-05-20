@@ -34,6 +34,7 @@ const FullScreenChat = () => {
   const { theme } = useTheme();
   const { t: tCommon } = useTranslation('common');
   const inputRef = useRef<HTMLInputElement>(null);
+  const chatHistoryRef = useRef<HTMLDivElement>(null); // ✅ Added ref for auto-scroll
   const { setRoutes } = useBreadcrumb();
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
@@ -60,6 +61,16 @@ const FullScreenChat = () => {
       setHistoryUpdated(prev => !prev);
     }
   }, [messages]);
+
+  // ✅ Auto-scroll effect
+  useEffect(() => {
+    if (chatHistoryRef.current) {
+      chatHistoryRef.current.scrollTo({
+        top: chatHistoryRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [messages, loading]);
 
   const handleSendMessage = async () => {
     if (!input.trim()) return;
@@ -131,7 +142,6 @@ const FullScreenChat = () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
-        recognition.lang = 'en-US';
         recognition.lang = 'fr-FR';
         recognition.continuous = false;
         recognition.interimResults = false;
@@ -216,7 +226,11 @@ const FullScreenChat = () => {
       </div>
 
       {/* Main chat display */}
-      <div className="chat-history" style={{ height: 'calc(100vh - 180px)' }}>
+      <div
+        ref={chatHistoryRef} // ✅ Attached ref here
+        className="chat-history"
+        style={{ height: 'calc(100vh - 180px)' }}
+      >
         {messages.map((msg, index) => (
           <div
             key={index}

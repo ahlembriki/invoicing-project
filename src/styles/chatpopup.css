@@ -125,10 +125,12 @@
     background-color: white;
     color: #33416d;
 }
+
 .chat-popup.chat-dark .chat-history {
     background-color: #1f2937;
     color: #ffffff;
 }
+
 .chat-history {
     flex: 1;
     padding: 16px;
@@ -139,6 +141,7 @@
     display: flex;
     flex-direction: column;
 }
+
 .chat-popup .history-button {
     position: absolute;
     left: 16px;
@@ -147,6 +150,7 @@
     cursor: pointer;
     color: inherit;
 }
+
 .chat-popup .chat-history {
     flex: 1;
     padding: 16px;
@@ -157,6 +161,7 @@
     display: flex;
     flex-direction: column;
 }
+
 /* Shared styles for chat input */
 .chat-input {
     display: flex;
@@ -345,7 +350,6 @@
     /* darker on hover */
 }
 
-/* Add these to your existing CSS */
 
 /* Centered Header Styles */
 .header-title-container {
@@ -359,3 +363,156 @@
     margin: 0 auto;
 }
 
+.chat-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.chat-popup {
+    transform-origin: bottom right;
+    animation: popupEntrance 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes popupEntrance {
+    0% {
+        transform: scale(0.8) translateY(20px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+.send-button {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.send-button:hover:not(:disabled) {
+    transform: scale(1.1);
+}
+
+.send-button:disabled {
+    opacity: 0.7;
+}
+
+/* Enhanced Voice Recording Animation */
+.voice-button.recording {
+    animation: pulseColor 1s infinite;
+}
+
+@keyframes pulseColor {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+/* Smooth Scroll in History */
+.chat-history {
+    scroll-behavior: smooth;
+    overflow-anchor: auto;
+}
+
+/* Input Field Focus Effect */
+.input-field:focus {
+    outline: none;
+    animation: inputGlow 1.5s infinite alternate;
+}
+
+@keyframes inputGlow {
+    from {
+        box-shadow: 0 0 2px rgba(59, 130, 246, 0.5);
+    }
+    to {
+        box-shadow: 0 0 5px rgba(59, 130, 246, 0.8);
+    }
+}
+
+/* History Panel Transition */
+.chat-popup > div:has(> .History) {
+    transition: transform 0.3s ease;
+    transform: translateX(-100%);
+}
+
+.chat-popup > div:has(> .History)[data-visible="true"] {
+    transform: translateX(0);
+}
+
+/* Header Buttons Hover Effect */
+.chat-header button {
+    transition: transform 0.2s ease;
+}
+
+.chat-header button:hover {
+    transform: scale(1.15);
+}
+
+/* Loading Dots Enhancement */
+.typing-dots span {
+    display: inline-block;
+    transform: translateY(0);
+    animation: bounce 1.2s infinite ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+
+/* Popup Exit Animation */
+.chat-popup.closing {
+    animation: popupExit 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes popupExit {
+    0% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.8) translateY(20px);
+        opacity: 0;
+    }
+}
+
+/* Modify the existing popup entrance to work with the closing class */
+.chat-popup:not(.closing) {
+    animation: popupEntrance 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Add transition for the chat icon when closing */
+.chat-icon {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* When chat is closing, animate the icon too */
+.chat-popup.closing ~ .chat-icon {
+    animation: floatReverse 0.3s ease forwards;
+}
+
+@keyframes floatReverse {
+    0% {
+        transform: translateY(-8px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}

@@ -10,7 +10,6 @@ import { useChatToggle } from '@/context/ChatContext';
 import History from './History';
 import { useTranslation } from 'react-i18next';
 
-
 declare global {
     interface Window {
         SpeechRecognition: any;
@@ -35,12 +34,14 @@ const ChatPopup = () => {
     const { t: tCommon } = useTranslation('common');
     const inputRef = useRef<HTMLInputElement>(null);
     const recognitionRef = useRef<any>(null);
+    const chatHistoryRef = useRef<HTMLDivElement>(null); // ✅ Auto-scroll ref
     const router = useRouter();
     const { theme } = useTheme();
     const { chatEnabled } = useChatToggle();
     const chatClass = theme === 'dark' ? 'chat-light' : 'chat-dark';
     const isBrowser = typeof window !== 'undefined';
     const accessToken = isBrowser ? localStorage.getItem('access_token') : null;
+    const [isClosing, setIsClosing] = useState(false);
 
     useEffect(() => {
         const saved = localStorage.getItem('chatHistory');
@@ -62,6 +63,19 @@ const ChatPopup = () => {
         if (!chatEnabled && isOpen) setIsOpen(false);
     }, [chatEnabled]);
 
+
+    useEffect(() => {
+        if (isOpen && chatHistoryRef.current) {
+            // Delay scroll until DOM updates
+            setTimeout(() => {
+                chatHistoryRef.current?.scrollTo({
+                    top: chatHistoryRef.current.scrollHeight,
+                    behavior: 'auto',
+                });
+            }, 0);
+        }
+    }, [isOpen, messages]);
+
     const handleSendMessage = async () => {
         if (!input.trim()) return;
 
@@ -82,12 +96,10 @@ const ChatPopup = () => {
             const res = await axios.post('http://localhost:5005/webhooks/rest/webhook', {
                 sender: 'user',
                 message: messageToSend,
-                metadata: { token: accessToken } // 👈 add token here
-
+                metadata: { token: accessToken }
             });
 
             const botText = res.data?.[0]?.text || 'No response received';
-
 
             if (botText.startsWith('http')) {
                 router.prefetch(botText).then(() => router.push(botText));
@@ -106,7 +118,7 @@ const ChatPopup = () => {
             console.error('Error communicating with Rasa:', error);
             const errorMessage: Message = {
                 sender: 'bot',
-                message: (tCommon('ZedneyAI.error')),
+                message: tCommon('ZedneyAI.error'),
                 timestamp: Date.now()
             };
             const updatedMessagesWithError = [...updatedMessages, errorMessage];
@@ -117,7 +129,17 @@ const ChatPopup = () => {
         }
     };
 
-    const toggleChat = () => setIsOpen(prev => !prev);
+    const toggleChat = () => {
+        if (isOpen) {
+            setIsClosing(true);
+            setTimeout(() => {
+                setIsOpen(false);
+                setIsClosing(false);
+            }, 300);
+        } else {
+            setIsOpen(true);
+        }
+    };
 
     const expandChat = () => {
         setIsOpen(false);
@@ -178,7 +200,7 @@ const ChatPopup = () => {
         <>
             <ChatIcon onClick={toggleChat} isOpen={isOpen} />
             {isOpen && (
-                <div className={`chat-popup ${chatClass}`}>
+                <div className={`chat-popup ${chatClass} ${isClosing ? 'closing' : ''}`}>
                     <div className="chat-header relative flex items-center justify-between">
                         <div className="flex gap-2">
                             <button
@@ -217,7 +239,7 @@ const ChatPopup = () => {
                         </div>
                     )}
 
-                    <div className="chat-history">
+                    <div className="chat-history overflow-y-auto" ref={chatHistoryRef}>
                         {messages.map((msg, index) => (
                             <div
                                 key={index}
