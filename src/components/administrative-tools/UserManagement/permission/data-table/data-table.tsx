@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   isPending: boolean;
+  forUser?:boolean
 }
 
 export function DataTable<TData, TValue>({
@@ -39,7 +40,8 @@ export function DataTable<TData, TValue>({
   containerClassName,
   columns,
   data,
-  isPending
+  isPending,
+  forUser=false
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
@@ -75,8 +77,8 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className={cn(className, 'space-y-6')}>
-      <DataTableToolbar table={table} />
-      <div className={cn('rounded-md border', containerClassName)}>
+     {!forUser && <DataTableToolbar table={table} /> } 
+      <div className={cn(`${forUser?'rounded-md':'rounded-md border' }`, containerClassName)}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -124,7 +126,7 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination table={table} />
+      {!forUser && <DataTablePagination table={table} />}
     </div>
   );
 }

@@ -7,13 +7,13 @@ import { FIRM_EVENT_TYPE } from '@/types/enums/firm-event-types';
 
 interface DataTableEventFilterProps {
   className?: string;
-  forFirm?: boolean;
+  globalFilter?:'user'|'firm'|'global';
 }
 
-export function DataTableEventFilter({ className ,forFirm}: DataTableEventFilterProps) {
+export function DataTableEventFilter({ className ,  globalFilter='global'}: DataTableEventFilterProps) {
   const { setEvents, events } = useLoggerActions();
   const { t: tLogger } = useTranslation('logger');
-  const event = forFirm ? FIRM_EVENT_TYPE : EVENT_TYPE;
+  const event = globalFilter==='firm' ? FIRM_EVENT_TYPE : EVENT_TYPE;
 
   return (
     <DataTableNoContextFacetedFilter

@@ -1,4 +1,4 @@
-import { BuyingStats, ClientStats, GlobalStats, SellingStats, SupplierStats } from '@/types/stats';
+import { BuyingStats, ClientStats, GlobalStats, SellingStats, SupplierStats, UserStats } from '@/types/stats';
 import axios from './axios';
 
 const globalFactory = (): GlobalStats => ({
@@ -152,6 +152,26 @@ const supplierFactory=(): SupplierStats =>({
   purchasesMonthlyFlux: [],
 })
 
+const userStatsFactory=():UserStats =>({
+    relatedQuotations:0,
+    relatedInvoices:0,
+    relatedPayments:0,
+  
+    totalActions:0,
+    monthlyActions:0,
+    weeklyActions:0,
+    peakHours:[],
+  
+    totalSystemActions:0,
+  
+    firmActions:0,
+    interlocutorActions:0,
+    sellingActions:0,
+    buyingActions:0,
+    systemActions:0,
+    adminstrativeActions:0
+  
+})
 
 
 const getGlobalStats = async (
@@ -251,6 +271,23 @@ const getSupplierStats = async (
     return supplierFactory();
   }
 };
+
+const getUserStats = async (
+  userId:number
+): Promise<UserStats> => {
+  try {
+    const response = await axios.get<UserStats>('stats/user', { 
+      params: { 
+        userId      
+      } 
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching user stats:', error);
+    return userStatsFactory();
+  }
+};
+
 export const stats = {
 
   globalFactory,
@@ -258,11 +295,13 @@ export const stats = {
   buyingFactory,
   clientFactory,
   supplierFactory,
+  userStatsFactory,
 
 
   getGlobalStats,
   getSellingStats,
   getBuyingStats,
   getClientStats,
-  getSupplierStats
+  getSupplierStats,
+  getUserStats,
 };

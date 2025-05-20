@@ -135,7 +135,7 @@ export const DefaultConditionMain: React.FC<DefaultConditionMainProps> = ({ clas
                 toast.error(tCommon('403.insufficient_permissions'));
                 return;
               }
-              handleSubmitUpdate}
+              handleSubmitUpdate()}
               }>
               {tCommon('commands.save')}
               <Spinner className="ml-2" size={'small'} show={isUpdatePending} />

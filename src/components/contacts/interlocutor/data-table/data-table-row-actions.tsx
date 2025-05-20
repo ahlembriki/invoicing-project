@@ -59,7 +59,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <DropdownMenuContent align="center" className="w-[160px]">
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push(`/contacts/interlocutor/${interlocutor.id}/overview`)}>
+        <DropdownMenuItem onClick={() => router.push(`/contacts/interlocutor/${interlocutor.id}/general-details`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {firmId && (

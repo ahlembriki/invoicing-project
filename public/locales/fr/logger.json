@@ -12,7 +12,9 @@
       "event": "Événement",
       "context": "Contexte",
       "logged_at": "Horodaté à",
-      "id": "ID"
+      "id": "ID",
+      "lastactivities": "Activités"
+
     }
   },
   "event_context": {

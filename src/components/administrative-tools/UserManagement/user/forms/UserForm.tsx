@@ -2,7 +2,7 @@ import React from 'react';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { useUserManager } from './hooks/useUserManager';
+import { useUserManager } from '../hooks/useUserManager';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select,

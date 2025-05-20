@@ -2,7 +2,7 @@ import { User } from 'lucide-react';
 import { useSheet } from '@/components/common/Sheets';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/common/Spinner';
-import { UserForm } from '../UserForm';
+import { UserForm } from '../forms/UserForm';
 import { useRoles } from '@/hooks/content/useRoles';
 import { useTranslation } from 'react-i18next';
 

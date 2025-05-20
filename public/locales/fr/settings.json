@@ -154,7 +154,9 @@
       "no_role": "Aucun rôle assigné",
       "active": "Actif",
       "password": "Nouveau Mot de passe",
-      "confirm_password": "Confirmez mot de passe"
+      "confirm_password": "Confirmez mot de passe",
+      "current_password": "Mot de passe actuel"
+
     },
     "add_button_label": "Nouvel Utilisateur",
     "new": "Nouvel Utilisateur",
@@ -208,5 +210,59 @@
       "description": "Description",
       "no_description": "Aucune Description"
     }
+  },"profile": {
+  "no_user_connected": "Aucun utilisateur n'est actuellement connecté.",
+  "kpi": {
+    "total_actions": "Actions totales",
+    "monthly_actions": "Actions mensuelles",
+    "weekly_actions": "Actions hebdomadaires"
+  },
+  "charts": {
+    "firm_actions": "Actions liées à l'entreprise",
+    "interlocutor_actions": "Actions des interlocuteurs",
+    "selling_actions": "Actions de vente",
+    "buying_actions": "Actions d'achat",
+    "system_actions": "Actions système",
+    "adminstrative_actions": "Actions administratives",
+    "your_actions": "Vos actions",
+    "peak_hours": {
+      "title": "Heures de pointe",
+      "description": "Aperçu statistique des actions de cet utilisateur par heure"
+    }
+  },
+  "status": {
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "buttons": {
+    "settings": "Paramètres du profil",
+    "edit": "Modifier les informations du profil",
+    "change_password": "Changer le mot de passe",
+    "profileAlt": "Photo de profil",
+    "change_profile_picture":"Changer la photo de profil"
+  },
+  "permissions": {
+    "title": "Permissions du rôle",
+    "description": "Liste des autorisations de l'utilisateur"
+  },
+  "last_activities": {
+    "column":" Activités Récentes",
+    "title": "Activités récentes de l'utilisateur",
+    "description": "Historique des actions récentes de l'utilisateur"
+  },
+  "email_placeholder": "Adresse e-mail non fournie",
+
+  "donutChart": {
+    "title": "Répartition des types d'actions",
+    "description": "Aperçu des catégories d'actions effectuées par cet utilisateur",
+    "total": "{{count, number}} actions effectuées au total"
+  },
+  "radicalChart": {
+    "title": "Contribution de l'utilisateur aux actions globales",
+    "description": "Pourcentage des actions de cet utilisateur par rapport à l'ensemble des actions du système",
+    "total": "L'utilisateur est responsable de {{percentage, number}} % de l'ensemble des actions du système"
   }
+}
+
+  
 }

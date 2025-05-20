@@ -50,7 +50,7 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
             toast.error(tCommon('403.insufficient_permissions'));
             return;
           }
-          openCreateDialog
+          openCreateDialog && openCreateDialog()
         }
           
           }>

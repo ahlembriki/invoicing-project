@@ -12,7 +12,8 @@
       "event": "Event",
       "context": "Context",
       "logged_at": "Logged At",
-      "id": "ID"
+      "id": "ID",
+      "lastactivities":"Activities"
     }
   },
   "event_context": {

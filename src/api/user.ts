@@ -1,5 +1,5 @@
 import { PagedResponse } from '@/types/response';
-import { CreateUserDto, UpdateUserDto, User } from '@/types/user';
+import { ChangePasswordDto, CreateUserDto, UpdateUserDto, User } from '@/types/user';
 import axios from './axios';
 import { USER_FILTER_ATTRIBUTES } from '@/constants/user.filter-attributes';
 
@@ -33,12 +33,19 @@ const create = async (createUserDto: CreateUserDto): Promise<User> => {
 };
 
 const findById = async (id?: number): Promise<User> => {
-  const response = await axios.get<User>(`public/user/${id}`);
+  const response = await axios.get<User>(`public/user/${id}?join=role`);
   return response.data;
 };
-
+const getMyProfile = async (): Promise<User> => {
+  const response = await axios.get<User>(`public/user/profile?join=role`);
+  return response.data;
+};
 const update = async (id?: number, updateRoleDto?: UpdateUserDto): Promise<User> => {
   const response = await axios.put<User>(`public/user/${id}`, updateRoleDto);
+  return response.data;
+};
+const updateMyProfile = async ( updateRoleDto?: UpdateUserDto): Promise<User> => {
+  const response = await axios.put<User>(`public/user/profile`, updateRoleDto);
   return response.data;
 };
 
@@ -56,7 +63,10 @@ const remove = async (id?: number): Promise<User> => {
   const response = await axios.delete<User>(`public/user/${id}`);
   return response.data;
 };
-
+const changePassword = async (changePasswordDto:ChangePasswordDto): Promise<User> => {
+  const response = await axios.put<User>(`public/user/change-password`, changePasswordDto);
+  return response.data;
+};
 export const user = {
   findPaginated,
   // findAll,
@@ -66,5 +76,8 @@ export const user = {
   update,
   remove,
   deactivate,
-  activate
+  activate,
+  getMyProfile,
+  updateMyProfile,
+  changePassword
 };

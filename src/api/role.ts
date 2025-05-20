@@ -33,7 +33,7 @@ const findAll = async (): Promise<Role[]> => {
 };
 
 const findById = async (id?: number): Promise<Role> => {
-  const response = await axios.get<Role>(`public/role/${id}`);
+  const response = await axios.get<Role>(`public/role/${id}?join=permissionsEntries,permissionsEntries.permission`);
   return response.data;
 };
 

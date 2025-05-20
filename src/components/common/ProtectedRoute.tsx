@@ -11,7 +11,7 @@ export default function ProtectedRoute({
   requiredPermissions: string[];
 }) {
   const { permissions } = useAuthStore();
-  const [access, setAccess] = useState<boolean | null>(null); // null = en attente
+  const [access, setAccess] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!permissions || permissions.length === 0) return;

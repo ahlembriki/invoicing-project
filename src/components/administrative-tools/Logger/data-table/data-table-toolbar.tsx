@@ -11,10 +11,12 @@ import { DataTableEventFilter } from './data-table-event-filter';
 interface DataTableToolbarProps<TData> {
   className?: string;
   table: Table<TData>;
-  forFirm?: boolean;
+  //forFirm?: boolean;
+  globalFilter?:'user'|'firm'|'global';
+
 }
 
-export function DataTableToolbar<TData>({ className, table ,forFirm}: DataTableToolbarProps<TData>) {
+export function DataTableToolbar<TData>({ className, table ,/*forFirm*/   globalFilter='global'}: DataTableToolbarProps<TData>) {
   const { t: tCommon } = useTranslation('common');
 
   const { startDate, endDate, setStartDate, setEndDate, events, setEvents } = useLoggerActions();
@@ -39,7 +41,7 @@ export function DataTableToolbar<TData>({ className, table ,forFirm}: DataTableT
             />
           </div>
         </div>
-        <DataTableEventFilter className="mx-2" forFirm={forFirm}/>
+        <DataTableEventFilter className="mx-2" /*forFirm={forFirm}*/ globalFilter={globalFilter}/>
 
         {(startDate || endDate || events!.length > 0) && (
           <Button

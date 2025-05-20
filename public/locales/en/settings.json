@@ -154,7 +154,9 @@
             "no_role": "No Role is assigned",
             "active": "Active",
             "password": "New Password",
-            "confirm_password": "Confirm Password"
+            "confirm_password": "Confirm Password",
+            "current_password": "Current password"
+
         },
         "add_button_label": "New User",
         "new": "New User",
@@ -210,5 +212,61 @@
             "description": "Description",
             "no_description": "No Description"
         }
-    }
+    },
+    "profile":{
+        "no_user_connected": "No user is currently logged in.",
+        "kpi": {
+          "total_actions": "Total Actions",
+          "monthly_actions": "Monthly Actions",
+          "weekly_actions": "Weekly Actions"
+        },
+        "charts": {
+          "firm_actions": "Firm Actions",
+          "interlocutor_actions": "Interlocutor Actions",
+          "selling_actions": "Selling Actions",
+          "buying_actions": "Buying Actions",
+          "system_actions": "System Actions",
+          "adminstrative_actions": "Administrative Actions",
+          "your_actions": "Your actions",
+          "peak_hours": {
+            "title": "Peak Hours",
+            "description": "Statistical overview of this user’s actions by hour"
+          }
+        },
+        "status":{
+            "active":"Active",
+            "inactive":"Inactive"
+        },
+        "buttons":{
+            "settings":"Profile Settings",
+            "edit":"Edit Profile Information",
+           	"change_password":"Change Password",
+            "profileAlt":"Profile picture",
+            "change_profile_picture": "Change profile picture"
+
+        },
+       "permissions":{
+        "title":"Role Permissions",
+        "description":"List of user permissions"
+       },
+       "last_activities":{
+        "column":"Recent Activities",
+        "title":"User's Recent Activities",
+        "description":"History of the user's recent actions"
+       },
+       "email_placeholder": "Email not provided",
+
+      "donutChart": {
+        "title": "Distribution of Action Types",
+        "description": "Overview of the categories of actions performed by this user",
+        "total": "{{count, number}} total actions performed"
+    },
+      "radicalChart": {
+        "title": "User Contribution to Overall Actions",
+        "description": "Percentage of this user's actions relative to all system actions",
+        "total": "The user is responsible for {{percentage,number}} % of all system actions"
+      }
+      }
+      
+
 }

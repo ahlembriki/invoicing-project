@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { useDeleteUserDialog } from './modals/UserDeleteDialog';
 import { useUserInspectSheet } from './modals/UserInspectSheet';
 import { useUserUpdateSheet } from './modals/UserUpdateSheet';
+import { UserProfileDialog } from './modals/UserProfileDialog';
 
 interface UserMainProps {
   className?: string;
@@ -218,6 +219,10 @@ export default function UserMain({ className }: UserMainProps) {
     isDeactivationPending,
     resetUser: () => userManager.reset()
   });
+
+  const { userProfileDialog,openUserProfileDialog,closeUserProfileDialog } = UserProfileDialog({
+    userId:userManager.id
+  });
   const context = {
     openCreateUserSheet,
     openUpdateUserSheet,
@@ -225,6 +230,7 @@ export default function UserMain({ className }: UserMainProps) {
     openActivateUserDialog,
     openDeactivateUserDialog,
     openDeleteUserDialog,
+    openUserProfileDialog,
 
     // openDuplicateUserDialog,
     //search, filtering, sorting & paging
@@ -255,6 +261,7 @@ export default function UserMain({ className }: UserMainProps) {
         {activateUserDialog}
         {deactivateUserDialog}
         {deleteUserDialog}
+        {userProfileDialog}
         {/*
         {duplicateUserDialog} */}
         <DataTable

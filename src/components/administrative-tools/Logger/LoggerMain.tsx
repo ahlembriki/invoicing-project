@@ -11,13 +11,15 @@ import useSocketLogs from './hooks/useSocketLogs';
 import { LoggerActionsContext, LoggerActionsContextProps } from './data-table/ActionsContext';
 import { useDebounce } from '@/hooks/other/useDebounce';
 import { firm } from '@/api';
+import { CardTitle } from '@/components/ui/card';
 
 interface LoggerMainProps {
   firmId?: string;
+  userId?:number;
   className?: string;
 }
 
-export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
+export const LoggerMain = ({ firmId ,userId,className }: LoggerMainProps) => {
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
   const { t: tLogger } = useTranslation('logger');
@@ -39,6 +41,7 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
   //http logs
   const { logs, isPending, loadMoreLogs, hasNextPage, refetchLogs } = useLogs(
     firmId,
+    userId,
     debouncedSortDetails.sortKey,
     debouncedSortDetails.order ? 'ASC' : 'DESC',
     startDate,
@@ -51,7 +54,7 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
   const [newLogsCount, setNewLogsCount] = React.useState(0);
 
   const { setRoutes } = useBreadcrumb();
-  !firmId &&(
+  !firmId && !userId &&(
   React.useEffect(() => {
     setRoutes([
       {
@@ -86,7 +89,7 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
   return (
     <LoggerActionsContext.Provider value={context}>
       <div className={cn('flex flex-col flex-1 overflow-hidden m-5 lg:mx-10', className)}>
-        {!firmId && (
+        {!firmId && !userId && (
           <>
           <div className="space-y-0.5 py-5 sm:py-0">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
@@ -100,14 +103,15 @@ export const LoggerMain = ({ firmId ,className }: LoggerMainProps) => {
         <div className="flex flex-1 flex-col overflow-hidden md:space-y-2">
           <DataTable
             className="flex flex-col flex-1 overflow-hidden p-1 mb-5"
-            containerClassName="overflow-auto"
+            containerClassName={userId ? 'overflow-auto no-scrollbar' : 'overflow-auto'}
             httpLogs={logs}
             socketLogs={socketLogs}
-            columns={getLogColumns(tCommon)}
+            columns={getLogColumns(tCommon,!!userId)}
             hasNextPage={hasNextPage}
             loadMoreLogs={loadMoreLogs}
             isPending={isPending}
-            forFirm={!!firmId}
+            //forFirm={!!firm}
+            globalFilter={userId?'user':firmId?'firm':'global'}
           />
         </div>
       </div>

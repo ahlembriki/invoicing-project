@@ -23,7 +23,14 @@ export interface User {
 export interface CreateUserDto extends Omit<User, 'id' | 'role'> {
   password?: string;
 }
-export interface UpdateUserDto extends CreateUserDto {}
+export interface UpdateUserDto extends CreateUserDto {
+  currentPassword?:string;
+}
 
 export interface ResponseContextUserDto extends Omit<User, 'role' | 'roleId'> {}
 export interface UpdateContextUserDto extends Omit<User, 'id' | 'role' | 'roleId' | 'picture'> {}
+
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+}

@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 
 const useLogs = (
   firmId?: string,
+  userId?:number,
   sortKey?: string,
   order?: 'ASC' | 'DESC',
   startDate?: Date,
@@ -49,7 +50,9 @@ const useLogs = (
         limit: '1',
         sort: `${sortKey || 'loggedAt'},${order || 'DESC'}`,
       //  filter: firmId&&eventFilter ?`logInfo||$cont||firmId:${firmId}&&(${eventFilter})` :  `logInfo||$cont||"firmId":${firmId}` || `${eventFilter}`
-        filter: firmId&&eventFilter ?`${eventFilter}&&(logInfo||$jsoncontains||{"firmId": ${firmId})` :!(firmId || eventFilter)?"": `${eventFilter}` ||`logInfo||$jsoncontains||{"firmId": ${firmId}}`
+        filter: userId ? `userId||$eq||${userId}`:
+          firmId&&eventFilter ? `${eventFilter}&&(logInfo||$jsoncontains||{"firmId": ${firmId})` :
+            !(firmId || eventFilter)?"": `${eventFilter}` ||`logInfo||$jsoncontains||{"firmId": ${firmId}}`
       }),
     enabled
   });
@@ -67,12 +70,12 @@ const useLogs = (
     isFetchingNextPage,
     refetch: refetchLogs
   } = useInfiniteQuery({
-    queryKey: ['logs', afterDate, sortKey, order, dateFilter, eventFilter, firmId],
+    queryKey: ['logs', afterDate, sortKey, order, dateFilter, eventFilter, firmId||userId],
     queryFn: ({ pageParam = 1 }) => {
       const filters = [
         dateFilter,
         eventFilter,
-        firmId ? `logInfo||$jsoncontains||{"firmId": ${firmId}}` : null
+        firmId ? `logInfo||$jsoncontains||{"firmId": ${firmId}}` : userId? `userId||$eq||${userId}`:null
       ].filter(Boolean).join(';');
   
       return api.admin.logger.findPaginatedRawFunction({

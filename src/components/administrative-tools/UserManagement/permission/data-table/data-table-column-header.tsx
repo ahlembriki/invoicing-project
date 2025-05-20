@@ -16,12 +16,14 @@ interface DataTableColumnHeaderProps<TData, TValue> extends React.HTMLAttributes
   column: Column<TData, TValue>;
   title: string;
   attribute?: string;
+  forUser?:boolean
 }
 export function DataTableColumnHeader<TData, TValue>({
   column,
   title,
   attribute,
-  className
+  className,
+  forUser=false
 }: DataTableColumnHeaderProps<TData, TValue>) {
   const { order, sortKey, setSortDetails } = usePermissionActions();
   const { t: tCommon } = useTranslation('common');
@@ -45,20 +47,22 @@ export function DataTableColumnHeader<TData, TValue>({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuItem
+          { !forUser && <DropdownMenuItem
             onClick={() => {
               if (attribute) setSortDetails(false, attribute);
             }}>
             <ArrowUpIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
             {tCommon('order.asc')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
+          </DropdownMenuItem>}
+
+          {!forUser &&<DropdownMenuItem
             onClick={() => {
               if (attribute) setSortDetails(true, attribute);
             }}>
             <ArrowDownIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
             {tCommon('order.desc')}
-          </DropdownMenuItem>
+          </DropdownMenuItem>}
+
           <DropdownMenuSeparator />
           <DropdownMenuItem className="font-bold" onClick={() => column.toggleVisibility(false)}>
             <EyeNoneIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />

@@ -1,12 +1,10 @@
 import { Log } from '@/types';
-import useUser from '../../../../hooks/content/useUser';
 import { EVENT_TYPE } from '@/types/enums/event-types';;
 import { Trans } from '@/components/Trans';
 import { api } from '@/api';
 import { useQuery } from '@tanstack/react-query';
 
 export const useLogTranslator = (log: Log) => {
-  //const { user } = useUser(log.userId);
   const logInfo=log.logInfo;
   const username= logInfo?.performedBy
   console.log('user', username);

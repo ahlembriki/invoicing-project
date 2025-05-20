@@ -107,7 +107,7 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
             toast.error(tCommon('403.insufficient_permissions'));
             return;
           }
-          handleSubmit}} 
+          handleSubmit()}} 
           disabled={isDisabled}>
           {tCommon('commands.save')}
           <Spinner className="ml-2" size={'small'} show={isUpdatePending} />
