@@ -67,7 +67,7 @@ const FullScreenChat = () => {
     if (chatHistoryRef.current) {
       chatHistoryRef.current.scrollTo({
         top: chatHistoryRef.current.scrollHeight,
-        behavior: 'smooth',
+        behavior: 'instant',
       });
     }
   }, [messages, loading]);
@@ -227,7 +227,7 @@ const FullScreenChat = () => {
 
       {/* Main chat display */}
       <div
-        ref={chatHistoryRef} // ✅ Attached ref here
+        ref={chatHistoryRef}
         className="chat-history"
         style={{ height: 'calc(100vh - 180px)' }}
       >

@@ -70,7 +70,7 @@ const ChatPopup = () => {
             setTimeout(() => {
                 chatHistoryRef.current?.scrollTo({
                     top: chatHistoryRef.current.scrollHeight,
-                    behavior: 'auto',
+                    behavior: 'instant', // Other options: 'auto', 'instant' , 'smooth'
                 });
             }, 0);
         }
