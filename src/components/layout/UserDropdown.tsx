@@ -7,10 +7,11 @@ import {
   DropdownMenuTrigger
 } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
-import { CircleUser, LogOut, Settings } from 'lucide-react';
+import { CircleUser, LogOut, Settings, User, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/router';
 import { api } from '@/api';
+import { useTranslation } from 'react-i18next';
 
 interface UserDropdownProps {
   className?: string;
@@ -18,6 +19,8 @@ interface UserDropdownProps {
 
 export const UserDropdown = ({ className }: UserDropdownProps) => {
   const router = useRouter();
+  const { t } = useTranslation('common');
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -27,12 +30,24 @@ export const UserDropdown = ({ className }: UserDropdownProps) => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center">
-        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="flex items-center gap-2">
-          <Settings className="h-5 w-5" />
-          Settings
+      <DropdownMenuItem 
+      className="flex items-center gap-2"
+      onClick={() => {
+        router.push('/settings/account/profile');
+      }
+      }>
+          <User className="h-5 w-5" />
+          {t('settings.account.my_profile')}
         </DropdownMenuItem>
+       {/*
+       <DropdownMenuSeparator />
+        <DropdownMenuItem 
+        className="flex items-center gap-2"
+        >
+          <Settings className="h-5 w-5" />
+          {t('menu.settings')}
+        </DropdownMenuItem>
+       */} 
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="flex items-center gap-2"
@@ -41,7 +56,7 @@ export const UserDropdown = ({ className }: UserDropdownProps) => {
             router.reload();
           }}>
           <LogOut className="h-5 w-5" />
-          Logout
+          {t('commands.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

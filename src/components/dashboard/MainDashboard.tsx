@@ -14,6 +14,7 @@ import { api } from '@/api';
 import { KPICard } from './ui/kpi-card';
 import { TopList } from './ui/toplist';
 import { LineChart, Series } from './ui/line-chart';
+import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 
 interface MainDashboardProps {
   className?: string;
@@ -71,7 +72,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
 
 
   return (
-    <div className={`flex flex-col h-fit gap-2 overflow-hidden${className}`}>
+    <div className={`flex flex-col h-fit gap-2 lg:overflow-hidden overflow-auto no-scrollbar ${className}`}>
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex gap-2 flex-wrap">
           {periodButtons.map(btn => (
@@ -88,11 +89,47 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-        <KPICard title={tInvoicing('dashboard.statistic.total_income')} value={stats.totalIncome} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInvoicing('dashboard.statistic.total_expenses')} value={stats.totalExpenses} isLoading={isLoading} format="currency" currency={cabinet?.currency} />
-        <KPICard title={tInvoicing('dashboard.statistic.net_profit')} value={stats.netProfit} isLoading={isLoading} format="currency" currency={cabinet?.currency} className={stats.netProfit < 0 ? "bg-red-400/50 dark:bg-red-400/50": ''} />
-        <KPICard title={tInvoicing('dashboard.statistic.net_margin')} value={stats.netMargin} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
-        <KPICard title={tInvoicing('dashboard.statistic.roi')} value={stats.roi} isLoading={isLoading} format="percentage" className={stats.roi < 0 ?  "bg-red-400/50 dark:bg-red-400/50" : ''} />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.total_income')} 
+          value={stats.totalIncome} 
+          isLoading={isLoading} 
+          format="currency" 
+          currency={cabinet?.currency} 
+        />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.total_expenses')} 
+          value={stats.totalExpenses} 
+          isLoading={isLoading} 
+          format="currency" 
+          currency={cabinet?.currency} 
+        />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.net_profit')} 
+          value={stats.netProfit} 
+          isLoading={isLoading} 
+          format="currency" 
+          currency={cabinet?.currency} 
+          className={stats.netProfit < 0 ? "border-2 border-red-500" : ''}
+          icon={stats.netProfit < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
+
+          />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.net_margin')} 
+          value={stats.netMargin} 
+          isLoading={isLoading} 
+          format="percentage" 
+          className={stats.netMargin < 0 ?  "border-2 border-red-500" : ''}
+          icon={stats.netMargin < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
+
+        />
+        <KPICard 
+          title={tInvoicing('dashboard.statistic.roi')} 
+          value={stats.roi} 
+          isLoading={isLoading} 
+          format="percentage" 
+          className={stats.roi < 0 ?  "border-2 border-red-500" : ''}
+          icon={stats.roi < 0 && <ExclamationTriangleIcon className="text-red-500 size-7"  />}
+          />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">

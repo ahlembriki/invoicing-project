@@ -40,6 +40,8 @@ interface DataTableProps<TData, TValue> {
   hasNextPage: boolean;
   loadMoreLogs: () => void;
   isPending: boolean;
+  //forFirm?: boolean;
+  globalFilter?:'user'|'firm'|'global';
 }
 
 export function DataTable<TData, TValue>({
@@ -50,7 +52,9 @@ export function DataTable<TData, TValue>({
   socketLogs,
   hasNextPage,
   loadMoreLogs,
-  isPending
+  isPending,
+  //forFirm
+  globalFilter='global'
 }: DataTableProps<TData, TValue>) {
   const { t: tCommon } = useTranslation('common');
   const [rowSelection, setRowSelection] = React.useState({});
@@ -143,10 +147,10 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className={cn(className, 'space-y-6')}>
-      <DataTableToolbar table={table} />
+      {globalFilter!=='user' && <DataTableToolbar table={table} /*forFirm={forFirm}*/ globalFilter={globalFilter}/>}
       <div
         ref={tableContainerRef}
-        className={cn('rounded-md border overflow-auto', containerClassName)}>
+        className={cn(`${globalFilter==='user'? `overflow-auto`:`rounded-md border overflow-auto`}`, containerClassName)}>
         <Table className="relative">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -199,7 +203,7 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination scrollTop={handleScrollToTop} />
+      {globalFilter!=='user' && <DataTablePagination scrollTop={handleScrollToTop} />}
     </div>
   );
 }

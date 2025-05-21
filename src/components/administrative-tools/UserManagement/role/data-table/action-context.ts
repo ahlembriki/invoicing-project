@@ -3,6 +3,7 @@ import React from 'react';
 export const RoleActionsContext = React.createContext({
   openCreateRoleSheet: () => {},
   openUpdateRoleSheet: () => {},
+  openInspectRoleSheet: () => {},
   openDeleteRoleDialog: () => {},
   openDuplicateRoleDialog: () => {},
   searchTerm: '',

@@ -53,7 +53,7 @@ export function useDialog({
         </Dialog>
       ) : (
         <Drawer open={isOpen} onOpenChange={onOpenChange}>
-          <DrawerContent className="my-5 px-2">
+          <DrawerContent className={cn(className,"my-5 px-2")}>
             <DrawerHeader>
               <DrawerTitle>{title}</DrawerTitle>
               <DrawerDescription>{description}</DrawerDescription>

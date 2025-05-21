@@ -1,5 +1,5 @@
 import { BUYING_INVOICE_STATUS } from '@/types/invoices/buying-invoice';
-import { Archive, Copy, FilePlus, Printer, Save, Send, Trash, X } from 'lucide-react';
+import { Archive, Copy, FilePlus, LogOut, Printer, Save, Send, Settings2, Trash, X } from 'lucide-react';
 
 export interface InvoiceLifecycle {
   label: string;
@@ -59,8 +59,8 @@ export const BUYING_INVOICE_LIFECYCLE_ACTIONS: Record<string, InvoiceLifecycle> 
     variant: 'default',
     icon: <Trash className="h-5 w-5" />,
     when: {
-      membership: 'OUT',
-      set: [undefined]
+      membership: 'IN',
+      set: [BUYING_INVOICE_STATUS.Draft,BUYING_INVOICE_STATUS.Validated,BUYING_INVOICE_STATUS.Unpaid,BUYING_INVOICE_STATUS.Expired]
     }
   },
   
@@ -80,5 +80,23 @@ export const BUYING_INVOICE_LIFECYCLE_ACTIONS: Record<string, InvoiceLifecycle> 
       membership: 'OUT',
       set: [undefined]
     }
-  }
+  },
+  exit: {
+    label: 'commands.exit',
+    variant: 'default',
+    icon: <LogOut className="h-5 w-5"/>,
+    when: {
+      membership: 'OUT',
+      set: [undefined]
+    }
+  },
+  modify: {
+    label: 'commands.modify',
+    variant: 'default',
+    icon: <Settings2 className="h-5 w-5 " />,
+    when: {
+      membership: 'IN',
+      set: [BUYING_INVOICE_STATUS.Draft,BUYING_INVOICE_STATUS.Validated]
+    }
+  },
 };

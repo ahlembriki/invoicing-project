@@ -10,6 +10,8 @@ import { useRouter } from 'next/router';
 import { Package, ShoppingCart } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 export default function Page() {
   const router = useRouter();
@@ -49,17 +51,16 @@ export default function Page() {
 <FirmDetails firmId={id} active={openSections[0]}>
   {(active) => (
     <>
-      <div className="flex-none">
-        <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('quotation.singular')}</h3>
-        <p className="text-lg">{tInvoicing('quotation.card_description')}</p>
-      </div>
-      <Separator className="my-4 flex-none" />
-      {active === 'client' && (
-        <SellingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
-      )}
-      {active === 'supplier' && (
-        <BuyingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
-      )}
+        {active === 'client' && (
+          <ProtectedRoute requiredPermissions={[PERMISSIONS.SELLING_QUOTATION_READ, PERMISSIONS.FIRM_READ]}>
+            <SellingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
+          </ProtectedRoute>
+        )}
+        {active === 'supplier' && (
+          <ProtectedRoute requiredPermissions={[PERMISSIONS.BUYING_QUOTATION_READ, PERMISSIONS.FIRM_READ]}>
+            <BuyingQuotationEmbeddedMain firmId={parseInt(id)} routes={routes} />
+          </ProtectedRoute>
+        )}
     </>
   )}
 </FirmDetails>

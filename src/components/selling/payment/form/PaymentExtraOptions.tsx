@@ -15,9 +15,10 @@ import { usePaymentManager } from '../hooks/usePaymentManager';
 interface PaymentExtraOptionsProps {
   className?: string;
   loading?: boolean;
+  edit?:boolean;
 }
 
-export const PaymentExtraOptions = ({ className, loading }: PaymentExtraOptionsProps) => {
+export const PaymentExtraOptions = ({ className, loading ,edit=true}: PaymentExtraOptionsProps) => {
   const { t: tInvoicing } = useTranslation('invoicing');
   const paymentManager = usePaymentManager();
 
@@ -49,6 +50,7 @@ export const PaymentExtraOptions = ({ className, loading }: PaymentExtraOptionsP
         </AccordionTrigger>
         <AccordionContent className="m-5">
           <FileUploader
+          
             accept={{
               'image/*': [],
               'application/pdf': [],
@@ -61,6 +63,7 @@ export const PaymentExtraOptions = ({ className, loading }: PaymentExtraOptionsP
             maxFileCount={Infinity}
             value={paymentManager.uploadedFiles?.map((d) => d.file)}
             onValueChange={handleFilesChange}
+            disabled={!edit}
           />
         </AccordionContent>
       </AccordionItem>

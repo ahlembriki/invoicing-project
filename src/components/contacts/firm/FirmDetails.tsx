@@ -32,6 +32,11 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({ className, firmId, chi
       href: `/contacts/firm/${firmId}/overview`
     },
     {
+      title: tContacts('firm.detailmenu.general-details'),
+      icon: <Info size={18} />,
+      href: `/contacts/firm/${firmId}/general-details`
+    },
+    {
       title: tContacts('firm.detailmenu.interlocutors'),
       icon: <Users size={18} />,
       href: `/contacts/firm/${firmId}/interlocutors`
@@ -65,18 +70,19 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({ className, firmId, chi
 
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden m-5 lg:mx-10', className)}>
+      <div className='flex text-center justify-between'>
         <div className="space-y-0.5 py-5 sm:py-0">
-          <div className='flex text-center'>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
               {tContacts('firm.detailmenu.title', { firmName: firm?.name })}
             </h1>
-            <FirmTypeSwitcher onChange={setActive}/>
-          </div>
 
           <p className="text-muted-foreground">
             {tContacts('firm.detailmenu.description', { firmName: firm?.name })}
           </p>     
         </div>
+        <FirmTypeSwitcher onChange={setActive} />
+      </div>
+
      
       <Separator className="my-4 lg:my-6" />
       <div className="flex-1 flex flex-col overflow-hidden md:space-y-2 lg:flex-row lg:space-x-12 ">

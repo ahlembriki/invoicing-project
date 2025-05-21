@@ -17,6 +17,8 @@ import React from 'react';
 import { CalendarDatePicker } from '@/components/ui/calendar-day-picker';
 import { usePaymentInvoiceManager } from '../hooks/usePaymentInvoiceManager';
 import { INVOICE_STATUS } from '@/types/invoices/selling-invoice';
+import { UneditableCalendarDayPicker } from '@/components/ui/uneditable/uneditable-calendar-day-picker';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface PaymentGeneralInformationProps {
   className?: string;
@@ -24,6 +26,7 @@ interface PaymentGeneralInformationProps {
   currencies: Currency[];
   cabinetCurrencyId: number | undefined;
   loading?: boolean;
+  edit?:boolean;
 }
 
 export const PaymentGeneralInformation = ({
@@ -31,7 +34,8 @@ export const PaymentGeneralInformation = ({
   firms,
   currencies,
   cabinetCurrencyId,
-  loading
+  loading,
+  edit=true,
 }: PaymentGeneralInformationProps) => {
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -39,14 +43,13 @@ export const PaymentGeneralInformation = ({
 
   const paymentManager = usePaymentManager();
   const invoiceManager = usePaymentInvoiceManager();
-
   return (
     <div className={cn('flex flex-col gap-8', className)}>
       <div className="flex flex-row gap-2">
         {/* Date */}
         <div className="flex flex-col gap-2 w-1/2">
           <Label>{tInvoicing('invoice.attributes.date')} (*)</Label>
-          <CalendarDatePicker
+          {edit ?(<CalendarDatePicker
             label={tCommon('pick_date')}
             date={
               paymentManager?.date
@@ -60,12 +63,14 @@ export const PaymentGeneralInformation = ({
             numberOfMonths={1}
             className="w-full py-4 mt-1"
             isPending={loading}
-          />
+          />):(            
+          <UneditableCalendarDayPicker value={ paymentManager?.date} />
+          )}
         </div>
         {/* Firm */}
         <div className="flex flex-col gap-2 w-1/2">
           <Label>{tCommon('submenu.firms')} (*)</Label>
-          <SelectShimmer isPending={loading}>
+          {edit ? (<SelectShimmer isPending={loading}>
             <Select
               onValueChange={(e) => {
                 const firm = firms?.find((firm) => firm.id === parseInt(e));
@@ -104,13 +109,17 @@ export const PaymentGeneralInformation = ({
               </SelectContent>
             </Select>
           </SelectShimmer>
+          ):(
+            <UneditableInput value={paymentManager?.firm?.name} />
+
+          )}
         </div>
       </div>
       <div className="flex flex-row gap-2">
         {/* Currency */}
         <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.currency')}</Label>
-          <SelectShimmer isPending={loading}>
+          {edit ? (<SelectShimmer isPending={loading}>
             <Select
               key={paymentManager.currencyId || 'currency'}
               onValueChange={(e) => {
@@ -137,11 +146,15 @@ export const PaymentGeneralInformation = ({
               </SelectContent>
             </Select>
           </SelectShimmer>
+          ):(
+            <UneditableInput value={paymentManager?.currency?.label} />
+
+          )}
         </div>
         {/* Mode */}
         <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.mode')} (*)</Label>
-          <SelectShimmer isPending={loading || false}>
+          {edit ? (<SelectShimmer isPending={loading || false}>
             <Select
               onValueChange={(e) => {
                 paymentManager.set('mode', e);
@@ -159,13 +172,17 @@ export const PaymentGeneralInformation = ({
               </SelectContent>
             </Select>
           </SelectShimmer>
+          ):(
+            <UneditableInput value={paymentManager?.mode} />
+
+          )}
         </div>
       </div>
       <div className="flex flex-row gap-2 ">
         {/* Amount */}
         <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.amount')}</Label>
-          <Input
+          {edit ? (<Input
             type="number"
             placeholder="0"
             value={paymentManager.amount}
@@ -173,11 +190,15 @@ export const PaymentGeneralInformation = ({
               paymentManager.set('amount', parseFloat(e.target.value));
             }}
           />
+          ):(
+            <UneditableInput value={paymentManager?.amount} />
+
+          )}
         </div>
         {/* Fee */}
         <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.fee')}</Label>
-          <Input
+          {edit ? (<Input
             type="number"
             placeholder="0"
             value={paymentManager.fee}
@@ -185,11 +206,14 @@ export const PaymentGeneralInformation = ({
               paymentManager.set('fee', parseFloat(e.target.value));
             }}
           />
+        ):(
+          <UneditableInput value={paymentManager?.fee} />
+        )}
         </div>
          {/* convertionRateToCabinet */}
          <div className="flex flex-col gap-2 w-1/3">
           <Label>{tInvoicing('payment.attributes.convertionRateToCabinet')}</Label>
-          <Input
+          {edit ? (<Input
             type="number"
             placeholder="0"
             value={paymentManager.convertionRateToCabinet}
@@ -198,6 +222,9 @@ export const PaymentGeneralInformation = ({
               paymentManager.set('convertionRateToCabinet',convertionRate);
             }}
           />
+        ):(
+          <UneditableInput value={paymentManager?.convertionRateToCabinet} />
+        )}
         </div>
       </div>
     </div>

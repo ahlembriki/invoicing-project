@@ -11,6 +11,9 @@ import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Label } from '../ui/label';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../common';
+import Link from 'next/link';
 
 interface SideMenuProps {
   className?: string;
@@ -20,6 +23,8 @@ interface SideMenuProps {
 export const ResponsiveSidebar = ({ className, menuItems }: SideMenuProps) => {
   const router = useRouter();
   const { theme } = useTheme();
+    const { t } = useTranslation('common');
+  
 
   const [isSheetOpen, setSheetOpen] = React.useState(false);
 
@@ -55,50 +60,72 @@ export const ResponsiveSidebar = ({ className, menuItems }: SideMenuProps) => {
                 />
               </div>
               <nav className="grid items-start mt-5 p-0 text-sm ">
-                <Accordion type="single" collapsible defaultValue={activeItem?.id?.toString()}>
-                  {menuItems.map((item) => (
-                    <AccordionItem
-                      key={item.code}
-                      value={item.id?.toString() || ''}
-                      className="border-0">
-                      <AccordionTrigger
-                        className={cn(
-                          'gap-2 rounded-lg -py-2 text-white',
-                          item.code.includes(router.pathname)
-                            ? 'text-muted-foreground text-primary bg-gray-100 font-semibold'
-                            : 'bg-muted hover:font-semibold'
-                        )}>
-                        <div className="flex items-center gap-3 rounded-lg py-2">
-                          {item.icon}
-                          {item.title}
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="-mb-4">
-                        {item.subMenu &&
-                          item.subMenu.map((subItem: IMenuItem) => (
-                            <div
-                              key={subItem.code}
-                              onClick={() => router.push(subItem.href || '/')}
-                              className={cn(
-                                'flex items-center gap-2 rounded-lg pl-6 py-2 transition-all text-white hover:bg-gray-100 hover:dark:bg-slate-700',
-                                subItem.href === router.asPath
-                                  ? 'text-muted-foreground text-primary bg-gray-100 dark:bg-slate-800 font-semibold'
-                                  : 'bg-muted hover:font-semibold'
-                              )}>
-                              {subItem.icon}
-                              <span className="font-medium">{subItem.title}</span>
-                            </div>
-                          ))}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
+              <Accordion type="single" collapsible defaultValue={activeItem?.id?.toString()}>
+              {menuItems.map((item) => (
+                item.code==='dashboard' || item.code==='Zc-AI' ?(
+                <Link
+                  key={item.code}
+                  href={item.href || '#'}
+                  className={cn(
+                    'flex items-center gap-2 rounded-lg px-3 -py-2 text-white',
+                    item.code === router.pathname
+                      ? 'text-muted-foreground text-primary bg-gray-100 dark:bg-slate-800 font-semibold'
+                      : 'bg-muted hover:font-semibold'
+                  )}
+                >
+                  <div className="flex items-center gap-3 rounded-lg py-2">
+                    {item.icon}
+                    {t(`menu.${item.code}`)}
+                  </div>
+                </Link>
+                ):(
+                <AccordionItem
+                  key={item.code}
+                  value={item.id?.toString() || ''}
+                  className="border-0">
+                  <AccordionTrigger
+                    className={cn(
+                      'gap-2 rounded-lg px-3 -py-2 text-white',
+                      item.code.includes(router.pathname)
+                        ? 'text-muted-foreground text-primary bg-gray-100 dark font-semibold'
+                        : 'bg-muted hover:font-semibold'
+                    )}>
+                    <div className="flex items-center gap-3 rounded-lg py-2">
+                      {item.icon}
+                      {t(`menu.${item.code}`)}
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="-mb-4">
+                    {item.subMenu &&
+                      item.subMenu.map((subItem: IMenuItem) => {
+                        return(
+                        <Link
+                          key={subItem.code}
+                          href={subItem.href || '#'}
+                          className={cn(
+                            'flex items-center gap-2 rounded-lg pl-6 py-2 transition-all hover:bg-gray-100 hover:dark:bg-slate-700 text-white',
+                            subItem.href === router.asPath
+                              ? 'text-muted-foreground text-primary bg-gray-100 dark:bg-slate-800 font-semibold'
+                              : 'bg-muted hover:font-semibold hover:text-slate-950 dark:hover:text-slate-200'
+                          )}>
+                          {subItem.icon}
+                          <span className="font-medium">{t(`submenu.${subItem.code}`)}</span>
+                        </Link>)}
+                      )}
+                  </AccordionContent>
+                </AccordionItem>)
+              ))}
+            </Accordion>
+
               </nav>
             </nav>
           </div>
         </div>
+
         {/* app version */}
         <div className="mt-auto">
+          <LanguageSwitcher className='w-fit mr-auto mb-5'/>
+
           <Label>v{packageJson.version}</Label>
         </div>
       </SheetContent>

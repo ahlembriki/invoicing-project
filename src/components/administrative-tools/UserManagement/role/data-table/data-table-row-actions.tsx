@@ -14,6 +14,10 @@ import { useRoleActions } from './action-context';
 import { useRoleManager } from '../hooks/useRoleManager';
 import { Role } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
+import { has } from 'lodash';
 
 interface DataTableRowActionsProps {
   row: Row<Role>;
@@ -22,14 +26,17 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const role = row.original;
   const { t: tCommon } = useTranslation('common');
-  const { openUpdateRoleSheet, openDeleteRoleDialog, openDuplicateRoleDialog } = useRoleActions();
+  const { openUpdateRoleSheet,openInspectRoleSheet, openDeleteRoleDialog, openDuplicateRoleDialog } = useRoleActions();
 
   const roleManager = useRoleManager();
 
   const targetRole = () => {
     roleManager.setRole(role);
   };
-
+ const hasModifyPermission = useHasPermissions([PERMISSIONS.ROLE_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.ROLE_DELETE]);
+  const hasDuplicatePermission = useHasPermissions([PERMISSIONS.ROLE_CRETE, PERMISSIONS.ROLE_UPDATE]);
+ 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -42,26 +49,44 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           {tCommon('commands.actions')}{' '}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => {}}>
+        {/* Inspect */}
+        <DropdownMenuItem onClick={() => {
+          targetRole();
+          openInspectRoleSheet();
+        }}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
+        {/* Modify */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetRole();
             openUpdateRoleSheet();
           }}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+        {/* Duplicate */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDuplicatePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetRole();
             openDuplicateRoleDialog();
           }}>
           <CopyIcon className="h-5 w-5 mr-2" /> {tCommon('commands.duplicate')}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {/* Delete */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetRole();
             openDeleteRoleDialog();
           }}>

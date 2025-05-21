@@ -15,13 +15,15 @@ import { Input } from '@/components/ui/input';
 import { useFirmManager } from '@/components/contacts/firm/hooks/useFirmManager';
 import { useTranslation } from 'react-i18next';
 import { PhoneInput } from '@/components/ui/phone-input';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface FirmContactInformationProps {
   className?: string;
   loading?: boolean;
+  edit?: boolean;
 }
 
-const FirmContactInformation: React.FC<FirmContactInformationProps> = ({ className, loading }) => {
+const FirmContactInformation: React.FC<FirmContactInformationProps> = ({ className, loading ,edit=true}) => {
   const firmManager = useFirmManager();
   const { t: tContacts } = useTranslation('contacts');
   const { t: tSocial } = useTranslation('social-title');
@@ -43,7 +45,7 @@ const FirmContactInformation: React.FC<FirmContactInformationProps> = ({ classNa
             <div className="-mt-1 mx-1 w-1/5">
               <Label>{tContacts('interlocutor.attributes.title')} (*)</Label>
               <div className="mt-2">
-                <SelectShimmer isPending={loading || false}>
+                {edit ? (<SelectShimmer isPending={loading || false}>
                   <Select
                     onValueChange={(e) => {
                       firmManager.set('title', e);
@@ -60,58 +62,69 @@ const FirmContactInformation: React.FC<FirmContactInformationProps> = ({ classNa
                       ))}
                     </SelectContent>
                   </Select>
-                </SelectShimmer>
+                </SelectShimmer>):(
+            <UneditableInput value={firmManager.title} />
+                )}
               </div>
             </div>
             <div className="mx-1 w-2/5">
               <Label>{tContacts('interlocutor.attributes.name')} (*)</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. John"
                 value={firmManager?.name}
                 onChange={(e) => firmManager.set('name', e.target.value)}
-              />
+              />): (
+                <UneditableInput value={firmManager.name} />
+              )}
             </div>
             <div className="mx-1 w-2/5">
               <Label>{tContacts('interlocutor.attributes.surname')} (*)</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. Doe"
                 value={firmManager?.surname}
                 onChange={(e) => firmManager.set('surname', e.target.value)}
-              />
+              />):(
+                <UneditableInput value={firmManager.surname} />
+              )}
             </div>
           </div>
 
           <div className="flex mt-2">
             <div className="mx-1 w-full">
               <Label>{tContacts('interlocutor.attributes.position')} (*)</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 className="mt-1"
                 placeholder="Ex. CEO"
                 value={firmManager?.position}
                 onChange={(e) => firmManager.set('position', e.target.value)}
-              />
+              />): (
+                <UneditableInput value={firmManager.position} />
+              )}
             </div>
           </div>
           <div className="flex mt-2">
             <div className="mx-1 w-3/5">
               <Label>{tContacts('interlocutor.attributes.email')}</Label>
-              <Input
+              {edit ? (<Input
                 isPending={loading}
                 type="email"
                 className="mt-1"
                 placeholder="Ex. johndoe@zedneycreative.com"
                 value={firmManager?.email}
                 onChange={(e) => firmManager.set('email', e.target.value)}
-              />
+              />): (
+                <UneditableInput value={firmManager.email} />
+              )}
             </div>
             <div className="mx-1 w-2/5">
               <Label>{tContacts('interlocutor.attributes.phone')}</Label>
               <PhoneInput
+                disabled={!edit}
                 isPending={loading}
                 defaultCountry="TN"
                 type="tel"

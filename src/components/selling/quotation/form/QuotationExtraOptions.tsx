@@ -16,9 +16,10 @@ import React from 'react';
 interface QuotationExtraOptionsProps {
   className?: string;
   loading?: boolean;
+  edit?:boolean
 }
 
-export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOptionsProps) => {
+export const QuotationExtraOptions = ({ className, loading ,edit=true}: QuotationExtraOptionsProps) => {
   const { t: tInvoicing } = useTranslation('invoicing');
   const quotationManager = useQuotationManager();
 
@@ -58,6 +59,7 @@ export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOpti
               'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [],
               'application/vnd.ms-excel': []
             }}
+            disabled={!edit}
             className="my-5"
             maxFileCount={Infinity}
             value={quotationManager.uploadedFiles?.map((d) => d.file)}
@@ -74,6 +76,7 @@ export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOpti
         </AccordionTrigger>
         <AccordionContent className="m-5">
           <Textarea
+              disabled={!edit}
             placeholder={tInvoicing('quotation.attributes.notes')}
             className="resize-none"
             value={quotationManager.notes}

@@ -27,9 +27,10 @@ import { Spinner } from '@/components/common';
 interface FirmFormProps {
   className?: string;
   firmId?: number;
+  edit?: boolean;
 }
 
-export const FirmUpdateForm = ({ className, firmId }: FirmFormProps) => {
+export const FirmUpdateForm = ({ className, firmId ,edit=true}: FirmFormProps) => {
   //next-router
   const router = useRouter();
 
@@ -130,7 +131,8 @@ export const FirmUpdateForm = ({ className, firmId }: FirmFormProps) => {
   //component representation
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden m-5 lg:mx-10', className)}>
-      <div className="flex flex-col lg:flex-row justify-start lg:justify-between">
+      {edit && 
+      <><div className="flex flex-col lg:flex-row justify-start lg:justify-between">
         <div className="space-y-0.5 py-5 sm:py-0">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             {tContact('firm.edit_info', { firmName: firm?.name })}
@@ -147,18 +149,22 @@ export const FirmUpdateForm = ({ className, firmId }: FirmFormProps) => {
           <Button variant="secondary" className="border-2 ml-3" onClick={globalReset}>
             {tCommon('commands.cancel')}
           </Button>
-        </div>
+        </div> 
+
       </div>
       <Separator className="mt-4 lg:mt-6" />
+      </>
+}
       <div className="flex flex-col flex-1 overflow-auto pb-10 no-scrollbar">
-        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 mt-4">
-          <FirmContactInformation loading={debounceFetching} />
+        <div className={edit ? "grid grid-cols-1 2xl:grid-cols-2 gap-4 mt-4": "grid grid-cols-1 gap-4 mt-4"}>
+          <FirmContactInformation loading={debounceFetching} edit={edit}/>
 
           <FirmEntrepriseInformation
             activities={activities}
             currencies={currencies}
             paymentConditions={paymentConditions}
             loading={debounceFetching}
+            edit={edit}
           />
 
           <FirmAddressInformation
@@ -175,6 +181,8 @@ export const FirmUpdateForm = ({ className, firmId }: FirmFormProps) => {
             countries={countries}
             handleCopyAddress={() => handleAddressCopy('invoicingAddress')}
             loading={debounceFetching}
+            edit={edit}
+
           />
           <FirmAddressInformation
             address={firmManager.deliveryAddress}
@@ -190,10 +198,11 @@ export const FirmUpdateForm = ({ className, firmId }: FirmFormProps) => {
             countries={countries}
             handleCopyAddress={() => handleAddressCopy('deliveryAddress')}
             loading={debounceFetching}
+            edit={edit}
           />
         </div>
 
-        <FirmNotesInformation className="mt-5" loading={debounceFetching} />
+        <FirmNotesInformation className="mt-5" loading={debounceFetching} edit={edit} />
       </div>
     </div>
   );

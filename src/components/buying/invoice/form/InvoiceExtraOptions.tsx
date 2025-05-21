@@ -16,9 +16,10 @@ import { useInvoiceManager } from '../hooks/useInvoiceManager';
 interface InvoiceExtraOptionsProps {
   className?: string;
   loading?: boolean;
+  edit?:boolean
 }
 
-export const InvoiceExtraOptions = ({ className, loading }: InvoiceExtraOptionsProps) => {
+export const InvoiceExtraOptions = ({ className, loading,edit=true }: InvoiceExtraOptionsProps) => {
   const { t: tInvoicing } = useTranslation('invoicing');
   const invoiceManager = useInvoiceManager();
 
@@ -60,6 +61,8 @@ export const InvoiceExtraOptions = ({ className, loading }: InvoiceExtraOptionsP
             }}
             className="my-5"
             maxFileCount={Infinity}
+            disabled={!edit}
+
             // Only include files stored in uploadedFiles, not the reference document
             value={invoiceManager.uploadedFiles?.map((d) => d.file)}
             onValueChange={handleFilesChange}
@@ -82,6 +85,8 @@ export const InvoiceExtraOptions = ({ className, loading }: InvoiceExtraOptionsP
             onChange={(e) => invoiceManager.set('notes', e.target.value)}
             isPending={loading}
             rows={7}
+            disabled={!edit}
+
           />
         </AccordionContent>
       </AccordionItem>

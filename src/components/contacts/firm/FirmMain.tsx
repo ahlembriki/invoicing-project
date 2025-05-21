@@ -34,6 +34,7 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   }, [router.locale]);
 
   const firmManager = useFirmManager();
+  const [password, setPassword] = React.useState('');
 
   const [page, setPage] = React.useState(1);
   const { value: debouncedPage, loading: paging } = useDebounce<number>(page, 500);
@@ -97,7 +98,8 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   };
 
   const { mutate: removeFirm, isPending: isDeletePending } = useMutation({
-    mutationFn: (id: number) => api.firm.remove(id),
+    mutationFn: ({ id, password }: { id: number; password: string }) => 
+      api.firm.remove(id, password),
     onSuccess: () => {
       if (firms?.length == 1 && page > 1) setPage(page - 1);
       toast.success(tContacts('firm.action_remove_success'));
@@ -114,18 +116,25 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   if (error) return 'An error has occurred: ' + error.message;
   return (
     <>
-      <FirmDeleteDialog
-        open={deleteDialog}
-        deleteFirm={() => {
-          firmManager?.id && removeFirm(firmManager?.id);
-          setDeleteDialog(false);
-        }}
-        isDeletionPending={isDeletePending}
-        label={firmManager?.name}
-        onClose={() => {
-          setDeleteDialog(false);
-        }}
-      />
+     <FirmDeleteDialog
+  open={deleteDialog}
+  password={password}
+  setPassword={setPassword}
+  deleteFirm={async (enteredPassword) => {
+    try {
+      await removeFirm({ 
+        id: firmManager.id ||0, 
+        password: enteredPassword 
+      });
+      setDeleteDialog(false);
+    } catch (error) {
+      // L'erreur est déjà gérée dans la mutation
+    }
+  }}
+  isDeletionPending={isDeletePending}
+  label={firmManager?.name}
+  onClose={() => setDeleteDialog(false)}
+/>
       <FirmActionsContext.Provider value={context}>
         <Card className={className}>
           <CardHeader>

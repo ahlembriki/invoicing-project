@@ -61,9 +61,9 @@ const findPaginated = async (
   return response.data;
 };
 
-const download = async (id: number, template: string): Promise<any> => {
+const download = async (id: number,cabinetId:number, template: string): Promise<any> => {
   const payment = await findOne(id, []);
-  const response = await axios.get<string>(`public/selling-payment/${id}/download?template=${template}`, {
+  const response = await axios.get<string>(`public/selling-payment/${id}/download?template=${template}&cabinet=${cabinetId}`, {
     responseType: 'blob'
   });
   const blob = new Blob([response.data], { type: response.headers['content-type'] });

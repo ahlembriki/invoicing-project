@@ -46,7 +46,7 @@ const dashboards = [
           variant={active === item.value ? "default" : "ghost"}
           size="default"
           className={cn(
-            "rounded-lg px-3 text-sm ",
+            "rounded-lg px-4 text-sm ",
             active === item.value && "shadow-sm"
           )}
           onClick={() => handleSwitch(item.value)}

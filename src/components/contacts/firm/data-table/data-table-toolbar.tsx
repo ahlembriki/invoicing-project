@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { useFirmActions } from './ActionsContext';
 import { DataTableViewOptions } from './data-table-view-options';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -16,6 +19,8 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
   const { t: tContacts } = useTranslation('contacts');
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.FIRM_CREATE]);
+
 
   const { setPage, searchTerm, setSearchTerm } = useFirmActions();
   return (
@@ -42,6 +47,10 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
       <Button
         variant="default"
         onClick={() => {
+          if (!hasCreatePermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
           router.push('/contacts/new-firm');
         }}
         className="h-8 px-2 lg:px-3">

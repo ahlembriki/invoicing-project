@@ -14,20 +14,24 @@ import {
 } from '@/components/ui/accordion';
 import { useTranslation } from 'react-i18next';
 import { getPermissionTranslation } from '../permission/utils/getPermissionTranslation';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface RoleFormProps {
   className?: string;
   permissions?: Permission[];
   loading?: boolean;
+  edit?: boolean;
 }
 
-export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, loading }) => {
+export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, loading ,edit=true}) => {
   const { t: tSettings } = useTranslation('settings');
   const { t: tPermission } = useTranslation('permissions');
 
-  const roleManager = useRoleManager();
 
-  const groupedPermissions = permissions?.reduce(
+  const roleManager = useRoleManager();
+  const  permissionstoprint = edit ? permissions : roleManager.permissions || [];
+
+  const groupedPermissions = permissionstoprint?.reduce(
     (groups, permission) => {
       const [_, ...rest] = permission?.label?.split('_') || [];
       const entity = rest.join('_');
@@ -40,7 +44,6 @@ export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, load
     {} as Record<string, Permission[]>
   );
 
-  console.log(groupedPermissions);
 
   const sortedGroupedPermissions = Object.entries(groupedPermissions || {})
     .sort(([entityA], [entityB]) => entityA.localeCompare(entityB))
@@ -54,6 +57,7 @@ export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, load
 
   const permissionFormFragment = React.useMemo(() => {
     return Object.entries(sortedGroupedPermissions).map(([entity, permissions]) => (
+
       <Accordion type="multiple" key={entity} className="mt-0">
         <AccordionItem value={entity}>
           <AccordionTrigger className="text-sm font-extrabold">
@@ -69,6 +73,7 @@ export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, load
                   const isSelected = roleManager.isPermissionSelected(permission?.id);
                   return (
                     <Toggle
+                    disabled={!edit}
                       key={permission.id}
                       defaultPressed={isSelected}
                       value={permission?.id?.toString()}
@@ -98,11 +103,14 @@ export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, load
       <div>
         <Label>{tSettings('roles.attributes.label')} (*)</Label>
         <div className="mt-1">
-          <Input
+          {edit ? (<Input
             placeholder="Ex. Awesome Administrator"
             value={roleManager.label}
             onChange={(e) => roleManager.set('label', e.target.value)}
-          />
+          />): (
+            <UneditableInput value={roleManager.label} />
+            )}
+            
         </div>
       </div>
 
@@ -111,6 +119,7 @@ export const RoleForm: React.FC<RoleFormProps> = ({ className, permissions, load
         <Label>{tSettings('roles.attributes.description')} (*)</Label>
         <div className="mt-1">
           <Textarea
+          disabled={!edit}
             placeholder="This is awesome!"
             className="resize-none"
             value={roleManager.description}

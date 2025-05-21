@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { UneditableCalendarDayPicker } from '@/components/ui/uneditable/uneditable-calendar-day-picker';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import { DatePicker } from '@/components/ui/date-picker';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface QuotationGeneralInformationProps {
   className?: string;
@@ -46,15 +47,24 @@ export const QuotationGeneralInformation = ({
   );
 
   return (
-    <div className={cn(className)}>
-      <div className="flex gap-4 pb-5 border-b">
+    <div className="border-b">
+    <Card className={cn('w-full border-0 shadow-none', className)}>
+      <CardHeader>
+        <CardTitle>
+          {tInvoicing('common.general_information')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+
+      <div className="flex gap-4 mt-1">
+        
         {/* Date */}
         <div className="w-full">
           <Label>{tInvoicing('quotation.attributes.date')} (*)</Label>
 
           {edit ? (
             <DatePicker
-              className="w-full mt-2"
+              className="w-full m-1"
               value={quotationManager?.date || new Date()}
               onChange={(value: Date) => {
                 quotationManager.set('date', value);
@@ -70,7 +80,7 @@ export const QuotationGeneralInformation = ({
           <Label>{tInvoicing('quotation.attributes.due_date')} (*)</Label>
           {edit ? (
             <DatePicker
-              className="w-full mt-2"
+              className="w-full m-1"
               value={quotationManager?.dueDate || new Date()}
               onChange={(value: Date) => {
                 quotationManager.set('dueDate', value);
@@ -83,12 +93,12 @@ export const QuotationGeneralInformation = ({
         </div>
       </div>
       {/* Object */}
-      <div className="flex gap-4 pb-5 border-b mt-5">
+      <div className="flex gap-4 mt-1">
         <div className="w-4/6">
           <Label>{tInvoicing('quotation.attributes.object')} (*)</Label>
           {edit ? (
             <Input
-              className="mt-1"
+              className="m-1"
               placeholder="Ex. Devis pour le 1er trimestre 2024"
               value={quotationManager.object || ''}
               onChange={(e) => {
@@ -104,6 +114,7 @@ export const QuotationGeneralInformation = ({
         <div className="w-2/6">
           <Label>{tInvoicing('quotation.singular')} N°</Label>
           <SequenceInput
+          className='m-1'
             prefix={quotationManager.sequentialNumber?.prefix}
             dateFormat={quotationManager.sequentialNumber?.dynamicSequence}
             value={quotationManager.sequentialNumber?.next}
@@ -112,8 +123,9 @@ export const QuotationGeneralInformation = ({
         </div>
       </div>
       <div>
-        <div className="flex gap-4 pb-5 border-b mt-5">
-          {/* Firm */}
+      <div className="flex gap-4 mt-1 border-b">
+      {/* Firm */}
+
           <div className="flex flex-col gap-4 w-1/2">
             <div>
               <Label>{tInvoicing('quotation.attributes.firm')} (*)</Label>
@@ -149,12 +161,13 @@ export const QuotationGeneralInformation = ({
             {/* Shortcut to access firm form */}
             {edit && (
               <Label
-                className="mx-1 underline cursor-pointer"
+                className="m-3 underline cursor-pointer"
                 onClick={() => router.push('/contacts/new-firm')}>
                 {tInvoicing('common.firm_not_there')}
               </Label>
             )}
           </div>
+          {/**Interlocutor */}
           <div className="w-1/2">
             <Label>{tInvoicing('quotation.attributes.interlocutor')} (*)</Label>
             {edit ? (
@@ -165,7 +178,7 @@ export const QuotationGeneralInformation = ({
                     quotationManager.setInterlocutor({ id: parseInt(e) } as Interlocutor);
                   }}
                   value={quotationManager.interlocutor?.id?.toString()}>
-                  <SelectTrigger className="mt-1">
+                  <SelectTrigger className="m-1">
                     <SelectValue placeholder={tInvoicing('quotation.associate_interlocutor')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -189,7 +202,7 @@ export const QuotationGeneralInformation = ({
                   <div>
                     {quotationManager?.interlocutor?.name} {quotationManager.interlocutor?.surname}{' '}
                     {quotationManager?.interlocutor?.id == mainInterlocutor?.interlocutor?.id && (
-                      <span className="font-bold mx-1"> ({tCommon('words.main_m')})</span>
+                      <span className="font-bold m-1"> ({tCommon('words.main_m')})</span>
                     )}
                   </div>
                 }
@@ -197,11 +210,12 @@ export const QuotationGeneralInformation = ({
             )}
           </div>
         </div>
+        {/** Adresees */}
         {!(
           (isInvoicingAddressHidden && isDeliveryAddressHidden) ||
           quotationManager.firm?.id == undefined
         ) && (
-          <div className="flex gap-4 pb-5 border-b mt-5">
+          <div className="flex gap-4 m-2">
             {!isInvoicingAddressHidden && (
               <div className="w-1/2">
                 <AddressDetails
@@ -223,6 +237,8 @@ export const QuotationGeneralInformation = ({
           </div>
         )}
       </div>
+      </CardContent>
+            </Card>
     </div>
   );
 };

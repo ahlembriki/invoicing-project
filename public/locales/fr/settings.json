@@ -154,17 +154,21 @@
       "no_role": "Aucun rôle assigné",
       "active": "Actif",
       "password": "Nouveau Mot de passe",
-      "confirm_password": "Confirmez mot de passe"
+      "confirm_password": "Confirmez mot de passe",
+      "current_password": "Mot de passe actuel"
+
     },
     "add_button_label": "Nouvel Utilisateur",
     "new": "Nouvel Utilisateur",
     "update": "Mise à jour d'un Utilisateur",
+    "inspect": "Inspecter l'utilisateur",
     "update_password": "Changer le mot de passe",
     "activate": "Activation d'un Utilisateur",
     "deactivate": "Désactiver l'utilisateur",
     "hints": {
       "create_dialog_hint": "Entrez les détails pour créer un nouvel utilisateur. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
       "update_dialog_hint": "Entrez les détails pour mettre à jour l'utilisateur. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
+      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet utilisateur.",
       "activate_dialog_hint": "Cette action réactivera l'utilisateur et restaurera ses rôles et autorisations associés. Assurez-vous que cette action correspond aux modifications que vous souhaitez apporter.",
       "deactivate_dialog_hint": "Cette action est irréversible et permanente. La désactivation de l'utilisateur supprimera tous les rôles et connexions associés, affectant ainsi son accès et ses autorisations. Veuillez procéder avec prudence.",
       "update_password_hint": "Cochez cette option si vous souhaitez modifier le mot de passe de {{name}} {{surname}}"
@@ -186,11 +190,13 @@
     "add_button_label": "Nouveau Rôle",
     "new": "Nouveau Rôle",
     "update": "Mise à jour d'un Rôle",
+    "inspect": "Inspecter le rôle",
     "delete": "Supprimer le rôle",
     "duplicate": "Dupliquer le rôle",
     "hints": {
       "create_dialog_hint": "Entrez les détails pour créer un nouveau rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
       "update_dialog_hint": "Entrez les détails pour mettre à jour le rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
+      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet role.",      
       "delete_dialog_hint": "Cette action est permanente et ne peut pas être annulée. Toutes les associations avec ce rôle seront également supprimées.",
       "duplicate_dialog_hint": "Cette action dupliquera le rôle, y compris toutes ses associations. Vous pouvez annuler cette action ultérieurement si nécessaire."
     }
@@ -204,5 +210,59 @@
       "description": "Description",
       "no_description": "Aucune Description"
     }
+  },"profile": {
+  "no_user_connected": "Aucun utilisateur n'est actuellement connecté.",
+  "kpi": {
+    "total_actions": "Actions totales",
+    "monthly_actions": "Actions mensuelles",
+    "weekly_actions": "Actions hebdomadaires"
+  },
+  "charts": {
+    "firm_actions": "Actions liées à l'entreprise",
+    "interlocutor_actions": "Actions des interlocuteurs",
+    "selling_actions": "Actions de vente",
+    "buying_actions": "Actions d'achat",
+    "system_actions": "Actions système",
+    "adminstrative_actions": "Actions administratives",
+    "your_actions": "Vos actions",
+    "peak_hours": {
+      "title": "Heures de pointe",
+      "description": "Aperçu statistique des actions de cet utilisateur par heure"
+    }
+  },
+  "status": {
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "buttons": {
+    "settings": "Paramètres du profil",
+    "edit": "Modifier les informations du profil",
+    "change_password": "Changer le mot de passe",
+    "profileAlt": "Photo de profil",
+    "change_profile_picture":"Changer la photo de profil"
+  },
+  "permissions": {
+    "title": "Permissions du rôle",
+    "description": "Liste des autorisations de l'utilisateur"
+  },
+  "last_activities": {
+    "column":" Activités Récentes",
+    "title": "Activités récentes de l'utilisateur",
+    "description": "Historique des actions récentes de l'utilisateur"
+  },
+  "email_placeholder": "Adresse e-mail non fournie",
+
+  "donutChart": {
+    "title": "Répartition des types d'actions",
+    "description": "Aperçu des catégories d'actions effectuées par cet utilisateur",
+    "total": "{{count, number}} actions effectuées au total"
+  },
+  "radicalChart": {
+    "title": "Contribution de l'utilisateur aux actions globales",
+    "description": "Pourcentage des actions de cet utilisateur par rapport à l'ensemble des actions du système",
+    "total": "L'utilisateur est responsable de {{percentage, number}} % de l'ensemble des actions du système"
   }
+}
+
+  
 }

@@ -9,19 +9,25 @@ import { useTranslation } from 'react-i18next';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
 import { BuyingPaymentInvoiceEntry } from '@/types/payments/buying-payment';
+import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 
 interface PaymentInvoiceItemProps {
   className?: string;
   invoiceEntry: BuyingPaymentInvoiceEntry;
   currency?: Currency;
   onChange: (item: BuyingPaymentInvoiceEntry) => void;
+  edit?:boolean;
+
 }
 
 export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
   className,
   invoiceEntry,
   currency,
-  onChange
+  onChange,
+  edit=true,
+
+
 }) => {
   const router = useRouter();
   const { t: tInvoicing } = useTranslation('invoicing');
@@ -94,6 +100,7 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       onChange({ ...invoiceEntry, amount: newAmount });
     } else onChange({ ...invoiceEntry, amount: undefined });
   };
+  console.log('exan',invoiceEntry?.convertionRate || 'jil')
 
   return (
     <div className={cn('flex flex-row items-center justify-between', className)}>
@@ -103,7 +110,7 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
         <Label
           className="underline cursor-pointer"
           onClick={() => {
-            router.push(`/buying/invoice/${invoiceEntry.invoice?.id}`);
+            router.push(`/buying/invoice/${invoiceEntry.invoice?.id}/view`);
           }}>
           {invoiceEntry.invoice?.sequential || 'N/A'}
         </Label>
@@ -129,18 +136,26 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       {/* Amount Paid */}
       <div className="w-2/12 flex flex-col gap-2">
         <Label className="font-thin">{tInvoicing('invoice.attributes.payment')}</Label>
-        <Input type="number" onChange={handleAmountPaidChange} value={invoiceEntry.amount} />
-      </div>
+        {edit ? (<Input 
+                  type="number" 
+                  onChange={handleAmountPaidChange} 
+                  value={invoiceEntry.amount} />
+          ):(
+          <UneditableInput value={invoiceEntry.amount}  />
+        )}      </div>
        {/* Convertion Rate */}
       <div className="w-2/12 flex flex-col gap-2">
         <Label  className="font-thin">{tInvoicing('payment.attributes.convertion_rate')}</Label>
-        <Input
+        {edit ? (<Input
           type="number"
           placeholder="1"
           value={invoiceEntry.convertionRate}
           onChange={(e) => {
-            onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
+          onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
         />
+      ):(
+        <UneditableInput value={invoiceEntry.convertionRate}  />
+      )}
       </div>
       {/* Remaining Amount */}
       <div className="w-2/12 flex flex-col gap-2">

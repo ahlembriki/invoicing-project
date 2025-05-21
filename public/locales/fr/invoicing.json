@@ -1,6 +1,8 @@
 {
   "common": {
-    "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici."
+    "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici.",
+    "general_information":"Informations générales"
+
   },
   "no_data_found":"Aucune Donné est trouvée",
 
@@ -189,6 +191,9 @@
     "quotation_select_placeholder": "Choisissez un devis",
     "bank_details": "Détails bancaires",
     "no_bank_accounts": " Aucun compte bancaire trouvé",
+    "no_bank_account_selected": " Aucun compte bancaire sélectionné",
+    "no_tax_withholding_selected": " Aucun Retenue à la source  sélectionné",
+
     "no_associated_quotation": "Aucun devis associé",
     "include_on_quotation": "Inclure sur le devis",
     "extra_entries": "Entrées supplémentaires",

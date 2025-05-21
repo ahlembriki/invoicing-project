@@ -53,16 +53,18 @@ export const usePaymentManager = create<PaymentManager>((set, get) => ({
     }
   },
   getPayment: () => {
-    const { id, date,convertionRateToCabinet, amount, fee, mode, notes, uploadedFiles, ...rest } = get();
+    const { id, date,currencyId,convertionRateToCabinet, amount, fee, mode, notes, uploadedFiles, ...rest } = get();
 
     return {
       id,
       date,
       convertionRateToCabinet,
+      currencyId,
       amount,
       fee,
       notes,
-      uploadedFiles
+      uploadedFiles,
+      mode
     };
   },
   setPayment: (payment: Partial<BuyingPayment & { files: BuyingPaymentUploadedFile[] }>) => {

@@ -19,6 +19,9 @@ import { api } from '@/api';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errors';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 
 
 interface DataTableRowActionsProps {
@@ -54,6 +57,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         );
       }
     });
+    const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_UPDATE]);
+    const hasDuplicatePermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_CREATE,PERMISSIONS.BUYING_QUOTATION_UPDATE]);
+    const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_DELETE]);
+    const hasInvoicePermission = useHasPermissions([
+      PERMISSIONS.BUYING_INVOICE_CREATE,
+      PERMISSIONS.BUYING_INVOICE_UPDATE,
+      PERMISSIONS.BUYING_QUOTATION_UPDATE]);
 
   return (
     <DropdownMenu>
@@ -66,7 +76,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/buying/quotation/' + quotation.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/buying/quotation/${quotation.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -80,6 +90,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {/* Duplicate */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDuplicatePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetQuotation();
             openDuplicateDialog?.();
           }}>
@@ -88,14 +102,24 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {/* Modify */}
         {(quotation.status == BUYING_QUOTATION_STATUS.Draft ||
           quotation.status == BUYING_QUOTATION_STATUS.Validated) && (
-          <DropdownMenuItem onClick={() => router.push('/buying/quotation/' + quotation.id)}>
+            <DropdownMenuItem onClick={() => {
+              if (!hasModifyPermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
+              router.push(`/buying/quotation/${quotation.id}/edit`)}}>
             <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
           </DropdownMenuItem>
         )}
+        {/* To Invoice */}
         {(quotation.status == BUYING_QUOTATION_STATUS.Invoiced ||
           quotation.status == BUYING_QUOTATION_STATUS.Validated) && 
         (<DropdownMenuItem
             onClick={() => {
+              if (!hasInvoicePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               targetQuotation();
               openInvoiceDialog?.();
             }}>
@@ -105,6 +129,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {/* Delete */}
           <DropdownMenuItem
             onClick={() => {
+              if (!hasDeletePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               targetQuotation();
               openDeleteDialog?.();
             }}>

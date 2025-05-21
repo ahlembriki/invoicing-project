@@ -15,6 +15,7 @@ import { usePaymentManager } from './hooks/usePaymentManager';
 import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import { BuyingPayment } from '@/types/payments/buying-payment';
 import { PaymentDownloadDialog } from './dialogs/PaymentDownloadDialog';
+import useCabinet from '@/hooks/content/useCabinet';
 
 interface PaymentMainProps {
   className?: string;
@@ -83,6 +84,8 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
         interlocutorId
       )
   });
+  const { cabinet, isFetchCabinetPending } = useCabinet();
+
 
   const payments = React.useMemo(() => {
     return paymentsResp?.data || [];
@@ -122,7 +125,7 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
       //Download Payment
       const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
         mutationFn: (data: { id: number; template: string }) =>
-          api.buyingPayment.download(data.id, data.template),
+          api.buyingPayment.download(data.id,cabinet?.id||0, data.template),
         onSuccess: () => {
           toast.success(tInvoicing('payment.action_download_success'));
           setDownloadDialog(false);

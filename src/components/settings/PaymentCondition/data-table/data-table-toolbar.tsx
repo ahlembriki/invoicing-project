@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { DataTableViewOptions } from './data-table-view-options';
 import { usePaymentConditionActions } from './ActionsContext';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -15,6 +18,7 @@ interface DataTableToolbarProps<TData> {
 export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>) {
   const { t: tCommon } = useTranslation('common');
   const { t: tSettings } = useTranslation('settings');
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.PAYMENT_CONDITION_CREATE]);
 
   const { setPage, searchTerm, setSearchTerm, openCreateDialog } = usePaymentConditionActions();
   return (
@@ -38,7 +42,13 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
           </Button>
         )}
       </div>
-      <Button variant="default" onClick={() => openCreateDialog()} className="h-8 px-2 lg:px-3">
+      <Button variant="default" onClick={() =>{
+        if (!hasCreatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
+        openCreateDialog()}}
+       className="h-8 px-2 lg:px-3">
         <Plus className="mr-2 h-4 w-4" />
         {tSettings('payment_condition.add_button_label')}
       </Button>

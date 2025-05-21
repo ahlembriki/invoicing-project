@@ -4,11 +4,14 @@ import { Cross2Icon } from '@radix-ui/react-icons';
 import { useActivityActions } from './ActionDialogContext';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 export function DataTableToolbar() {
   const { t: tCommon } = useTranslation('common');
   const { t: tSettings } = useTranslation('settings');
-
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.ACTIVITY_CREATE]);
   const { page, size, searchTerm, setPage, setSize, setSearchTerm, openCreateDialog } =
     useActivityActions();
   return (
@@ -36,7 +39,14 @@ export function DataTableToolbar() {
           </Button>
         )}
       </div>
-      <Button variant="default" onClick={() => openCreateDialog()} className="h-8 px-2 lg:px-3">
+      <Button variant="default" onClick={() => {
+         if (!hasCreatePermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
+        openCreateDialog()
+      }}
+       className="h-8 px-2 lg:px-3">
         <Plus className="mr-2 h-4 w-4" />
         {tSettings('activity.add_button_label')}
       </Button>

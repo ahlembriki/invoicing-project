@@ -40,8 +40,12 @@ const findPaginatedRawFunction = async ({
   return response.data;
 };
 
-const find = async (): Promise<Log[]> => {
-  const response = await axios.get('admin/logger/all?join=user');
+const find = async (userId?:number): Promise<Log[]> => {
+  let request = 'admin/logger/all?join=user'
+  if(userId){
+    request+=`&filter=userId||$eq||${userId}`
+  }
+  const response = await axios.get(request);
   return response.data;
 };
 

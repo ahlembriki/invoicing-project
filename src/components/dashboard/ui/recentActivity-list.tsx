@@ -58,14 +58,14 @@ export const RecentActivitiesList: React.FC<RecentActivitiesListProps> = ({
     };
 
     const renderRecentActivityRow = (item: any, index: number) => {
-        const rowBaseStyle = `flex items-center h-fit p-2 border-b text-sm transition rounded-md
+        const rowBaseStyle = `flex items-center h-fit p-2 text-sm transition rounded-md
         transition-colors  dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-700 
         `;
 
         const handleActivityClick=(index:number)=>{
-            recentActivitiesFilter==='quotations' &&  router.push(`/${use}/quotation/`+ index.toString());
-            recentActivitiesFilter==='invoices' &&  router.push(`/${use}/invoice/` + index.toString());
-            recentActivitiesFilter==='payments' &&  router.push(`/${use}/payment/`+ index.toString());
+            recentActivitiesFilter==='quotations' &&  router.push(`/${use}/quotation/${index}/view`);
+            recentActivitiesFilter==='invoices' &&  router.push(`/${use}/invoice/${index}/view`);
+            recentActivitiesFilter==='payments' &&  router.push(`/${use}/payment/${index}/view`);
         }
     
         switch (recentActivitiesFilter) {
@@ -147,10 +147,9 @@ export const RecentActivitiesList: React.FC<RecentActivitiesListProps> = ({
       {recentActivities && recentActivities.length > 0 ? (
         recentActivities.map((item: any) => renderRecentActivityRow(item, item.id))
       ) : (
-        <div>
+        <div className="text-center text-sm text-muted-foreground py-4">
         {tInvoicing('no_data_found')}
-
-        </div>
+      </div>
       )}
     </div>
   </CardContent>

@@ -19,6 +19,7 @@ import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { useInvoiceManager } from '../hooks/useInvoiceManager';
 import { AddressDetails } from '@/components/invoicing-commons/AddressDetails';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface InvoiceGeneralInformationProps {
   className?: string;
@@ -44,13 +45,24 @@ export const InvoiceGeneralInformation = ({
   const mainInterlocutor = invoiceManager.firm?.interlocutorsToFirm?.find((entry) => entry?.isMain);
 
   return (
-    <div className={cn(className)}>
-      <div className="flex gap-4 pb-5 border-b">
-        <div className="w-full">
+    <div className="border-b">
+    <Card className={cn('w-full border-0 shadow-none', className)}>
+      <CardHeader>
+        <CardTitle>
+          {tInvoicing('common.general_information')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+
+      <div className="flex gap-4 mt-1">
+        
+        {/* Date */}
+        <div className="w-full  ">
+
           <Label>{tInvoicing('invoice.attributes.date')} (*)</Label>
           {edit ? (
             <DatePicker
-              className="w-full mt-2"
+              className="w-full m-1"
               value={invoiceManager?.date || new Date()}
               onChange={(value: Date) => {
                 invoiceManager.set('date', value);
@@ -65,7 +77,7 @@ export const InvoiceGeneralInformation = ({
           <Label>{tInvoicing('invoice.attributes.due_date')} (*)</Label>
           {edit ? (
             <DatePicker
-              className="w-full mt-2"
+              className="w-full m-1"
               value={invoiceManager?.dueDate || undefined}
               onChange={(value: Date) => {
                 invoiceManager.set('dueDate', value);
@@ -73,17 +85,17 @@ export const InvoiceGeneralInformation = ({
               isPending={loading}
             />
           ) : (
-            <UneditableCalendarDayPicker value={invoiceManager?.date} />
+            <UneditableCalendarDayPicker value={invoiceManager?.dueDate} />
           )}
         </div>
       </div>
 
-      <div className="flex gap-4 pb-5 border-b mt-5">
+      <div className="flex gap-4 mt-1">
         <div className="w-4/6">
           <Label>{tInvoicing('invoice.attributes.object')} (*)</Label>
           {edit ? (
             <Input
-              className="mt-1"
+              className="m-1"
               placeholder="Ex. Facture pour le 1er trimestre 2024"
               value={invoiceManager.object || ''}
               onChange={(e) => {
@@ -98,6 +110,7 @@ export const InvoiceGeneralInformation = ({
         <div className="w-2/6">
           <Label>{tInvoicing('invoice.singular')} N°</Label>
           <SequenceInput
+          className='m-1'
             prefix={invoiceManager.sequentialNumber?.prefix}
             dateFormat={invoiceManager.sequentialNumber?.dynamicSequence}
             value={invoiceManager.sequentialNumber?.next}
@@ -106,7 +119,7 @@ export const InvoiceGeneralInformation = ({
         </div>
       </div>
       <div>
-        <div className="flex gap-4 pb-5 border-b mt-5">
+      <div className="flex gap-4 mt-1 border-b">
           <div className="flex flex-col gap-4 w-1/2">
             <div>
               <Label>{tInvoicing('invoice.attributes.firm')} (*)</Label>
@@ -142,7 +155,7 @@ export const InvoiceGeneralInformation = ({
             {/* Shortcut to access firm form */}
             {edit && (
               <Label
-                className="mx-1 underline cursor-pointer"
+                className="m-3 underline cursor-pointer"
                 onClick={() => router.push('/contacts/new-firm')}>
                 {tInvoicing('common.firm_not_there')}
               </Label>
@@ -182,7 +195,7 @@ export const InvoiceGeneralInformation = ({
                   <div>
                     {invoiceManager?.interlocutor?.name} {invoiceManager.interlocutor?.surname}
                     {invoiceManager?.interlocutor?.id == mainInterlocutor?.interlocutor?.id && (
-                      <span className="font-bold mx-1"> ({tCommon('words.main_m')})</span>
+                      <span className="font-bold m-1"> ({tCommon('words.main_m')})</span>
                     )}
                   </div>
                 }
@@ -194,7 +207,7 @@ export const InvoiceGeneralInformation = ({
           (isInvoicingAddressHidden && isDeliveryAddressHidden) ||
           invoiceManager.firm?.id == undefined
         ) && (
-            <div className="flex gap-4 pb-5 border-b mt-5">
+          <div className="flex gap-4  m-2">
               {!isInvoicingAddressHidden && (
                 <div className="w-1/2">
                   <AddressDetails
@@ -216,6 +229,9 @@ export const InvoiceGeneralInformation = ({
             </div>
           )}
       </div>
+      </CardContent>
+      </Card>
     </div>
+
   );
 };

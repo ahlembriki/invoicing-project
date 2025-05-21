@@ -12,7 +12,9 @@
       "event": "Événement",
       "context": "Contexte",
       "logged_at": "Horodaté à",
-      "id": "ID"
+      "id": "ID",
+      "lastactivities": "Activités"
+
     }
   },
   "event_context": {
@@ -30,49 +32,108 @@
     "user_created": "Utilisateur Créé",
     "user_updated": "Utilisateur Mis à Jour",
     "user_deleted": "Utilisateur Supprimé",
+    "user_activated": "Utilisateur Activé",
+    "user_deactivated": "Utilisateur Désactivé",
 
     "role_created": "Rôle Créé",
     "role_updated": "Rôle Mis à Jour",
     "role_deleted": "Rôle Supprimé",
+    "role_duplicated": "Rôle Dupliqué",
 
-    "firm_created": "Entreprise Crée",
+    "firm_created": "Entreprise Créée",
     "firm_updated": "Entreprise Mise à Jour",
     "firm_deleted": "Entreprise Supprimée",
 
     "interlocutor_created": "Interlocuteur Créé",
     "interlocutor_updated": "Interlocuteur Mis à Jour",
     "interlocutor_deleted": "Interlocuteur Supprimé",
-    "interlocutor_promoted": "Interlocuteur Promoué",
+    "interlocutor_promoted": "Interlocuteur Promu",
+    "interlocutor_associated": "Interlocuteur Associé",
+    "interlocutor_unassociated": "Interlocuteur Dissocié",
 
-    "quotation_created": "Devis Créé",
-    "quotation_updated": "Devis Mis à Jour",
-    "quotation_deleted": "Devis Supprimé",
-    "quotation_printed": "Devis Imprimé",
-    "quotation_invoiced_marked": "Devis Facturé Marqué",
-    "quotation_invoiced": "Devis Facturé",
-    "quotation_duplicated": "Devis Dupliqué",
+    "buying_quotation_created": "Devis d'Achat Créé",
+    "buying_quotation_updated": "Devis d'Achat Mis à Jour",
+    "buying_quotation_deleted": "Devis d'Achat Supprimé",
+    "buying_quotation_printed": "Devis d'Achat Imprimé",
+    "buying_quotation_invoiced_marked": "Devis d'Achat Marqué Facturé",
+    "buying_quotation_invoiced": "Devis d'Achat Facturé",
+    "buying_quotation_duplicated": "Devis d'Achat Dupliqué",
 
-    "invoice_created": "Facture Créée",
-    "invoice_updated": "Facture Mise à Jour",
-    "invoice_deleted": "Facture Supprimée",
-    "invoice_duplicated": "Facture Dupliquée",
+    "buying_invoice_created": "Facture d'Achat Créée",
+    "buying_invoice_updated": "Facture d'Achat Mise à Jour",
+    "buying_invoice_deleted": "Facture d'Achat Supprimée",
+    "buying_invoice_duplicated": "Facture d'Achat Dupliquée",
+    "buying_invoice_printed": "Facture d'Achat Imprimée",
 
-    "payment_created": "Paiement Créé",
-    "payment_updated": "Paiement Mis à Jour",
-    "payment_deleted": "Paiement Supprimé",
+    "buying_payment_created": "Paiement d'Achat Créé",
+    "buying_payment_updated": "Paiement d'Achat Mis à Jour",
+    "buying_payment_deleted": "Paiement d'Achat Supprimé",
+    "buying_payment_printed": "Paiement d'Achat Imprimé",
 
-    "activity_created": "Activité Crée",
+    "selling_quotation_created": "Devis de Vente Créé",
+    "selling_quotation_updated": "Devis de Vente Mis à Jour",
+    "selling_quotation_deleted": "Devis de Vente Supprimé",
+    "selling_quotation_printed": "Devis de Vente Imprimé",
+    "selling_quotation_invoiced_marked": "Devis de Vente Marqué Facturé",
+    "selling_quotation_invoiced": "Devis de Vente Facturé",
+    "selling_quotation_duplicated": "Devis de Vente Dupliqué",
+
+    "selling_invoice_created": "Facture de Vente Créée",
+    "selling_invoice_updated": "Facture de Vente Mise à Jour",
+    "selling_invoice_deleted": "Facture de Vente Supprimée",
+    "selling_invoice_duplicated": "Facture de Vente Dupliquée",
+    "selling_invoice_printed": "Facture de Vente Imprimée",
+
+    "selling_payment_created": "Paiement de Vente Créé",
+    "selling_payment_updated": "Paiement de Vente Mis à Jour",
+    "selling_payment_deleted": "Paiement de Vente Supprimé",
+    "selling_payment_printed": "Paiement de Vente Imprimé",
+
+    "activity_created": "Activité Créée",
     "activity_updated": "Activité Mise à Jour",
-    "activity_deleted": "Activité Supprimée"
+    "activity_deleted": "Activité Supprimée",
+
+    "bank_account_created": "Compte Bancaire Créé",
+    "bank_account_updated": "Compte Bancaire Mis à Jour",
+    "bank_account_deleted": "Compte Bancaire Supprimé",
+
+    "firm_bank_account_created": "Compte Bancaire d'Entreprise Créé",
+    "firm_bank_account_updated": "Compte Bancaire d'Entreprise Mis à Jour",
+    "firm_bank_account_deleted": "Compte Bancaire d'Entreprise Supprimé",
+
+    "default_condition_created": "Condition par Défaut Créée",
+    "default_condition_updated": "Condition par Défaut Mise à Jour",
+    "default_condition_deleted": "Condition par Défaut Supprimée",
+    "default_conditions_updated": "Conditions par Défaut Mises à Jour",
+
+    "payment_condition_created": "Condition de Paiement Créée",
+    "payment_condition_updated": "Condition de Paiement Mise à Jour",
+    "payment_condition_deleted": "Condition de Paiement Supprimée",
+
+    "tax_withholding_created": "Retenue d'Impôt Créée",
+    "tax_withholding_updated": "Retenue d'Impôt Mise à Jour",
+    "tax_withholding_deleted": "Retenue d'Impôt Supprimée",
+
+    "tax_created": "Taxe Créée",
+    "tax_updated": "Taxe Mise à Jour",
+    "tax_deleted": "Taxe Supprimée"
   },
   "events": {
+    
     "user_created": "Un nouvel enregistrement d'utilisateur <strong>{{user_name}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "user_updated": "L'utilisateur <strong>{{user_name}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "user_deleted": "L'utilisateur <strong>{{user_name}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "user_activated": "L'utilisateur <strong>{{user_name}}</strong> a été activé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "user_deactivated": "L'utilisateur <strong>{{user_name}}</strong> a été désactivé avec succès par l'utilisateur <strong>{{username}}</strong>.",
 
+    "activity_created": "Un nouveau enregistrement d'activité <strong>{{activity_label}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "activity_updated": "L'activité <strong>{{activity_label}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "activity_deleted": "L'activité <strong>{{activity_label}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+ 
     "role_created": "Un nouvel enregistrement de rôle <strong>{{role_label}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "role_updated": "Le rôle <strong>{{role_label}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "role_deleted": "Le rôle <strong>{{role_label}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "role_duplicated": "Le rôle <strong>{{role_label}}</strong> a été dupliqué en <strong>{{duplicate_label}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
 
     "firm_created": "Un nouvel enregistrement d'entreprise <strong>{{firm_name}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "firm_updated": "L'entreprise <strong>{{firm_name}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
@@ -82,26 +143,71 @@
     "interlocutor_updated": "L'interlocuteur <strong>{{interlocutor_name}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "interlocutor_deleted": "L'interlocuteur <strong>{{interlocutor_name}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
     "interlocutor_promoted": "<strong>{{promoted}}</strong> a été promu interlocuteur principal dans <strong>{{firm_name}}</strong>, remplaçant <strong>{{demoted}}</strong>, par l'utilisateur <strong>{{username}}</strong>.",
+    "interlocutor_associated": "L'interlocuteur <strong>{{interlocutor}}</strong> a été associé à l'entreprise <strong>{{firm_name}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "interlocutor_unassociated": "L'interlocuteur <strong>{{interlocutor}}</strong> a été dissocié de l'entreprise <strong>{{firm_name}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    
+    "buying_quotation_created": "Un nouvel enregistrement de devis d'achat <strong>{{quotation_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_updated": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été mis à jour par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_deleted": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été supprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_printed": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_invoiced_marked": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été marqué comme facturé par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_invoiced": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été facturé sous la facture <strong>{{invoice_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_quotation_duplicated": "Le devis d'achat <strong>{{quotation_seq}}</strong> a été dupliqué en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
 
-    "quotation_created": "Un nouvel enregistrement de devis <strong>{{quotation_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_updated": "Le devis <strong>{{quotation_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_deleted": "Le devis <strong>{{quotation_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_printed": "Le devis <strong>{{quotation_seq}}</strong> a été imprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_invoiced_marked": "Le devis <strong>{{quotation_seq}}</strong> a été marqué comme facturé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_invoiced": "Le devis <strong>{{quotation_seq}}</strong> a été facturé avec succès sous la facture <strong>{{invoice_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
-    "quotation_duplicated": "Le devis <strong>{{quotation_seq}}</strong> a été dupliqué avec succès en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_invoice_created": "Un nouvel enregistrement de facture d'achat <strong>{{invoice_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_invoice_updated": "La facture d'achat <strong>{{invoice_seq}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_invoice_deleted": "La facture d'achat <strong>{{invoice_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_invoice_duplicated": "La facture d'achat <strong>{{invoice_seq}}</strong> a été dupliqué avec succès en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_invoice_printed":"La facture d'achat <strong>{{invoice_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
 
-    "invoice_created": "Un nouvel enregistrement de facture <strong>{{invoice_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "invoice_updated": "La facture <strong>{{invoice_seq}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "invoice_deleted": "La facture <strong>{{invoice_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "invoice_duplicated": "La facture <strong>{{invoice_seq}}</strong> a été dupliqué avec succès en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_payment_created": "Un nouvel enregistrement de paiement d'achat <strong>{{payment_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_payment_updated": "Le paiement d'achat <strong>{{payment_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_payment_deleted": "Le paiement d'achat <strong>{{payment_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "buying_payment_printed":"Le paiement d'achat <strong>{{payment_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
 
-    "payment_created": "Un nouveau paiement <strong>{{payment_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "payment_updated": "Le paiement <strong>{{payment_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "payment_deleted": "Le paiement <strong>{{payment_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+ 
+    "selling_quotation_created": "Un nouvel enregistrement de devis de vente <strong>{{quotation_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_updated": "Le devis de vente <strong>{{quotation_seq}}</strong> a été mis à jour par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_deleted": "Le devis de vente <strong>{{quotation_seq}}</strong> a été supprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_printed": "Le devis de vente <strong>{{quotation_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_invoiced_marked": "Le devis de vente <strong>{{quotation_seq}}</strong> a été marqué comme facturé par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_invoiced": "Le devis de vente <strong>{{quotation_seq}}</strong> a été facturé sous la facture <strong>{{invoice_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_quotation_duplicated": "Le devis de vente <strong>{{quotation_seq}}</strong> a été dupliqué en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
 
-    "activity_created": "Un nouveau enregistrement d'activité <strong>{{activity_label}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "activity_updated": "L'activité <strong>{{activity_label}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
-    "activity_deleted": "L'activité <strong>{{activity_label}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>."
+    "selling_invoice_created": "Un nouvel enregistrement de facture de vente <strong>{{invoice_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_invoice_updated": "La facture de vente <strong>{{invoice_seq}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_invoice_deleted": "La facture de vente <strong>{{invoice_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_invoice_duplicated": "La facture de vente <strong>{{invoice_seq}}</strong> a été dupliqué avec succès en <strong>{{duplicate_seq}}</strong> par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_invoice_printed":"La facture de vente <strong>{{invoice_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+
+    "selling_payment_created": "Un nouvel enregistrement de paiement de vente <strong>{{payment_seq}}</strong> a été créé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_payment_updated": "Le paiement de vente <strong>{{payment_seq}}</strong> a été mis à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_payment_deleted": "Le paiement de vente <strong>{{payment_seq}}</strong> a été supprimé avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "selling_payment_printed":"Le paiement de vente <strong>{{payment_seq}}</strong> a été imprimé par l'utilisateur <strong>{{username}}</strong>.",
+
+    "bank_account_created": "Un nouvel enregistrement de compte Bancaire <strong>{{rib}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "bank_account_updated": "Le compte Bancaire <strong>{{rib}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "bank_account_deleted": "Le compte Bancaire <strong>{{rib}}</strong> a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+
+    "firm_bank_account_created": "Un nouvel enregistrement de compte Bancaire d'entreprise <strong>{{rib}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "firm_bank_account_updated": "Le compte Bancaire d'entreprise <strong>{{rib}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "firm_bank_account_deleted": "Le compte Bancaire d'entreprise <strong>{{rib}}</strong> a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+ 
+    "default_condition_created": "Un nouvel enregistrement de  condition par défaut a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "default_condition_updated": "La condition par défaut a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "default_condition_deleted": "La condition par défaut a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "default_conditions_updated": "Les conditions par défaut ont été mises à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+
+    "payment_condition_created": "Un nouvel enregistrement de  condition de paiement <strong>{{label}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "payment_condition_updated": "La condition de paiement <strong>{{label}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "payment_condition_deleted": "La condition de paiement <strong>{{label}}</strong> a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+
+    "tax_withholding_created": "Un nouvel enregistrement de  retenue a la source <strong>{{label}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "tax_withholding_updated": "La retenue a la source <strong>{{label}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "tax_withholding_deleted": "La retenue a la source <strong>{{label}}</strong> a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+
+    "tax_created": "Un nouvel enregistrement de  taxe <strong>{{label}}</strong> a été créée avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "tax_updated": "La taxe <strong>{{label}}</strong> a été mise à jour avec succès par l'utilisateur <strong>{{username}}</strong>.",
+    "tax_deleted": "La taxe <strong>{{label}}</strong> a été supprimée avec succès par l'utilisateur <strong>{{username}}</strong>."
   }
 }

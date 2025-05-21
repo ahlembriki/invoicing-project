@@ -241,6 +241,14 @@
     "delete_interlocutor": {
       "value": "Supprimer un interlocuteur",
       "description": "Permission de supprimer un interlocuteur"
+    },
+    "associate_interlocutor": {
+      "value": "Associer un interlocuteur",
+      "description": "Permission d'associer un interlocuteur à une entreprise"
+    },
+    "unassociate_interlocutor": {
+      "value": "Dissocier un interlocuteur",
+      "description": "Permission de dissocier un interlocuteur d'une entreprise"
     }
   },
   "selling_quotation": {
@@ -298,6 +306,107 @@
     "delete_selling_payment": {
       "value": "Supprimer un paiement de vente",
       "description": "Permission de supprimer un paiement de vente"
+    }
+  },
+  "buying_quotation": {
+    "singular": "Devis d'achat",
+    "create_buying_quotation": {
+      "value": "Créer un devis d'achat",
+      "description": "Permission de créer un devis d'achat"
+    },
+    "read_buying_quotation": {
+      "value": "Lire un devis d'achat",
+      "description": "Permission de voir les détails d'un devis d'achat"
+    },
+    "update_buying_quotation": {
+      "value": "Mettre à jour un devis d'achat",
+      "description": "Permission de mettre à jour un devis d'achat"
+    },
+    "delete_buying_quotation": {
+      "value": "Supprimer un devis d'achat",
+      "description": "Permission de supprimer un devis d'achat"
+    }
+  },
+  "buying_invoice": {
+    "singular": "Facture d'achat",
+    "create_buying_invoice": {
+      "value": "Créer une facture d'achat",
+      "description": "Permission de créer une facture d'achat"
+    },
+    "read_buying_invoice": {
+      "value": "Lire une facture d'achat",
+      "description": "Permission de voir les détails d'une facture d'achat"
+    },
+    "update_buying_invoice": {
+      "value": "Mettre à jour une facture d'achat",
+      "description": "Permission de mettre à jour une facture d'achat"
+    },
+    "delete_buying_invoice": {
+      "value": "Supprimer une facture d'achat",
+      "description": "Permission de supprimer une facture d'achat"
+    }
+  },
+  "buying_payment": {
+    "singular": "Paiement d'achat",
+    "create_buying_payment": {
+      "value": "Créer un paiement d'achat",
+      "description": "Permission de créer un paiement d'achat"
+    },
+    "read_buying_payment": {
+      "value": "Lire un paiement d'achat",
+      "description": "Permission de voir les détails d'un paiement d'achat"
+    },
+    "update_buying_payment": {
+      "value": "Mettre à jour un paiement d'achat",
+      "description": "Permission de mettre à jour un paiement d'achat"
+    },
+    "delete_buying_payment": {
+      "value": "Supprimer un paiement d'achat",
+      "description": "Permission de supprimer un paiement d'achat"
+    }
+  },
+  "firm_bank_account": {
+    "singular": "Compte bancaire d'entreprise",
+    "create_firm_bank_account": {
+      "value": "Créer un compte bancaire d'entreprise",
+      "description": "Permission de créer un compte bancaire d'entreprise"
+    },
+    "read_firm_bank_account": {
+      "value": "Lire un compte bancaire d'entreprise",
+      "description": "Permission de voir les détails d'un compte bancaire d'entreprise"
+    },
+    "update_firm_bank_account": {
+      "value": "Mettre à jour un compte bancaire d'entreprise",
+      "description": "Permission de mettre à jour un compte bancaire d'entreprise"
+    },
+    "delete_firm_bank_account": {
+      "value": "Supprimer un compte bancaire d'entreprise",
+      "description": "Permission de supprimer un compte bancaire d'entreprise"
+    }
+  },
+  "cabinet": {
+    "singular": "Cabinet",
+    "read_cabinet": {
+      "value": "Lire le cabinet",
+      "description": "Permission de voir les détails du cabinet"
+    },
+    "update_cabinet": {
+      "value": "Mettre à jour le cabinet",
+      "description": "Permission de mettre à jour le cabinet"
+    }
+  },
+  "stats": {
+    "singular": "Statistiques",
+    "read_stats": {
+      "value": "Lire les statistiques",
+      "description": "Permission de voir les statistiques"
+    }
+  },
+  "loggs": {
+    "singular": "Journal",
+    "read_loggs": {
+      "value": "Lire les journaux",
+      "description": "Permission de consulter les journaux d'activité"
     }
   }
 }

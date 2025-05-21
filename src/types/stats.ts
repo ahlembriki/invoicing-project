@@ -11,6 +11,7 @@ export interface GetGlobalStatsDto {
     topClientNb?: number;
     topSupplierNb?: number;
     cabinetCurrency?: string;
+    firmId?:number
 
   }
   
@@ -98,6 +99,99 @@ export interface GetGlobalStatsDto {
     };
   }
   
+  export interface ClientStats {
+    financialMetrics: {
+      totalIncome: number;
+      totalDiscount: number;
+      totalTax: number;
+      totalWithholding: number;
+      averageBasket: number;
+      overduePayments: number;
+      receivableAmount: number;  
+
+    };
+    processMetrics: {
+      quotationToInvoice: number;
+      quotationAcceptance: number;
+      quotationRejection: number;
+      quotationToInvoiceTime: number;
+      invoiceToPaymentTime: number;
+    };
+    statusStatistics: {
+      quotations: StatusStatsDto[];
+      invoices: StatusStatsDto[];
+    };
+    recentActivities: {
+      quotations:SellingQuotation[] | BuyingQuotation[];
+      invoices: SellingInvoice[] | BuyingInvoice[];
+      payments: SellingPayment[] | BuyingPayment[];
+    };
+    countTrends: {
+      quotations:{date:string;count:number;}[] ;
+      invoices: {date:string;count:number;}[] ;
+      payments:{date:string;count:number;}[] ;
+    };
+    salesMonthlyFlux: MonthlyFlux[];
+    purchasesMonthlyFlux: MonthlyFlux[];
+  }
+
+
+
+  export interface SupplierStats{
+    financialMetrics: {
+      totalExpenses: number;
+      totalDiscount: number;
+      totalTax: number;
+      totalWithholding: number;
+      averageOrderValue: number;
+      overduePayments: number;
+      payableAmount: number;
+
+    };
+    processMetrics: {
+      quotationToInvoice:number;
+      quotationToInvoiceTime: number;
+      invoiceToPaymentTime: number; 
+  
+    };
+    statusStatistics: {
+      quotations: StatusStatsDto[];
+      invoices: StatusStatsDto[];
+    };
+    recentActivities: {
+      quotations:SellingQuotation[] | BuyingQuotation[];
+      invoices: SellingInvoice[] | BuyingInvoice[];
+      payments: SellingPayment[] | BuyingPayment[];
+    };
+    countTrends: {
+      quotations:{date:string;count:number;}[];
+      invoices: {date:string;count:number;}[];
+      payments:{date:string;count:number;}[];
+    };
+    salesMonthlyFlux: MonthlyFlux[];
+    purchasesMonthlyFlux: MonthlyFlux[];
+  }
+  
+  export class UserStats {
+    relatedQuotations?:number;
+    relatedInvoices?:number;
+    relatedPayments?:number;
+  
+    totalActions?:number;
+    monthlyActions?:number;
+    weeklyActions?:number;
+    peakHours?:{hour:string,count:number}[];
+  
+    totalSystemActions?:number;
+  
+    firmActions?:number;
+    interlocutorActions?:number;
+    sellingActions?:number;
+    buyingActions?:number;
+    systemActions?:number;
+    adminstrativeActions?:number;
+  
+  }
   interface TopEntity {
     id: number;
     name: string;

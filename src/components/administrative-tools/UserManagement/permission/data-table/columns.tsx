@@ -5,7 +5,8 @@ import { getPermissionTranslation } from '../utils/getPermissionTranslation';
 
 export const getPermissionColumns = (
   t: Function,
-  tPermission: Function
+  tPermission: Function,
+  forUser?:boolean
 ): ColumnDef<Permission>[] => {
   const translationNamespace = 'settings';
   const translate = (value: string, namespace: string = '') => {
@@ -20,6 +21,7 @@ export const getPermissionColumns = (
           column={column}
           title={translate('permissions.attributes.label')}
           attribute="label"
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => {
@@ -35,6 +37,7 @@ export const getPermissionColumns = (
           column={column}
           title={translate('permissions.attributes.description')}
           attribute="description"
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => (

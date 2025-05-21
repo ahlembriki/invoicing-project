@@ -14,6 +14,9 @@ import { usePaymentConditionActions } from './ActionsContext';
 import { usePaymentConditionManager } from '../hooks/usePaymentConditionManager';
 import { PaymentCondition } from '@/types';
 import { Settings2, Trash2 } from 'lucide-react';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
   row: Row<PaymentCondition>;
@@ -24,6 +27,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { t: tCommon } = useTranslation('common');
   const paymentConditionManager = usePaymentConditionManager();
   const { openUpdateDialog, openDeleteDialog } = usePaymentConditionActions();
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.PAYMENT_CONDITION_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.PAYMENT_CONDITION_DELETE]);
 
   return (
     <DropdownMenu>
@@ -35,15 +40,25 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <DropdownMenuContent align="center" className="w-[160px]">
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {/* Modify */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasModifyPermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             paymentConditionManager.setPaymentCondition(condition);
             openUpdateDialog();
           }}>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+        {/* Delete */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             paymentConditionManager.setPaymentCondition(condition);
             openDeleteDialog();
           }}>

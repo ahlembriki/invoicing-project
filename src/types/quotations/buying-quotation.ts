@@ -4,6 +4,7 @@ import { Cabinet } from '../cabinet';
 import { Currency } from '../currency';
 import { DISCOUNT_TYPE } from '../enums/discount-types';
 import { Firm } from '../firm';
+import { FirmBankAccount } from '../firm-bank-account';
 import { Interlocutor } from '../interlocutor';
 import { BuyingInvoice } from '../invoices/buying-invoice';
 import { PagedResponse } from '../response';
@@ -90,7 +91,7 @@ export interface BuyingQuotation extends DatabaseEntity {
   currencyId?: number | null;
   currency?: Currency;
   bankAccountId?: number | null;
-  bankAccount?: BankAccount;
+  bankAccount?: FirmBankAccount;
   firmId?: number;
   firm?: Firm;
   cabinet?: Cabinet;

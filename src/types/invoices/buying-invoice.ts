@@ -3,6 +3,7 @@ import { Cabinet } from '../cabinet';
 import { Currency } from '../currency';
 import { DISCOUNT_TYPE } from '../enums/discount-types';
 import { Firm } from '../firm';
+import { FirmBankAccount } from '../firm-bank-account';
 import { Interlocutor } from '../interlocutor';
 import { BuyingPaymentInvoiceEntry } from '../payments/buying-payment';
 import { BuyingQuotation } from '../quotations/buying-quotation';
@@ -80,7 +81,7 @@ export interface BuyingInvoiceUpload extends DatabaseEntity {
 }
 
 export interface BuyingInvoice extends DatabaseEntity {
-  totalRetained: string | undefined;
+  totalRetained?: string | undefined;
   id?: number;
   sequential?: string;
   object?: string;
@@ -97,7 +98,7 @@ export interface BuyingInvoice extends DatabaseEntity {
   currencyId?: number;
   currency?: Currency;
   bankAccountId?: number;
-  bankAccount?: Currency;
+  bankAccount?: FirmBankAccount;
   firmId?: number;
   firm?: Firm;
   cabinet?: Cabinet;

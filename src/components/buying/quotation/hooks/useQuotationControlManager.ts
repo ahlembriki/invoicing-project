@@ -1,9 +1,12 @@
+import { FirmBankAccount } from '@/types/firm-bank-account';
 import { create } from 'zustand';
 
 export type QuotationControlManager = {
   isBankAccountDetailsHidden: boolean;
   isGeneralConditionsHidden: boolean;
   isArticleDescriptionHidden: boolean;
+  bankAccount: FirmBankAccount | undefined;
+  
   toggle: (field: keyof QuotationControlManager) => void;
   set: (field: keyof QuotationControlManager, value: boolean) => void;
   setControls: (
@@ -20,6 +23,7 @@ export const useQuotationControlManager = create<QuotationControlManager>()((set
   isBankAccountDetailsHidden: false,
   isGeneralConditionsHidden: false,
   isArticleDescriptionHidden: false,
+  bankAccount: undefined,
   toggle: (field: keyof QuotationControlManager) =>
     set((state) => ({ ...state, [field]: !state[field] })),
   set: (field: keyof QuotationControlManager, value: boolean) =>
@@ -34,6 +38,8 @@ export const useQuotationControlManager = create<QuotationControlManager>()((set
     set({
       isBankAccountDetailsHidden: false,
       isGeneralConditionsHidden: false,
-      isArticleDescriptionHidden: false
+      isArticleDescriptionHidden: false,
+      bankAccount: undefined,
+
     })
 }));

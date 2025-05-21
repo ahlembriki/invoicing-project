@@ -15,6 +15,10 @@ import { useTranslation } from 'react-i18next';
 import { useInterlocutorManager } from '../hooks/useInterlocutorManager';
 import { useInterlocutorActions } from './ActionsContext';
 import { ArrowUp, Settings2, Telescope, Trash2, Unlink } from 'lucide-react';
+import useInterlocutor from '@/hooks/content/useInterlocutor';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
   row: Row<Interlocutor>;
@@ -36,6 +40,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     interlocutorManager.set('name', interlocutor.name);
     interlocutorManager.set('surname', interlocutor.surname);
   };
+  let interlocutorForfirms
+  if(interlocutor.id){
+     interlocutorForfirms = useInterlocutor(interlocutor.id)
+  }
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_UPDATE]);
+  const hasDeletePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_DELETE]);
+  const hasPromotePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_PROMOTE]);
+  const hasUnassociatePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_UNASSOCIATE]);
 
   return (
     <DropdownMenu>
@@ -47,12 +59,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       <DropdownMenuContent align="center" className="w-[160px]">
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push(`/contacts/interlocutor/${interlocutor.id}/overview`)}>
+        <DropdownMenuItem onClick={() => router.push(`/contacts/interlocutor/${interlocutor.id}/general-details`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {firmId && (
           <DropdownMenuItem
             onClick={() => {
+              if (!hasModifyPermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               interlocutorManager.setInterlocutor(interlocutor, firmId);
               openUpdateDialog?.();
             }}>
@@ -62,15 +78,24 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {firmId && !isMain && (
           <DropdownMenuItem
             onClick={() => {
+              if (!hasPromotePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               targetInterlocutor();
               openPromoteDialog?.();
             }}>
             <ArrowUp className="h-5 w-5 mr-2" /> {tCommon('commands.promote')}
           </DropdownMenuItem>
         )}
-        {firmId && !isMain && (
+        {firmId && !isMain &&  interlocutorForfirms?.interlocutor?.firmsToInterlocutor?.length!==
+        1&& (
           <DropdownMenuItem
             onClick={() => {
+              if (!hasUnassociatePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
               targetInterlocutor();
               openDisassociateDialog?.();
             }}>
@@ -82,6 +107,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {
+                if (!hasDeletePermission) {
+                  toast.error(tCommon('403.insufficient_permissions'));
+                  return;
+                }
                 targetInterlocutor();
                 openDeleteDialog?.();
               }}>

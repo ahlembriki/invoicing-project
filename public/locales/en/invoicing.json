@@ -1,6 +1,7 @@
 {
   "common": {
-    "firm_not_there": "Can't find what you're looking for? Add a firm from here."
+    "firm_not_there": "Can't find what you're looking for? Add a firm from here.",
+    "general_information":"Géneral Inormations"
   },
   "no_data_found":"No Data Found",
   "withholding": {
@@ -187,6 +188,9 @@
     "quotation_select_placeholder": "Choose a quotation",
     "bank_details": "Banking details",
     "no_bank_accounts": "No bank account found",
+    "no_bank_account_selected": "No bank account selected",
+    "no_tax_withholding_selected": "No tax withholding selected",
+
     "no_associated_quotation": "No associated quotation",
     "include_on_quotation": "Include on quotation",
     "extra_entries": "Additional entries",

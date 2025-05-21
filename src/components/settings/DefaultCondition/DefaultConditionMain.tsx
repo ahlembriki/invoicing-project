@@ -15,6 +15,9 @@ import { Spinner } from '@/components/common';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { useRouter } from 'next/router';
 import ContentSection from '@/components/common/ContentSection';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { has } from 'lodash';
 
 interface DefaultConditionMainProps {
   className?: string;
@@ -67,6 +70,8 @@ export const DefaultConditionMain: React.FC<DefaultConditionMainProps> = ({ clas
   const handleSubmitUpdate = () => {
     updateDefaultConditions(defaultConditionManager.defaultConditions);
   };
+  const hasModifyPermission = useHasPermissions([PERMISSIONS.DEFAULT_CONDITION_UPDATE]);
+  const hasCreatePermission = useHasPermissions([PERMISSIONS.DEFAULT_CONDITION_CREATE]);
 
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden', className)}>
@@ -125,7 +130,13 @@ export const DefaultConditionMain: React.FC<DefaultConditionMainProps> = ({ clas
           </div>
 
           <div className="flex justify-end mt-5">
-            <Button className="ml-3" onClick={handleSubmitUpdate}>
+            <Button className="ml-3" onClick={()=>{
+              if (!hasModifyPermission || !hasCreatePermission) {
+                toast.error(tCommon('403.insufficient_permissions'));
+                return;
+              }
+              handleSubmitUpdate()}
+              }>
               {tCommon('commands.save')}
               <Spinner className="ml-2" size={'small'} show={isUpdatePending} />
             </Button>

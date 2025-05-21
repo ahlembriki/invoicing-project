@@ -13,6 +13,8 @@ import { Package, ShoppingCart } from 'lucide-react';
 import { InvoiceEmbeddedMain as SellingInvoiceEmbeddedMain} from '@/components/selling/invoice/InvoiceEmbeddedMain';
 import { InvoiceEmbeddedMain as BuyingInvoiceEmbeddedMain} from '@/components/buying/invoice/InvoiceEmbeddedMain';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 
 export default function Page() {
@@ -57,55 +59,24 @@ export default function Page() {
   };
 
   return (
-  <InterlocutorDetails interlocutorId={id}>
-      <div className="flex-none">
-      <h3 className="text-2xl font-bold text-muted-foreground">{tInvoicing('invoice.singular')}</h3>
-      <p className="text-lg">{tInvoicing('invoice.card_description')}</p>
-    </div>
-    <Separator className="my-4 flex-none" />
-      <Accordion 
-        type="multiple"
-        value={openSections}
-        onValueChange={handleAccordionChange}
-        className={cn('mx-1 border-b')}
-      >
-          <AccordionItem value="selling">
-            <AccordionTrigger 
-              disabled={openSections.length > 0 && !openSections.includes('selling')}
-              className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-            >
-              <div className="flex gap-2 items-center">
-                <Label className="group-disabled:text-gray-400">
-                <div className='flex gap-2 items-center'><Package className="h-5 w-5" />{tContact("invoices.selling_invoices")}</div>
-                </Label>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="m-5">
-              <SellingInvoiceEmbeddedMain 
-                interlocutorId={parseInt(id)} 
-                routes={routes}
-              />
-            </AccordionContent>
-          </AccordionItem>
-       <AccordionItem value="buying">
-        <AccordionTrigger
-          disabled={openSections.length > 0 && !openSections.includes('buying')}
-          className="group [&[data-state=closed][disabled]]:opacity-50 [&[data-state=closed][disabled]]:cursor-not-allowed [&[data-state=closed]:not([disabled])]:hover:opacity-90 transition-opacity duration-200"
-        >
-          <div className="flex gap-2 items-center">
-            <Label className="group-disabled:text-gray-400">
-            <div className='flex gap-2 items-center'><ShoppingCart className="h-5 w-5" />{tContact("invoices.buying_invoices")}</div>
-            </Label>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="m-5">
-          <BuyingInvoiceEmbeddedMain 
-            interlocutorId={parseInt(id)} 
-            routes={routes}
-          />
-        </AccordionContent>
-      </AccordionItem>
-      </Accordion>
-    </InterlocutorDetails>
+     <InterlocutorDetails interlocutorId={id} active={openSections[0]}>
+          {(active) => (
+            <>
+
+              {active === 'client' && (
+                <ProtectedRoute requiredPermissions={[PERMISSIONS.SELLING_INVOICE_READ, PERMISSIONS.INTERLOCUTOR_READ]}>
+                  <SellingInvoiceEmbeddedMain interlocutorId={parseInt(id)} routes={routes} />
+                </ProtectedRoute>
+              )}
+              {active === 'supplier' && (
+                <ProtectedRoute requiredPermissions={[PERMISSIONS.BUYING_INVOICE_READ, PERMISSIONS.INTERLOCUTOR_READ]}>
+                  <BuyingInvoiceEmbeddedMain interlocutorId={parseInt(id)} routes={routes} />
+                </ProtectedRoute>
+              )}
+            </>
+          )}
+        </InterlocutorDetails>
+ 
+
   );
 }

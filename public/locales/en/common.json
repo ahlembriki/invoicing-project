@@ -4,6 +4,12 @@
     "note1": "Something is missing...",
     "note2": "Sorry, we can't find this page. You'll find plenty of things to explore on the homepage."
   },
+  "403": {
+  "go_back": "Go Back to Dashboard",
+  "note1": "Access denied...",
+  "note2": "Sorry, you don't have permission to view this page. Please contact an administrator if you think this is an error.",
+  "insufficient_permissions": "You do not have the necessary permissions to perform this action."
+  },
   "add_joints": "Add Attachments",
   "answer": {
     "yes": "Yes",
@@ -57,7 +63,11 @@
     "unpaid": "Unpaid",
     "expired": "Expired",
     "validate": "Validate",
-    "unassociate": "Unassociate"
+    "unassociate": "Unassociate",
+    "exit":"Exit",
+    "controls": "Controls",
+    "logout": "Logout"
+
   },
   "elements": "Elements",
   "files": {
@@ -76,7 +86,8 @@
     "max_one_per_upload_warning": "Cannot upload more than 1 file at a time",
     "max_file_warning": "Cannot upload more than {{count}} files",
     "file_rejected": "File {{name}} was rejected",
-    "failed_to_upload": "Failed to upload {{target}}"
+    "failed_to_upload": "Failed to upload {{target}}",
+    "chose_file":"Choose File"
   },
   "languages": {
     "word": "Language",
@@ -173,5 +184,16 @@
     "error": "An error occurred. Please try again.",
     "placeholder": "Type your question here...",
     "no_history": "No history found.",
-    "ConvoHistory": "Conversation History"  }
+    "ConvoHistory": "Conversation History"  },
+  "delete": {
+  "confirm_delete": "Are you sure you want to delete?",
+  "irreversible_action_warning": "This action is irreversible. All associated data will be permanently deleted.",
+  "password": "Password",
+  "error": {
+    "password_required": "Password is required",
+    "invalid_password": "Incorrect password"
+  },
+  "cancel": "Cancel"
+}
+
 }

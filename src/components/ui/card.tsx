@@ -4,22 +4,23 @@ import { cn } from '@/lib/utils';
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
-    const hasBackground = className?.includes('bg-');
+    const hasCustomBorder = className?.match(/\bborder(-\w+)?(-\w+)?\b/);
 
     return (
-    <div
-      ref={ref}
-      className={cn(
-        'rounded-lg border border-slate-200  text-slate-950 shadow-sm dark:border-slate-800 dark:text-slate-50',
-        'bg-white dark:bg-slate-950',
-        hasBackground ? '' : 'bg-white dark:bg-slate-950',
-        className
-      )}
-      {...props}
-    />
-  );
-}
+      <div
+        ref={ref}
+        className={cn(
+          'rounded-lg text-slate-950 shadow-sm dark:text-slate-50',
+          'bg-white dark:bg-slate-950',
+          hasCustomBorder ? '' : 'border border-slate-200 dark:border-slate-800',
+          className
+        )}
+        {...props}
+      />
+    );
+  }
 );
+
 Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(

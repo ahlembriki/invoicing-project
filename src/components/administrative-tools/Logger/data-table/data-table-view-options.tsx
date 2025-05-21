@@ -19,7 +19,7 @@ interface DataTableViewOptionsProps<TData> {
 
 export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps<TData>) {
   const { t: tCommon } = useTranslation('common');
-  const { t: tContacts } = useTranslation('contacts'); // Assuming your column translations are in 'contacts' namespace.
+  const { t: tLogger } = useTranslation('logger'); 
 
   return (
     <DropdownMenu>
@@ -38,7 +38,7 @@ export function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== 'undefined' && column.getCanHide())
           .map((column) => {
-            const translatedColumnTitle = tContacts(`firm.attributes.${column.id}`, {
+            const translatedColumnTitle = tLogger(`common.attributes.${column.id}`, {
               defaultValue: column.id
             });
 

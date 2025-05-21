@@ -15,6 +15,9 @@ import { Download, Settings2, Telescope, Trash2 } from 'lucide-react';
 import { usePaymentActions } from './ActionsContext';
 import { usePaymentManager } from '../hooks/usePaymentManager';
 import { Invoice } from '@/types/invoices/selling-invoice';
+import { useHasPermissions } from '@/hooks/other/useHasPermissions';
+import { PERMISSIONS } from '@/types/enums/permissions';
+import { toast } from 'sonner';
 
 interface DataTableRowActionsProps {
   row: Row<Invoice>;
@@ -31,6 +34,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     paymentManager.set('id', payment?.id);
   };
 
+    const hasModifyPermission = useHasPermissions([PERMISSIONS.SELLING_PAYMENT_UPDATE]);
+    const hasDeletePermission = useHasPermissions([PERMISSIONS.SELLING_PAYMENT_DELETE]);
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -42,7 +48,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuLabel className="text-center">{tCommon('commands.actions')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {/* Inspect */}
-        <DropdownMenuItem onClick={() => router.push('/selling/payment/' + payment.id)}>
+        <DropdownMenuItem onClick={() => router.push(`/selling/payment/${payment.id}/view`)}>
           <Telescope className="h-5 w-5 mr-2" /> {tCommon('commands.inspect')}
         </DropdownMenuItem>
         {/* Print */}
@@ -53,12 +59,23 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           }}>
           <Download className="h-5 w-5 mr-2" /> {tCommon('commands.download')}
         </DropdownMenuItem>
-
-        <DropdownMenuItem onClick={() => router.push('/selling/payment/' + payment.id)}>
+        {/* Modify */}
+        <DropdownMenuItem onClick={() => {
+           if (!hasModifyPermission) {
+            toast.error(tCommon('403.insufficient_permissions'));
+            return;
+          }
+          router.push(`/selling/payment/${payment.id}/edit`)}
+          }>
           <Settings2 className="h-5 w-5 mr-2" /> {tCommon('commands.modify')}
         </DropdownMenuItem>
+        {/* Delete */}
         <DropdownMenuItem
           onClick={() => {
+            if (!hasDeletePermission) {
+              toast.error(tCommon('403.insufficient_permissions'));
+              return;
+            }
             targetInvoice();
             openDeleteDialog();
           }}>

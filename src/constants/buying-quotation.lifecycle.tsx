@@ -5,9 +5,11 @@ import {
   Copy,
   FileCheck,
   FilePlus,
+  LogOut,
   Printer,
   Save,
   Send,
+  Settings2,
   Trash,
   X
 } from 'lucide-react';
@@ -96,5 +98,24 @@ export const QUOTATION_LIFECYCLE_ACTIONS: Record<string, BuyingQuotationLifecycl
       membership: 'OUT',
       set: [undefined]
     }
-  }
+  },
+  exit: {
+    label: 'commands.exit',
+    variant: 'default',
+    icon: <LogOut className="h-5 w-5"/>,
+    when: {
+      membership: 'OUT',
+      set: [undefined]
+    }
+  },
+  modify: {
+    label: 'commands.modify',
+    variant: 'default',
+    icon: <Settings2 className="h-5 w-5 " />,
+    when: {
+      membership: 'IN',
+      set: [BUYING_QUOTATION_STATUS.Draft,BUYING_QUOTATION_STATUS.Validated]
+    }
+  },
+  
 };

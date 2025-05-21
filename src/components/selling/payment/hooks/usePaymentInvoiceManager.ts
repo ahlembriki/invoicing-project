@@ -24,7 +24,10 @@ export type PaymentInvoiceManager = {
 
 export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, get) => ({
   invoices: [],
-  add: (invoice: PaymentInvoiceEntry = {} as PaymentInvoiceEntry) => {
+  add: (invoice: PaymentInvoiceEntry = { 
+    convertionRate: 1,
+    amount: 0 
+  } as PaymentInvoiceEntry) => {
     set((state) => ({
       invoices: [...state.invoices, { id: uuidv4(), invoice }]
     }));
@@ -54,6 +57,8 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
             const entryAmount = entry?.amount || 0;
             return {
               ...entry,
+              // Initialiser convertionRate ici
+              convertionRate: entry.convertionRate || 1,
               invoice: {
                 ...entry.invoice,
                 amountPaid: amountPaid - entryAmount
@@ -61,22 +66,21 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
               amount: dinero({
                 amount: createDineroAmountFromFloatWithDynamicCurrency(
                   currency.id != entry.invoice?.currencyId
-                  ? entryAmount / (entry.convertionRate || 1)
-                  : entryAmount,
+                    ? entryAmount / (entry.convertionRate || 1)
+                    : entryAmount,
                   currency.digitAfterComma || 3
                 ),
                 precision: currency.digitAfterComma || 3
               }).toUnit()
             };
           })
-        : entries;
+        : entries.map(entry => ({ ...entry, convertionRate: entry.convertionRate || 1 }));
+  
     set({
-      invoices: actualEntries.map((invoice) => {
-        return {
-          id: uuidv4(),
-          invoice
-        };
-      })
+      invoices: actualEntries.map((invoice) => ({
+        id: uuidv4(),
+        invoice
+      }))
     });
   },
 
@@ -84,17 +88,17 @@ export const usePaymentInvoiceManager = create<PaymentInvoiceManager>()((set, ge
     set({
       invoices: []
     }),
-  init: () => {
-    const updatedInvoices = get().invoices.map((i) => ({
-      ...i,
-      invoice: {
-        ...i.invoice,
-        convertionRate: 1,
-        amount: 0
-      }
-    }));
-    set({ invoices: updatedInvoices });
-  },
+    init: () => {
+      const updatedInvoices = get().invoices.map((i) => ({
+        ...i,
+        invoice: {
+          ...i.invoice,
+          convertionRate: 1,
+          amount: 0
+        }
+      }));
+      set({ invoices: updatedInvoices });
+    },
   getInvoices: () => {
     return get().invoices.map((item) => {
       return item.invoice;

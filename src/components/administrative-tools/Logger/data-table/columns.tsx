@@ -5,7 +5,7 @@ import { transformDateTime } from '@/utils/date.utils';
 import { useLogTranslator } from '@/components/administrative-tools/Logger/hooks/useLogTranslator';
 import { LOGGER_FILTER_ATTRIBUTES } from '@/constants/logger.filter-attributes';
 
-export const getLogColumns = (tCommon: Function): ColumnDef<Log>[] => {
+export const getLogColumns = (tCommon: Function,forUser:boolean): ColumnDef<Log>[] => {
   const translationNamespace = 'logger';
   const translate = (value: string, namespace: string = '') => {
     return tCommon(value, { ns: namespace || translationNamespace });
@@ -19,6 +19,7 @@ export const getLogColumns = (tCommon: Function): ColumnDef<Log>[] => {
           column={column}
           title={translate('common.attributes.id')}
           attribute={LOGGER_FILTER_ATTRIBUTES.ID}
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => <div>#{row.original?.id}</div>,
@@ -33,6 +34,7 @@ export const getLogColumns = (tCommon: Function): ColumnDef<Log>[] => {
           column={column}
           title={translate('common.attributes.context')}
           attribute={LOGGER_FILTER_ATTRIBUTES.EVENT_TYPE}
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => {
@@ -47,8 +49,9 @@ export const getLogColumns = (tCommon: Function): ColumnDef<Log>[] => {
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title={translate('common.attributes.event')}
+          title={forUser ? translate('common.attributes.lastactivities'):translate('common.attributes.event')}
           attribute={LOGGER_FILTER_ATTRIBUTES.EVENT_TYPE}
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => {
@@ -70,6 +73,7 @@ export const getLogColumns = (tCommon: Function): ColumnDef<Log>[] => {
           column={column}
           title={translate('common.attributes.logged_at')}
           attribute={LOGGER_FILTER_ATTRIBUTES.LOGGEDAT}
+          forUser={forUser}
         />
       ),
       cell: ({ row }) => (

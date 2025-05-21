@@ -241,6 +241,14 @@
     "delete_interlocutor": {
       "value": "Delete Interlocutor",
       "description": "Permission to delete interlocutor"
+    },
+    "associate_interlocutor": {
+      "value": "Associate Interlocutor",
+      "description": "Permission to associate interlocutor with firm"
+    },
+    "unassociate_interlocutor": {
+      "value": "Unassociate Interlocutor",
+      "description": "Permission to unassociate interlocutor from firm"
     }
   },
   "selling_quotation": {
@@ -298,6 +306,108 @@
     "delete_selling_payment": {
       "value": "Delete Selling Payment",
       "description": "Permission to delete selling payment"
+    }
+  },
+
+  "buying_quotation": {
+    "singular": "Buying Quotation",
+    "create_buying_quotation": {
+      "value": "Create Buying Quotation",
+      "description": "Permission to create buying quotation"
+    },
+    "read_buying_quotation": {
+      "value": "Read Buying Quotation",
+      "description": "Permission to view buying quotation details"
+    },
+    "update_buying_quotation": {
+      "value": "Update Buying Quotation",
+      "description": "Permission to update buying quotation"
+    },
+    "delete_buying_quotation": {
+      "value": "Delete Buying Quotation",
+      "description": "Permission to delete buying quotation"
+    }
+  },
+  "buying_invoice": {
+    "singular": "Buying Invoice",
+    "create_buying_invoice": {
+      "value": "Create Buying Invoice",
+      "description": "Permission to create buying invoice"
+    },
+    "read_buying_invoice": {
+      "value": "Read Buying Invoice",
+      "description": "Permission to view buying invoice details"
+    },
+    "update_buying_invoice": {
+      "value": "Update Buying Invoice",
+      "description": "Permission to update buying invoice"
+    },
+    "delete_buying_invoice": {
+      "value": "Delete Buying Invoice",
+      "description": "Permission to delete buying invoice"
+    }
+  },
+  "buying_payment": {
+    "singular": "Buying Payment",
+    "create_buying_payment": {
+      "value": "Create Buying Payment",
+      "description": "Permission to create buying payment"
+    },
+    "read_buying_payment": {
+      "value": "Read Buying Payment",
+      "description": "Permission to view buying payment details"
+    },
+    "update_buying_payment": {
+      "value": "Update Buying Payment",
+      "description": "Permission to update buying payment"
+    },
+    "delete_buying_payment": {
+      "value": "Delete Buying Payment",
+      "description": "Permission to delete buying payment"
+    }
+  },
+  "firm_bank_account": {
+    "singular": "Firm Bank Account",
+    "create_firm_bank_account": {
+      "value": "Create Firm Bank Account",
+      "description": "Permission to create firm bank account"
+    },
+    "read_firm_bank_account": {
+      "value": "Read Firm Bank Account",
+      "description": "Permission to view firm bank account details"
+    },
+    "update_firm_bank_account": {
+      "value": "Update Firm Bank Account",
+      "description": "Permission to update firm bank account"
+    },
+    "delete_firm_bank_account": {
+      "value": "Delete Firm Bank Account",
+      "description": "Permission to delete firm bank account"
+    }
+  },
+  "cabinet": {
+    "singular": "Cabinet",
+    "read_cabinet": {
+      "value": "Read Cabinet",
+      "description": "Permission to view cabinet details"
+    },
+    "update_cabinet": {
+      "value": "Update Cabinet",
+      "description": "Permission to update cabinet"
+    }
+  },
+  "stats": {
+    "singular": "Stats",
+    "read_stats": {
+      "value": "Read Stats",
+      "description": "Permission to view stats"
+    }
+  },
+  "loggs": {
+    "singular": "Log",
+    "read_loggs": {
+      "value": "Read Log",
+      "description": "Permission to view logs"
     }
   }
 }

@@ -16,9 +16,10 @@ import React from 'react';
 interface QuotationExtraOptionsProps {
   className?: string;
   loading?: boolean;
+  edit?:boolean;
 }
 
-export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOptionsProps) => {
+export const QuotationExtraOptions = ({ className, loading ,edit=true}: QuotationExtraOptionsProps) => {
   const { t: tInvoicing } = useTranslation('invoicing');
   const quotationManager = useQuotationManager();
 
@@ -60,6 +61,8 @@ export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOpti
             }}
             className="my-5"
             maxFileCount={Infinity}
+            disabled={!edit}
+
             // Only include files stored in uploadedFiles, not the reference document
             value={quotationManager.uploadedFiles?.map((d) => d.file)}
             onValueChange={handleFilesChange}
@@ -81,6 +84,8 @@ export const QuotationExtraOptions = ({ className, loading }: QuotationExtraOpti
             onChange={(e) => quotationManager.set('notes', e.target.value)}
             isPending={loading}
             rows={7}
+            disabled={!edit}
+
           />
         </AccordionContent>
       </AccordionItem>

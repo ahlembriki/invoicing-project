@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
 import {
@@ -44,16 +44,22 @@ import useTaxWithholding from '@/hooks/content/useTaxWitholding';
 import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
 import useInvoiceRangeDates from '@/hooks/content/useInvoiceRangeDates';
+import { useWarnOnLeave } from '@/hooks/other/useWarnOnLeave';
+import { LeaveWarningDialog } from '@/components/common/LeaveWarningDialog';
+import { useMediaQuery } from '@/hooks/other/useMediaQuery';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface InvoiceFormProps {
   className?: string;
   invoiceId: string;
+  editQuery?:boolean;
 }
 
-export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) => {
+export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: InvoiceFormProps) => {
   //next-router
   const router = useRouter();
-
   //translations
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
@@ -63,6 +69,9 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   const quotationManager = useQuotationManager();
   const controlManager = useInvoiceControlManager();
   const articleManager = useInvoiceArticleManager();
+    const [initialDueDate,setInitialDueDate]=useState<any>(null)
+    const isMd = useMediaQuery('(max-width: 1279px)'); 
+
 
   //Fetch options
   const {
@@ -71,7 +80,11 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     refetch: refetchInvoice
   } = useQuery({
     queryKey: ['invoice', invoiceId],
-    queryFn: () => api.invoice.findOne(parseInt(invoiceId))
+    queryFn: async () => {
+      const invoice = await api.invoice.findOne(parseInt(invoiceId))
+      setInitialDueDate(invoice.dueDate)
+      return invoice
+    }
   });
   const invoice = React.useMemo(() => {
     return invoiceResp || null;
@@ -91,8 +104,11 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   //recognize if the form can be edited
   const editMode = React.useMemo(() => {
     const editModeStatuses = [INVOICE_STATUS.Validated, INVOICE_STATUS.Draft];
+    if (!editQuery) {
+      return editQuery;
+    }
     return invoice?.status && editModeStatuses.includes(invoice?.status);
-  }, [invoice]);
+  }, [invoice?.status,editQuery]);
 
   // Fetch options
   const { firms, isFetchFirmsPending } = useFirmChoice([
@@ -238,9 +254,10 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
   const { mutate: updateInvoice, isPending: isUpdatingPending } = useMutation({
     mutationFn: (data: { invoice: UpdateInvoiceDto; files: File[] }) =>
       api.invoice.update(data.invoice, data.files),
-    onSuccess: () => {
-      refetchInvoice();
+    onSuccess: async() => {
       toast.success('Facture modifié avec succès');
+      setInitialDueDate(invoiceManager.dueDate)
+      globalReset();
       router.push('/selling/invoices');
 
     },
@@ -254,6 +271,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     }
   });
 
+ 
   //update handler
   const onSubmit = (status: INVOICE_STATUS) => {
     const articlesDto: ArticleInvoiceEntry[] = articleManager.getArticles()?.map((article) => ({
@@ -305,7 +323,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
       },
       uploads: invoiceManager.uploadedFiles.filter((u) => !!u.upload).map((u) => u.upload)
     };
-    const validation = api.invoice.validate(invoice, dateRange);
+    const validation =  api.invoice.validate(invoice, dateRange)    
     if (validation.message) {
       toast.error(validation.message, { position: validation.position || 'bottom-right' });
     } else {
@@ -316,19 +334,85 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
     }
   };
 
+    const handleConfirm = useCallback(async () => {
+      if (invoiceManager.id) {
+        await api.invoice.remove(invoiceManager.id);
+        globalReset();
+      }
+    }, [invoiceManager, globalReset]);
+
+      const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(
+        !isDisabled || initialDueDate===null ,
+         initialDueDate===null  ? handleConfirm : undefined
+      );
+
   //component representation
   if (debounceFetching) return <Spinner className="h-screen" />;
   return (
-    <div className={cn('overflow-auto px-10 py-6', className)}>
-      {/* Main Container */}
+    <>
+
+<LeaveWarningDialog
+     open={showDialog}
+     onConfirmLeave={confirmLeave}
+     onCancelLeave={cancelLeave}
+     updateType={  initialDueDate===null   ?'toInvoice':'simple'}
+
+   />
+
+<div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
+{/* Main Container */}
       <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
         {/* First Card */}
         <div className="w-full h-auto flex flex-col xl:w-9/12">
-          <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
-            <Card className="border-0">
+        <ScrollArea className="max-h-[calc(100vh-120px)] no-scrollbar rounded-lg ">
+        <Card className="border no-scrollbar rounded-lg m-1">
               <CardContent className="p-5">
+              {isMd && 
+                <div className='flex justify-between items-center p-1' >
+                <div>
+                  <span className='text-md font-bold'>{tInvoicing('invoice.attributes.status')} :</span>
+                  <span className='text-md font-extrabold text-gray-500 ml-2 mr-1'>{tInvoicing(invoiceManager.status)}</span>
+                 
+                </div>
+                <Sheet>
+                  <SheetTrigger asChild>
+                  <Button
+                    className="h-8 px-2 lg:px-3  text-md font-bold"
+                    variant="ghost">
+                    
+                      
+                    <SlidersHorizontal  className="h-5 w-5 mr-3" />
+
+                    {tCommon('commands.controls')}
+                  </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-full max-w-sm">
+                    <ScrollArea className="h-full">
+                      <div className="p-4">
+                      <InvoiceControlSection
+                  status={invoiceManager.status}
+                  isDataAltered={isDisabled}
+                  bankAccounts={bankAccounts}
+                  currencies={currencies}
+                  quotations={quotations}
+                  payments={invoice?.payments || []}
+                  taxWithholdings={taxWithholdings}
+                  handleSubmit={() => onSubmit(invoiceManager.status)}
+                  handleSubmitDraft={() => onSubmit(INVOICE_STATUS.Draft)}
+                  handleSubmitValidated={() => onSubmit(INVOICE_STATUS.Validated)}
+                  handleSubmitSent={() => onSubmit(INVOICE_STATUS.Sent)}
+                  loading={debounceFetching}
+                  reset={globalReset}
+                  edit={editMode}
+                />
+                      </div>
+                    </ScrollArea>
+                  </SheetContent>
+                </Sheet>
+                </div>
+              }
                 <InvoiceGeneralInformation
-                  className="my-5"
+                  className="mb-5"
                   firms={firms}
                   isInvoicingAddressHidden={controlManager.isInvoiceAddressHidden}
                   isDeliveryAddressHidden={controlManager.isDeliveryAddressHidden}
@@ -344,7 +428,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
                   loading={debounceFetching}
                 />
                 {/* File Upload & Notes */}
-                <InvoiceExtraOptions />
+                <InvoiceExtraOptions edit={editMode}/>
                 {/* Other Information */}
                 <div className="flex gap-10 m-5">
                   <InvoiceGeneralConditions
@@ -372,6 +456,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
           </ScrollArea>
         </div>
         {/* Second Card */}
+        {!isMd &&
         <div className="w-full xl:mt-0 xl:w-3/12 ">
           <ScrollArea className=" max-h-[calc(100vh-120px)] border rounded-lg">
             <Card className="border-0">
@@ -396,7 +481,9 @@ export const InvoiceUpdateForm = ({ className, invoiceId }: InvoiceFormProps) =>
             </Card>
           </ScrollArea>
         </div>
+}
       </div>
     </div>
+    </>
   );
 };

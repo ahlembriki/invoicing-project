@@ -4,6 +4,11 @@ import { FirmDetails } from '@/components/contacts/firm/FirmDetails';
 import { ComingSoon } from '@/components/common';
 import { useTranslation } from 'react-i18next';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import { Separator } from '@/components/ui/separator';
+import { SupplierDashboard } from '@/components/dashboard/SupplierDashboard';
+import { ClientDashboard } from '@/components/dashboard/ClientDashboard';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { PERMISSIONS } from '@/types/enums/permissions';
 
 export default function Page() {
   const router = useRouter();
@@ -39,8 +44,24 @@ export default function Page() {
   
 
   return (
-    <FirmDetails firmId={id}>
-      <ComingSoon />
+    <FirmDetails firmId={id} active={openSections[0]}>
+      {(active) => (
+        <>
+          {active === 'client' && (
+                 <ProtectedRoute requiredPermissions={[PERMISSIONS.STATS_READ, PERMISSIONS.FIRM_READ]}>
+            
+            <ClientDashboard firmId={parseInt(id)} />
+            </ProtectedRoute>
+          )}
+          {active === 'supplier' && (
+         <ProtectedRoute requiredPermissions={[PERMISSIONS.STATS_READ, PERMISSIONS.FIRM_READ]}>
+    
+            <SupplierDashboard firmId={parseInt(id)} />
+            </ProtectedRoute>
+          )}
+        </>
+      )}
     </FirmDetails>
-  );
+   );
+  
 }

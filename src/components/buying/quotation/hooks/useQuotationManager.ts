@@ -9,6 +9,7 @@ import {
 } from '@/types';
 import { DATE_FORMAT } from '@/types/enums/date-formats';
 import { DISCOUNT_TYPE } from '@/types/enums/discount-types';
+import { FirmBankAccount } from '@/types/firm-bank-account';
 import { BUYING_QUOTATION_STATUS, BuyingQuotation, BuyingQuotationUpload, BuyingQuotationUploadedFile } from '@/types/quotations/buying-quotation';
 import { fromStringToSequentialObject } from '@/utils/string.utils';
 import { create } from 'zustand';
@@ -31,7 +32,7 @@ type QuotationManager = {
   total: number;
   discount: number;
   discountType: DISCOUNT_TYPE;
-  bankAccount?: BankAccount;
+  bankAccount?: FirmBankAccount;
   currency?: Currency;
   notes: string;
   status: BUYING_QUOTATION_STATUS;
@@ -47,7 +48,6 @@ type QuotationManager = {
   setQuotation: (
     quotation: Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>,
     firms?: Firm[],
-    bankAccounts?: BankAccount[]
   ) => void;
   reset: () => void;
 };
@@ -185,7 +185,6 @@ export const useQuotationManager = create<QuotationManager>((set, get) => ({
   setQuotation: (
     quotation: Partial<BuyingQuotation & { files: BuyingQuotationUploadedFile[] }>,
     firms?: Firm[],
-    bankAccounts?: BankAccount[]
   ) => {
     set((state) => ({
       ...state,

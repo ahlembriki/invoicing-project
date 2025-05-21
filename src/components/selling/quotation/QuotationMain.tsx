@@ -126,7 +126,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       api.quotation.duplicate(duplicateQuotationDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('quotation.action_duplicate_success'));
-      await router.push('/selling/quotation/' + data.id);
+      await router.push(`/selling/quotation/${data.id}/edit`);
       setDuplicateDialog(false);
     },
     onError: (error) => {
@@ -155,11 +155,16 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
   const { mutate: invoiceQuotation, isPending: isInvoicingPending } = useMutation({
     mutationFn: (data: { id?: number; createInvoice: boolean }) =>
       api.quotation.invoice(data.id, data.createInvoice),
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       toast.success('Devis facturé avec succès');
       refetchQuotations();
-      router.push(`/selling/invoice/${data.invoices[data?.invoices?.length - 1].id}`);
+    
+      if (variables.createInvoice && data.invoices?.length) {
+        const lastInvoiceId = data.invoices[data.invoices.length - 1].id;
+        router.push(`/selling/invoice/${lastInvoiceId}/edit`);
+      }
     },
+    
     onError: (error) => {
       const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
       toast.error(message);

@@ -35,10 +35,15 @@ import { usePaymentManager } from '../hooks/usePaymentManager';
 interface PaymentInvoiceManagementProps {
   className?: string;
   loading?: boolean;
+  edit?:boolean;
+
+
 }
 export const PaymentInvoiceManagement: React.FC<PaymentInvoiceManagementProps> = ({
   className,
-  loading
+  loading,
+  edit=true,
+
 }) => {
   const { t: tInvoicing } = useTranslation('invoicing');
   const paymentManager = usePaymentManager();
@@ -99,6 +104,7 @@ export const PaymentInvoiceManagement: React.FC<PaymentInvoiceManagementProps> =
                       invoiceEntry={item.invoice}
                       onChange={(invoice) => invoiceManager.update(item.id, invoice)}
                       currency={paymentManager.currency}
+                      edit={edit}
                     />
                   </SortableLinks>
                 ))}

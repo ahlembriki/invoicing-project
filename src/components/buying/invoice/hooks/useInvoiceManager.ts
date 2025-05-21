@@ -12,6 +12,7 @@ import { DATE_FORMAT } from '@/types/enums/date-formats';
 import { DISCOUNT_TYPE } from '@/types/enums/discount-types';
 import { fromStringToSequentialObject } from '@/utils/string.utils';
 import { create } from 'zustand';
+import { FirmBankAccount } from '@/types/firm-bank-account';
 
 type InvoiceManager = {
   // data
@@ -32,7 +33,7 @@ type InvoiceManager = {
   amountPaid: number;
   discount: number;
   discountType: DISCOUNT_TYPE;
-  bankAccount?: BankAccount;
+  bankAccount?: FirmBankAccount;
   currency?: Currency;
   notes: string;
   status: BUYING_INVOICE_STATUS;
@@ -53,7 +54,6 @@ type InvoiceManager = {
   setInvoice: (
     invoice: Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>,
     firms: Firm[],
-    bankAccounts: BankAccount[]
   ) => void;
   reset: () => void;
 };
@@ -164,6 +164,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       interlocutor,
       discount,
       discountType,
+      quotationId,
       notes,
       generalConditions,
       bankAccount,
@@ -188,6 +189,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       discount,
       discountType,
       notes,
+      quotationId,
       generalConditions,
       bankAccountId: bankAccount?.id,
       currencyId: currency?.id,
@@ -202,7 +204,6 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
   setInvoice: (
     invoice: Partial<BuyingInvoice & { files: BuyingInvoiceUploadedFile[] }>,
     firms: Firm[],
-    bankAccounts: BankAccount[]
   ) => {
     set((state) => ({
       ...state,
@@ -215,7 +216,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       interlocutor: invoice?.interlocutor,
       discount: invoice?.discount,
       discountType: invoice?.discount_type,
-      bankAccount: invoice?.bankAccount || bankAccounts.find((a) => a.isMain),
+      bankAccount: invoice?.bankAccount ,
       currency: invoice?.currency || invoice?.firm?.currency,
       notes: invoice?.notes,
       generalConditions: invoice?.generalConditions,
@@ -227,7 +228,7 @@ export const useInvoiceManager = create<InvoiceManager>((set, get) => ({
       taxWithholdingId: invoice?.taxWithholdingId ?? undefined,
       taxWithholdingAmount: invoice?.taxWithholdingAmount,
 
-
+      referenceDocFile: invoice.referenceDocFile || undefined,
       referenceDoc: invoice.referenceDoc,
       referenceDocId: invoice.referenceDocId
     }));

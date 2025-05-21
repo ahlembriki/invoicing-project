@@ -13,7 +13,7 @@ const ScrollArea = React.forwardRef<
     <ScrollAreaPrimitive.Root
       ref={ref}
       className={cn(
-        'relative overflow-hidden h-full',
+        'relative xl:overflow-hidden h-full',
         theme == 'dark' ? 'bg-slate-950' : 'bg-white',
         className
       )}
