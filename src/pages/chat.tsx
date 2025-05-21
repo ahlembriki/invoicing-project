@@ -131,11 +131,18 @@ const FullScreenChat = () => {
   };
 
   const handleVoiceInput = () => {
-    if (recognitionRef.current) {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+
+    if (listening) {
+      recognition.stop(); // ⛔ Arrêter l'enregistrement
+      setListening(false);
+    } else {
       setListening(true);
-      recognitionRef.current.start();
+      recognition.start(); // ▶️ Démarrer l'enregistrement
     }
   };
+
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -156,7 +163,9 @@ const FullScreenChat = () => {
           console.error('Speech recognition error:', event.error);
           setListening(false);
         };
-
+        recognition.onend = () => {
+          setListening(false);
+        };
         recognitionRef.current = recognition;
       }
     }
