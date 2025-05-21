@@ -8,7 +8,7 @@ export default function DisconnectComponent() {
   React.useEffect(() => {
     localStorage.removeItem('access_token');
     authContext.setAuthenticated(false);
-    router.push('/authentication');
+    //router.push('/authentication');
   }, []);
   return <React.Fragment></React.Fragment>;
 }

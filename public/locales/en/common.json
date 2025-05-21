@@ -194,6 +194,11 @@
     "invalid_password": "Incorrect password"
   },
   "cancel": "Cancel"
-}
+},
+
+  "change_password": {
+    "title": "Password Change Required",
+    "description": "For security reasons, you must change your password before accessing the application."
+  }
 
 }

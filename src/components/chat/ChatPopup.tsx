@@ -146,12 +146,18 @@ const ChatPopup = () => {
         router.push('/chat');
     };
 
-    const handleVoiceInput = () => {
-        if (recognitionRef.current) {
-            setListening(true);
-            recognitionRef.current.start();
-        }
-    };
+const handleVoiceInput = () => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+
+    if (listening) {
+        recognition.stop(); // ⛔ Arrêter l'enregistrement
+        setListening(false);
+    } else {
+        setListening(true);
+        recognition.start(); // ▶️ Démarrer l'enregistrement
+    }
+};
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -186,6 +192,9 @@ const ChatPopup = () => {
 
                 recognition.onerror = (event: any) => {
                     console.error('Speech recognition error:', event.error);
+                    setListening(false);
+                };
+                recognition.onend = () => {
                     setListening(false);
                 };
 

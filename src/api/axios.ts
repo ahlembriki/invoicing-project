@@ -45,7 +45,6 @@ const processQueue = (error: any, token: string | null = null) => {
   });
   failedQueue = [];
 };
-
 axios.interceptors.response.use(
   function (response) {
     return response;
@@ -54,8 +53,9 @@ axios.interceptors.response.use(
     const originalRequest = error.config;
 
     const isRefreshRequest = originalRequest.url.includes('auth/refresh-token');
+    const isAuthRequest = originalRequest.url.includes('auth/login') || originalRequest.url.includes('auth/register');
 
-    if (error.response?.status === 401 && !originalRequest._retry && !isRefreshRequest) {
+    if (error.response?.status === 401 && !originalRequest._retry && !isRefreshRequest && !isAuthRequest) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -81,7 +81,7 @@ axios.interceptors.response.use(
         return axios(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        auth.logout();
+        auth.logout(); // maintenant, ça ne sera déclenché que dans les bons cas
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
@@ -91,5 +91,6 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
 
 export default axios;

@@ -28,12 +28,16 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
   //login query
   const { mutate: login, isPending: isLoginPending } = useMutation({
     mutationFn: (dto: LoginDto) => api.auth.login(dto),
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast('👋 Welcome Back!', {
         description: "We're delighted to see you again."
       });
       authContext.setAuthenticated(true);
+       if (data.requirePasswordChange === true) {
+            router.push('/change-password');
+    } else {
       router.push('/dashboard');
+    }
     },
     onError: (error) => {
       toast('🫢 oops!', {

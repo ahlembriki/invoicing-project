@@ -178,7 +178,8 @@ export default function UserMain({ className }: UserMainProps) {
     const result = updateUserSchema.safeParse({
       ...user,
       dateOfBirth: userManager.dateOfBirth?.toString(),
-      confirmPassword: userManager.confirmPassword
+      confirmPassword: userManager.confirmPassword,
+      requirePasswordChange:userManager.requirePasswordChange
     });
     if (!result.success) {
       handleValidation(result);

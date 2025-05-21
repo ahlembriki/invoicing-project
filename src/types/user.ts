@@ -17,7 +17,8 @@ export interface User {
   roleId?: number;
   picture?: Upload;
   pictureId?: number;
-  isActive?: string;
+  isActive?: boolean;
+  requirePasswordChange?:boolean;
 }
 
 export interface CreateUserDto extends Omit<User, 'id' | 'role'> {

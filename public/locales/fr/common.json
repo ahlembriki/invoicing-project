@@ -197,5 +197,8 @@
       "invalid_password": "Mot de passe incorrect"
     },
     "cancel": "Annuler"
-  }
+  },
+   "change_password": {
+    "title": "Changement de mot de passe requis",
+    "description": "Pour des raisons de sécurité, vous devez changer votre mot de passe avant de pouvoir accéder à l’application."}
 }

@@ -14,19 +14,28 @@ const clearTokens = () => {
   localStorage.removeItem('refresh_token');
 };
 
-// API call for login
 const login = async (dto: LoginDto) => {
   const response = await axios.post('public/auth/login', dto);
-  const { setPermissions } = useAuthStore.getState();
+  const { setPermissions, setRequirePasswordChange } = useAuthStore.getState();
 
   if (response.status === 200) {
-    const { access_token, refresh_token } = response.data;
+    const {
+      access_token,
+      refresh_token,
+      requirePasswordChange,
+      permissions
+    } = response.data;
+
     saveTokens(access_token, refresh_token);
-    setPermissions(response.data.permissions);
+    setPermissions(permissions);
+    setRequirePasswordChange(requirePasswordChange);
+
+   
   }
 
   return response.data;
 };
+
 
 // API call for register
 const register = async (dto: RegisterDto) => {
