@@ -203,7 +203,7 @@ export const InvoiceEmbeddedMain: React.FC<InvoiceEmbeddedMainProps> = ({
         />
         <InvoiceActionsContext.Provider value={context}>
           <DataTable
-            className="flex flex-col flex-1 overflow-hidden p-1"
+            className=" flex flex-col flex-1 overflow-hidden p-1"
             containerClassName="overflow-auto"
             data={invoices}
             columns={getInvoiceColumns(tInvoicing, router, firmId, interlocutorId)}

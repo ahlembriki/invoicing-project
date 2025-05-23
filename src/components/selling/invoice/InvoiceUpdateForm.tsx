@@ -95,7 +95,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
   React.useEffect(() => {
     if (invoice?.sequential)
       setRoutes([
-        { title: tCommon('menu.selling'), href: '/selling' },
+        { title: tCommon('menu.selling') },
         { title: tInvoicing('invoice.plural'), href: '/selling/invoices' },
         { title: tInvoicing('invoice.singular') + ' N° ' + invoice?.sequential }
       ]);

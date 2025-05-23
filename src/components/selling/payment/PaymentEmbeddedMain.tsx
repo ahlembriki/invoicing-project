@@ -142,7 +142,7 @@ export const PaymentEmbeddedMain: React.FC<PaymentEmbeddedMainProps> = ({
         />
         <PaymentActionsContext.Provider value={context}>
           <DataTable
-            className="flex flex-col flex-1 overflow-hidden p-1"
+ className="flex flex-col flex-1 overflow-hidden p-1"
             containerClassName="overflow-auto"
             data={payments}
             columns={getPaymentColumns(tInvoicing, tCurrency)}

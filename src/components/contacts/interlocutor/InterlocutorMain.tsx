@@ -32,7 +32,7 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
   React.useEffect(() => {
     if (!firmId)
       setRoutes([
-        { title: tCommon('menu.contacts'), href: '/contacts' },
+        { title: tCommon('menu.contacts') },
         { title: tContacts('interlocutor.plural') }
       ]);
   }, [router.locale, firmId]);
@@ -297,7 +297,8 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
         </CardHeader>
         <CardContent>
           <DataTable
-            className="my-5"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
             data={interlocutors}
             columns={getInterlocutorColumns(tContacts, tCommon, firmId ? { firmId } : undefined)}
             isPending={isPending}

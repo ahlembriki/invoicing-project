@@ -18,6 +18,7 @@
     "action_remove_success": "Firm successfully removed",
     "add_button_label": "New Firm",
     "attributes": {
+      "entreprise_number":"Entreprise Number",
       "activity": "Activity",
       "created_at": "Date of Creation",
       "currency": "Currency",

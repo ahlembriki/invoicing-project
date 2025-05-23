@@ -30,7 +30,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ className }) => {
 
   useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.dashboard'), href: '/dashboard' },
+      { title: tCommon('menu.dashboard')},
       { title: tCommon('submenu.main_dashboard') },
     ]);
   }, [router.locale]);

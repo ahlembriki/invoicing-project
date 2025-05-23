@@ -32,7 +32,7 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
   React.useEffect(() => {
     if (!firmId && !interlocutorId)
       setRoutes([
-        { title: tCommon('menu.selling'), href: '/dashboard' },
+        { title: tCommon('menu.selling') },
         { title: tCommon('submenu.payments') }
       ]);
   }, [router.locale, firmId, interlocutorId]);
@@ -166,7 +166,8 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
           </CardHeader>
           <CardContent>
             <DataTable
-              className="my-5"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={payments}
               columns={getPaymentColumns(tInvoicing, tCurrency)}
               isPending={isPending}

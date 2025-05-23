@@ -42,7 +42,7 @@ export const FirmCreateForm = ({ className }: FirmFormProps) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.contacts'), href: '/contacts' },
+      { title: tCommon('menu.contacts') },
       { title: tCommon('submenu.firms'), href: '/contacts/firms' },
       { title: tContact('firm.new') }
     ]);

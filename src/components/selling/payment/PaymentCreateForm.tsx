@@ -46,7 +46,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     setRoutes(
       !firmId
         ? [
-            { title: tCommon('menu.selling'), href: '/selling' },
+            { title: tCommon('menu.selling') },
             { title: tInvoicing('payment.plural'), href: '/selling/payments' },
             { title: tInvoicing('payment.new') }
           ]

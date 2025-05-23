@@ -29,7 +29,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.selling'), href: '/dashboarad' },
+      { title: tCommon('menu.selling') },
       { title: tCommon('submenu.quotations') }
     ]);
   }, [router.locale]);
@@ -236,7 +236,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="flex flex-col flex-1 overflow-hidden p-1"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
               containerClassName="overflow-auto"
               data={quotations}
               columns={getQuotationColumns(tInvoicing, router)}

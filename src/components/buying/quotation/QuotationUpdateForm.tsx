@@ -103,7 +103,7 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
   React.useEffect(() => {
     if (quotation?.sequential || quotation?.id) {
       setRoutes([
-        { title: tCommon('menu.buying'), href: '/buying' },
+        { title: tCommon('menu.buying') },
         { title: tInvoicing('quotation.plural'), href: '/buying/quotations' },
         {
           title: quotation?.sequential

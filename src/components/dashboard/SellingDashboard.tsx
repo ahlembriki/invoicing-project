@@ -32,7 +32,7 @@ export const SellingDashboard: React.FC<SellingDashboardProps> = ({ className })
   
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.dashboard'), href: '/dashboard' },
+      { title: tCommon('menu.dashboard')},
       { title: tCommon('submenu.selling_dashboard') }
     ]);
   }, [router.locale]);

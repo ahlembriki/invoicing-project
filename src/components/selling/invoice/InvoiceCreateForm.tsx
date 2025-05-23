@@ -74,7 +74,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     setRoutes(
       !firmId
         ? [
-          { title: tCommon('menu.selling'), href: '/selling' },
+          { title: tCommon('menu.selling')},
           { title: tInvoicing('invoice.plural'), href: '/selling/invoices' },
           { title: tInvoicing('invoice.new') }
         ]

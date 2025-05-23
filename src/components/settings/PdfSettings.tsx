@@ -20,7 +20,7 @@ export const PdfSettings: React.FC<PdfSettingsProps> = ({ className, defaultValu
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: 'Réglages PDF', href: '/settings/pdf' },
+      { title: 'Réglages PDF' },
       { title: TABS_CONFIG[defaultValue as TabKey].label }
     ]);
   }, [router.locale, defaultValue]);

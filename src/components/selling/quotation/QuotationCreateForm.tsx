@@ -64,7 +64,7 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
     setRoutes(
       !firmId
         ? [
-            { title: tCommon('menu.selling'), href: '/selling' },
+            { title: tCommon('menu.selling') },
             { title: tInvoicing('quotation.plural'), href: '/selling/quotations' },
             { title: tInvoicing('quotation.new') }
           ]

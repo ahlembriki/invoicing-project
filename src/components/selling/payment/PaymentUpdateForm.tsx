@@ -65,7 +65,7 @@ export const PaymentUpdateForm = ({ className, paymentId,editMode=true }: Paymen
   React.useEffect(() => {
     if (payment?.id)
       setRoutes([
-        { title: tCommon('menu.selling'), href: '/selling' },
+        { title: tCommon('menu.selling') },
         { title: tInvoicing('payment.plural'), href: '/selling/payments' },
         { title: tInvoicing('payment.singular') + ' N° ' + payment?.id }
       ]);

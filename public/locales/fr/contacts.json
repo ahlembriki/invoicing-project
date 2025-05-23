@@ -18,6 +18,7 @@
     "action_remove_success": "Entreprise supprimée avec succès",
     "add_button_label": "Nouvelle Entreprise",
     "attributes": {
+      "entreprise_number":"Numéro de l'entreprise",
       "activity": "Activité",
       "created_at": "Date de Création",
       "currency": "Devise",

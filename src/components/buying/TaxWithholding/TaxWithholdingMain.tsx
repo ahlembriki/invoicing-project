@@ -25,7 +25,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.buying'), href: '/buying' },
+      { title: tCommon('menu.buying') },
       { title: tCommon('submenu.withholding') }
     ]);
   }, [router.locale]);
@@ -135,8 +135,8 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="my-5"
-              //filter to show the exact thing u wanna see
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={invoices}
               columns={getInvoiceColumns(tInvoicing, router)}
               isPending={isPending}

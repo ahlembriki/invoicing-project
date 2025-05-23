@@ -68,7 +68,7 @@ const refreshAccessToken = async () => {
       throw new Error('Failed to refresh token');
     }
   } catch (error) {
-    logout(); // Logout on failure (e.g., 401)
+    logout();
     throw new Error('Refresh token expired or invalid, logged out');
   }
 };

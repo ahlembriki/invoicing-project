@@ -7,7 +7,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/api';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errors';
-import {  DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
+import { DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useInvoiceManager } from './hooks/useInvoiceManager';
 import { InvoiceDeleteDialog } from './dialogs/InvoiceDeleteDialog';
@@ -28,7 +28,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.buying'), href: '/buying' },
+      { title: tCommon('menu.buying') },
       { title: tCommon('submenu.invoices') }
     ]);
   }, [router.locale]);
@@ -52,7 +52,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
 
   const [deleteDialog, setDeleteDialog] = React.useState(false);
   const [duplicateDialog, setDuplicateDialog] = React.useState(false);
- // const [downloadDialog, setDownloadDialog] = React.useState(false);
+  // const [downloadDialog, setDownloadDialog] = React.useState(false);
 
   const {
     isPending: isFetchPending,
@@ -87,7 +87,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
     //dialogs
     openDeleteDialog: () => setDeleteDialog(true),
     openDuplicateDialog: () => setDuplicateDialog(true),
- //   openDownloadDialog: () => setDownloadDialog(true),
+    //   openDownloadDialog: () => setDownloadDialog(true),
     //search, filtering, sorting & paging
     searchTerm,
     setSearchTerm,
@@ -197,7 +197,8 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="my-5"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={invoices}
               columns={getInvoiceColumns(tInvoicing, router)}
               isPending={isPending}

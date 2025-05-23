@@ -1,4 +1,5 @@
 export const FIRM_FILTER_ATTRIBUTES = {
+  FIRMNUMBER:'id',
   ENTREPRISENAME: 'name',
   INTERLOCUTORNAME: 'interlocutorsToFirm.interlocutor.name',
   INTERLOCUTORSURNAME: 'interlocutorsToFirm.interlocutor.surname',

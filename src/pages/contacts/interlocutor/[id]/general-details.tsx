@@ -25,22 +25,23 @@ export default function Page() {
   
     const { t: tInvoicing } = useTranslation('invoicing');
     
-    const routes = [
-      { title: tCommon('menu.contacts'), href: '/contacts' },
-      { title: tContact('interlocutor.plural'), href: '/contacts/interlocutors' },
-      {
-        title: `${tContact('interlocutor.singular')} N°${id}`,
-        href: '/contacts/interlocutor?id=' + id
-      }
-    ];
-  
-      const { setRoutes } = useBreadcrumb();
-      React.useEffect(() => {
-        setRoutes([
-          ...routes,
-          { title: tContact('firm.detailmenu.general-details') }
-        ]);
-      }, [router.locale,id]);
+      const routes = [
+        { title: tCommon('menu.contacts') },
+        { title: tContact('interlocutor.plural'), href: '/contacts/interlocutors' },
+        {
+          title: `${tContact('interlocutor.singular')} N°${id}`,
+        }
+    
+      ];
+      
+          const { setRoutes } = useBreadcrumb();
+          React.useEffect(() => {
+            setRoutes([
+              ...routes,
+              { title: tContact('firm.detailmenu.general-details') }
+            ]);
+          }, [router.locale,id]);
+            ;
         
   
   

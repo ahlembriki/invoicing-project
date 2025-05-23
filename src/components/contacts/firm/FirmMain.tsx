@@ -28,7 +28,7 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
 
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.contacts'), href: '/contacts' },
+      { title: tCommon('menu.contacts') },
       { title: tCommon('submenu.firms') }
     ]);
   }, [router.locale]);
@@ -143,7 +143,8 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="my-5"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={firms}
               columns={getFirmColumns(tContacts, tCurrency, router)}
               isPending={isPending}
