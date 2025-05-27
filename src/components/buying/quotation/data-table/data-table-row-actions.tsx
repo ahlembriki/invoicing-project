@@ -22,6 +22,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import { AxiosError } from 'axios';
 
 
 interface DataTableRowActionsProps {
@@ -51,11 +52,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       onSuccess: () => {
         toast.success(tInvoicing('quotation.action_download_success'));
       },
-      onError: (error) => {
-        toast.error(
-          getErrorMessage('invoicing', error, tInvoicing('quotation.action_download_failure'))
-        );
-      }
+       onError: (error: AxiosError<any>) => {
+               toast.error(
+                 getErrorMessage({
+                   error,
+                   namespace: 'invoicing',
+                   fallbackKey: 'quotation.action_download_failure',
+                   t: tInvoicing
+                 })
+               );
+             }
     });
     const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_UPDATE]);
     const hasDuplicatePermission = useHasPermissions([PERMISSIONS.BUYING_QUOTATION_CREATE,PERMISSIONS.BUYING_QUOTATION_UPDATE]);

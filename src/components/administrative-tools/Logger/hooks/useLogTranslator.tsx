@@ -7,8 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 export const useLogTranslator = (log: Log) => {
   const logInfo=log.logInfo;
   const username= logInfo?.performedBy
-  console.log('user', username);
-  console.log('logInfo', logInfo);
+  
 
   //condition Related entity
   //--------------------------------------------------User

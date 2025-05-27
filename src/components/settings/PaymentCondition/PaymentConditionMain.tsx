@@ -18,6 +18,7 @@ import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface PaymentConditionMainProps {
   className?: string;
@@ -109,28 +110,38 @@ const PaymentConditionMain: React.FC<PaymentConditionMainProps> = ({ className }
   const { mutate: createPaymentCondition, isPending: isCreatePending } = useMutation({
     mutationFn: (data: PaymentCondition) => api.paymentCondition.create(data),
     onSuccess: () => {
-      toast.success('Condition de Paiement ajoutée avec succès');
+      toast.success(tSettings('payment_condition.action_add_success'));
       refetchPaymentConditions();
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('', error, 'Erreur lors de la création de la méthode de Paiement')
-      );
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'payment_condition.action_add_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   //update payment condition
   const { mutate: updatePaymentCondition, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: PaymentCondition) => api.paymentCondition.update(data),
     onSuccess: () => {
-      toast.success('Condition de Paiement modifiée avec succès');
+      toast.success(tSettings('payment_condition.action_update_success'));
       refetchPaymentConditions();
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('', error, 'Erreur lors de la modification de la méthode de Paiement')
-      );
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'payment_condition.action_update_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   //remove payment condition
@@ -138,13 +149,20 @@ const PaymentConditionMain: React.FC<PaymentConditionMainProps> = ({ className }
     mutationFn: (id: number) => api.paymentCondition.remove(id),
     onSuccess: () => {
       if (paymentConditions?.length == 1 && page > 1) setPage(page - 1);
-      toast.success('Condition de Paiement supprimée avec succès');
+      toast.success(tSettings('payment_condition.action_remove_success'));
       refetchPaymentConditions();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, "Erreur lors de la suppression de l'activité"));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'payment_condition.action_remove_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   const handlePaymentConditionSubmit = (
@@ -153,7 +171,7 @@ const PaymentConditionMain: React.FC<PaymentConditionMainProps> = ({ className }
   ): boolean => {
     const validation = api.paymentCondition.validate(paymentCondition);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       callback(paymentCondition);

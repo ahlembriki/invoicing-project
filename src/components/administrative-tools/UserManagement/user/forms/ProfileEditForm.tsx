@@ -8,9 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { UpdateUserDto, User } from "@/types/user";
+import { getErrorMessage } from "@/utils/errors";
 import { Checkbox, CheckedState } from "@radix-ui/react-checkbox";
+import { chageProfileSchema, updateUserSchema } from '@/types/validations/user.validation';
 
 import { useMutation } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import { format } from "date-fns";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/router";
@@ -82,24 +85,31 @@ export const ProfileEditForm = ({
           ? new Date(data.user.dateOfBirth).toISOString()
           : undefined,
       };
-      if(api.auth.getCurrentUserId()===currentUser.id){
+      if (api.auth.getCurrentUserId() === currentUser.id) {
         return api.user.updateMyProfile(updateData);
 
       }
-      else{
+      else {
         return api.user.update(data.id, updateData);
 
       }
 
     },
     onSuccess: () => {
-      toast.success("Profil mis à jour avec succès");
+      toast.success(tSettings('profile.action_update_success'));
       setSelectedFile(null);
       router.reload();
     },
-    onError: (error: Error) => {
-      toast.error(error.message || "Une erreur est survenue");
-    },
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'profile.action_update_failure',
+          t: tSettings
+        })
+      );
+    }
   });
 
   const onSubmit = (data: FormData) => {
@@ -107,20 +117,34 @@ export const ProfileEditForm = ({
       toast.error("Utilisateur non identifié");
       return;
     }
-
-    updateUser({
-      id: currentUser.id,
-      user: {
-        username: data.username,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        email: data.email,
-        dateOfBirth: data.dateOfBirth,
-
-      },
-      file: selectedFile || undefined,
+    const result = chageProfileSchema.safeParse({
+      username: data.username,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      dateOfBirth: data.dateOfBirth,
     });
-    
+    if (!result.success) {
+      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+      toast.error(tCommon(errorMessage))
+
+    }
+    else {
+      updateUser({
+        id: currentUser.id,
+        user: {
+          username: data.username,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          dateOfBirth: data.dateOfBirth,
+
+        },
+        file: selectedFile || undefined,
+      });
+    }
+
+
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,13 +155,13 @@ export const ProfileEditForm = ({
 
 
 
-  
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="min-w-[300px] max-h-[500px] my-auto overflow-auto no-scrollbar w-30vw flex flex-col gap-6 p-4">
       <div className="flex flex-col items-center gap-6">
         <Avatar className="w-28 h-28">
-        {selectedFile ? (
+          {selectedFile ? (
             <AvatarImage src={URL.createObjectURL(selectedFile)} />
           ) : profilePicture ? (
             <AvatarImage src={URL.createObjectURL(profilePicture)} />
@@ -147,17 +171,17 @@ export const ProfileEditForm = ({
             </AvatarFallback>
           )}        </Avatar>
 
-        <Label 
+        <Label
           htmlFor="picture"
           className="text-sm text-blue-600 cursor-pointer hover:underline"
         >
-                  {tSettings('profile.buttons.change_profile_picture')}
+          {tSettings('profile.buttons.change_profile_picture')}
 
         </Label>
 
-        <Input 
-          id="picture" 
-          type="file" 
+        <Input
+          id="picture"
+          type="file"
           className="hidden"
           onChange={handleFileChange}
           accept="image/*"
@@ -167,20 +191,18 @@ export const ProfileEditForm = ({
       <div className="flex gap-4 w-full">
         <div className="w-1/2 flex flex-col gap-2">
           <Label htmlFor="firstName">{tSettings('users.attributes.first_name')}</Label>
-          <Input 
-            id="firstName" 
-            {...register('firstName', { required: 'required firstname' })} 
+          <Input
+            id="firstName"
+            {...register('firstName')}
           />
-          {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName.message}</p>}
         </div>
 
         <div className="w-1/2 flex flex-col gap-2">
           <Label htmlFor="lastName">{tSettings('users.attributes.last_name')}</Label>
-          <Input 
-            id="lastName" 
-            {...register('lastName', { required: 'required lastName' })} 
+          <Input
+            id="lastName"
+            {...register('lastName')}
           />
-          {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName.message}</p>}
         </div>
       </div>
 
@@ -207,40 +229,32 @@ export const ProfileEditForm = ({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="username">{tSettings('users.attributes.username')}</Label>
-        <Input 
-          id="username" 
-          {...register('username', { required: 'required username ' })} 
+        <Input
+          id="username"
+          {...register('username')}
         />
-        {errors.username && <p className="text-red-500 text-sm">{errors.username.message}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">{tSettings('users.attributes.email')}</Label>
-        <Input 
-          id="email" 
-          type="email" 
-          {...register('email', { 
-            required: 'L\'email est requis',
-            pattern: {
-              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-              message: 'Email invalide'
-            }
-          })} 
+        <Input
+          id="email"
+          type="email"
+          {...register('email')}
         />
-        {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
       </div>
 
 
-              
+
 
 
       <Button type="submit" disabled={isUpdatePending} className="mt-4">
-        {isUpdatePending ?         
-        (<>
-          {tCommon('commands.save')} <Spinner show={isUpdatePending} />
-        </>)
-         :(<>{tCommon('commands.save')}</>)
-         }
+        {isUpdatePending ?
+          (<>
+            {tCommon('commands.save')} <Spinner show={isUpdatePending} />
+          </>)
+          : (<>{tCommon('commands.save')}</>)
+        }
       </Button>
     </form>
   );

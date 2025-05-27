@@ -40,20 +40,24 @@ export const TaxWithholdingCreateDialog: React.FC<TaxWithholdingCreateDialogProp
   onClose
 }) => {
   const { t: tCommon } = useTranslation('common');
+    const { t: tSettings } = useTranslation('settings');
+
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
   const title = (
     <>
       <WalletCards />
-      <Label className="font-semibold">Nouveau Retenue à la source</Label>
+      <Label className="font-semibold">
+{tSettings('withholding.dialogs.create_dialog.title')}
+        </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-12 w-12" />
       <Label className="leading-5">
-        Introduisez les détails pour créer un nouveau taxe Assurez-vous que tous les champs
-        obligatoires sont remplis avant d&apos;enregistrer.
+       {tSettings('withholding.dialogs.create_dialog.description')}
+
       </Label>
     </>
   );

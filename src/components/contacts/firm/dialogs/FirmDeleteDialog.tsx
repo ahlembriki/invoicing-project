@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/drawer';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
 
 interface FirmDeleteDialogProps {
   className?: string;
@@ -40,28 +41,31 @@ export const FirmDeleteDialog: React.FC<FirmDeleteDialogProps> = ({
   onClose
 }) => {
   const { t: tCommon } = useTranslation('common');
-  const [error, setError] = React.useState('');
+  const { t: tContacts } = useTranslation('contacts');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
-  const handleDelete = async () => {
-    if (!password) {
-      setError(tCommon('delete.error.password_required'));
-      return;
-    }
-    
-    try {
-      await deleteFirm(password);
-      setPassword('');
-      setError('');
-    } catch (err) {
-      if (err instanceof Error) {
-        toast.error(getErrorMessage('auth', err, tCommon('delete.error.invalid_password')));
-      } else {
-        toast.error(tCommon('delete.error.unknown'));
-      }
-    }
-    
-  };
+ const handleDelete = async () => {
+  if (!password) {
+    toast.error(tCommon('delete.error.password_required'));
+    return;
+  }
+
+  try {
+    await deleteFirm(password);
+    setPassword('');
+  } catch (error) {
+    const err = error as AxiosError<any>;
+    toast.error(
+      getErrorMessage({
+        error: err,
+        namespace: 'contacts',
+        fallbackKey: 'firm.action_remove_failure',
+        t: tContacts
+      })
+    );
+  }
+};
+
 
   const header = (
     <div className="space-y-4">
@@ -77,13 +81,10 @@ export const FirmDeleteDialog: React.FC<FirmDeleteDialogProps> = ({
           value={password}
           onChange={(e) => {
             setPassword(e.target.value);
-            setError('');
           }}
-          placeholder={tCommon('delete.delete.password')}
-          className={error ? 'border-red-500' : ''}
+          placeholder={tCommon('delete.current_password')}
           autoComplete="current-password"
         />
-        {error && <div className="text-red-500 text-sm">{error}</div>}
       </div>
     </div>
   );
@@ -104,7 +105,6 @@ export const FirmDeleteDialog: React.FC<FirmDeleteDialogProps> = ({
         variant="secondary"
         onClick={() => {
           setPassword('');
-          setError('');
           onClose();
         }}
       >

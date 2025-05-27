@@ -1,24 +1,39 @@
 {
   "common": {
     "firm_not_there": "Can't find what you're looking for? Add a firm from here.",
-    "general_information":"Géneral Inormations"
+    "general_information": "Géneral Inormations"
   },
-  "no_data_found":"No Data Found",
+  "no_data_found": "No Data Found",
   "withholding": {
     "card_description": "This section provides a clear and organized view of all your witholdings.",
     "singular": "Withholding",
     "plural": "Withholdings",
+    "action_download_failure": "Error while downloading the withholding",
+    "action_download_success": "Tax Withholding successfully downloaded",
+    "action_remove_failure": "Error while removing the withholding",
+    "action_remove_success": "Tax Withholding successfully removed",
     "attributes": {
       "number": "Invoice N°",
       "created_at": "Date of creation",
       "amount": "Amount",
       "type": "Type",
       "rate": "Rate"
-
-
+    },
+    "dialogs": {
+      "update_dialog": {
+        "title": "Update Withholding Tax",
+        "description": "Here you can update the details of the selected tax. Make sure to review your changes before saving."
+      },
+      "delete_dialog_title": "Do you really want to delete the withholding of invoice : {{sequential}}?"
     }
   },
   "quotation": {
+    "action_add_failure": "Error while creating the quotation",
+    "action_add_success": "Quotation successfully created",
+    "action_update_failure": "Error while updating the quotation",
+    "action_update_success": "Quotation successfully updated",
+    "action_invoice_failure": "Error while invoicing the quotation",
+    "action_invoice_success": "Quotation successfully  invoiced",
     "action_download_failure": "Error while downloading the quotation",
     "action_download_success": "Quotation successfully downloaded",
     "action_duplicate_failure": "Error while duplicating the quotation",
@@ -51,7 +66,8 @@
     },
     "card_description": "This section provides a clear and organized view of all your quotations.",
     "errors": {
-      "surpassed_tax_limit": "You have used all available taxes"
+      "surpassed_tax_limit": "You have used all available taxes",
+      "seq_already_exist": "Sequential number already exist"
     },
     "new": "New quotation",
     "status": {
@@ -68,9 +84,25 @@
     "file_duplication": "Do you want also to duplicate files ?",
     "plural": "Quotations",
     "singular": "Quotation",
-    "use_default_condition": "Use default condition"
+    "use_default_condition": "Use default condition",
+    "dialogs": {
+      "action_dialog_title": "Do you really want to {{action}} quotation N° {{id}}?",
+      "delete_dialog_title": "Do you really want to delete quotation N° {{id}}?",
+      "duplicate_dialog_title": "Do you really want to duplicate quotation N° {{id}}?",
+      "download_dialog": {
+        "template": "Template {{number}}",
+        "title": "Download",
+        "description": "Choose the template that suits you"
+      },
+      "invoice_dialog_title": "Do you really want to Invoice quotation N° {{id}}?",
+      "to_invoice": "To Invoice"
+    }
   },
   "invoice": {
+    "action_add_failure": "Error while creating the invoice",
+    "action_add_success": "Invoice successfully created",
+    "action_update_failure": "Error while updating the invoice",
+    "action_update_success": "Invoice successfully updated",
     "action_download_failure": "Error while downloading the invoice",
     "action_download_success": "Invoice successfully downloaded",
     "action_duplicate_failure": "Error while duplicating the invoice",
@@ -118,11 +150,24 @@
       "unpaid": "Unpaid",
       "validated": "Validated"
     },
+    "errors": {
+      "seq_already_exist": "Sequential number already exist"
+    },
     "card_description": "This section provides a clear and organized view of all your invoices.",
     "file_duplication": "Do you want also to duplicate files ?",
     "plural": "Invoices",
     "singular": "Invoice",
-    "use_default_condition": "Use default condition"
+    "use_default_condition": "Use default condition",
+    "dialogs": {
+      "action_dialog_title": "Do you really want to {{action}} invoice N° {{id}}?",
+      "delete_dialog_title": "Do you really want to delete invoice N° {{id}}?",
+      "duplicate_dialog_title": "Do you really want to duplicate invoice N° {{id}}?",
+      "download_dialog": {
+        "template": "Template {{number}}",
+        "title": "Download",
+        "description": "Choose the template that suits you"
+      }
+    }
   },
   "article": {
     "attributes": {
@@ -143,6 +188,14 @@
     "plural": "Articles"
   },
   "payment": {
+    "action_add_failure": "Error while creating the payment",
+    "action_add_success": "Payment successfully created",
+    "action_update_failure": "Error while updating the payment",
+    "action_update_success": "Payment successfully updated",
+    "action_download_failure": "Error while downloading the payment",
+    "action_download_success": "Payment successfully downloaded",
+    "action_remove_failure": "Error while removing the payment",
+    "action_remove_success": "Payment successfully removed",
     "add_button_label": "New payment",
     "singular": "Payment",
     "plural": "Payments",
@@ -159,7 +212,6 @@
       "notes": "Notes",
       "files": "Files",
       "convertionRateToCabinet": "Cabinet exchange rate"
-
     },
     "empty_cells": {
       "currency": "No currency"
@@ -177,7 +229,15 @@
       "used": "Used",
       "received": "Received"
     },
-    "no_invoices": "No unpaid invoices Found"
+    "no_invoices": "No unpaid invoices Found",
+    "dialogs": {
+      "delete_dialog_title": "Do you really want to delete payment N° PAY-{{id}}?",
+      "download_dialog": {
+        "template": "Template {{number}}",
+        "title": "Download",
+        "description": "Choose the template that suits you"
+      }
+    }
   },
   "controls": {
     "associate_quotation": "Associated quotation",
@@ -190,14 +250,12 @@
     "no_bank_accounts": "No bank account found",
     "no_bank_account_selected": "No bank account selected",
     "no_tax_withholding_selected": "No tax withholding selected",
-
     "no_associated_quotation": "No associated quotation",
     "include_on_quotation": "Include on quotation",
     "extra_entries": "Additional entries",
     "withholding": "Tax withholding",
     "tax_withholding_select_placeholder": "Choose a tax withholding"
   },
-
   "dashboard": {
     "submenu": {
       "selling": "Selling",
@@ -224,22 +282,20 @@
       "purchases": "Purchases",
       "dpo": "Days Payable Outstanding",
       "dso": "Days Sales Outstanding",
-      "financial_metrics":"Financial Metrics",
-      "total_discount":"Total Discount",
-      "total_tax":"Total Tax",
-      "total_withholding":"Total Withholding",
-      "average_order_value":"Average Order Value",
+      "financial_metrics": "Financial Metrics",
+      "total_discount": "Total Discount",
+      "total_tax": "Total Tax",
+      "total_withholding": "Total Withholding",
+      "average_order_value": "Average Order Value",
       "average_basket": "Average Basket",
-      "process_metrics":"Process Metrics",
-      "overdue_payments":"Overdue Payments",
-      "quotation_to_invoice_rate":"Quotation To Invoice Rate",
-      "quotation_acceptance_rate":"Quotation Acceptance Rate",
-      "quotation_rejection_rate":"Quotation Rejection Rate",
-      "client_rentention_rate":"Client Rentention Rate",
-      "quotation_to_invoice_time":"Quotation To Invoice Time",
-      "invoice_to_payment_time":"Invoice To Payment Time"
-
-
+      "process_metrics": "Process Metrics",
+      "overdue_payments": "Overdue Payments",
+      "quotation_to_invoice_rate": "Quotation To Invoice Rate",
+      "quotation_acceptance_rate": "Quotation Acceptance Rate",
+      "quotation_rejection_rate": "Quotation Rejection Rate",
+      "client_rentention_rate": "Client Rentention Rate",
+      "quotation_to_invoice_time": "Quotation To Invoice Time",
+      "invoice_to_payment_time": "Invoice To Payment Time"
     },
     "charts": {
       "amount": "Amount",
@@ -252,30 +308,28 @@
       "historical_flow": "Historical Flow",
       "flux": "Flux"
     },
-
-    "summary_charts":{
+    "summary_charts": {
       "weekly_summary": "Weekly Summary",
       "monthly_summary": "Monthly Summary",
       "quarterly_summary": "Quarterly Summary",
       "historical_summary": "Historical Symmary",
-      "document_count":"Document Count"
+      "document_count": "Document Count"
     },
-    "status_charts":{
+    "status_charts": {
       "weekly_status": "Weekly Status Distribution",
       "monthly_status": "Monthly Status Distribution",
       "quarterly_status": "Quarterly Status Distribution",
       "historical_status": "Historical Status Distribution"
-
     },
-    "recente_activities":{
-      "title":"Recent Activities",
-      "sequential":"Sequential",
-      "total":"Total",
-      "date":"Date",
-      "status":"Status",
-      "firm":"Firm",
-      "amount":"Amount",
-      "mode":"Payment mode"
+    "recente_activities": {
+      "title": "Recent Activities",
+      "sequential": "Sequential",
+      "total": "Total",
+      "date": "Date",
+      "status": "Status",
+      "firm": "Firm",
+      "amount": "Amount",
+      "mode": "Payment mode"
     }
   }
 }

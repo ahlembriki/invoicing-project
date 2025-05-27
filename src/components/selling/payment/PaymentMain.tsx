@@ -15,6 +15,7 @@ import { usePaymentManager } from './hooks/usePaymentManager';
 import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import { PaymentDownloadDialog } from './dialogs/PaymentDownloadDialog';
 import useCabinet from '@/hooks/content/useCabinet';
+import { AxiosError } from 'axios';
 
 interface PaymentMainProps {
   className?: string;
@@ -116,38 +117,50 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
       refetchPayments();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'payment.action_remove_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 
-    //Download Payment
-    const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
-      mutationFn: (data: { id: number; template: string }) =>
-        api.payment.download(data.id,cabinet?.id ||0 ,data.template),
-      onSuccess: () => {
-        toast.success(tInvoicing('payment.action_download_success'));
-        setDownloadDialog(false);
-      },
-      onError: (error) => {
-        toast.error(
-          getErrorMessage('invoicing', error, tInvoicing('payment.action_download_failure'))
-        );
-      }
-    });
+  //Download Payment
+  const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
+    mutationFn: (data: { id: number; template: string }) =>
+      api.payment.download(data.id, cabinet?.id || 0, data.template),
+    onSuccess: () => {
+      toast.success(tInvoicing('payment.action_download_success'));
+      setDownloadDialog(false);
+    },
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'payment.action_download_failure',
+          t: tInvoicing
+        })
+      );
+    }
+  });
 
   const isPending = isFetchPending || paging || resizing || searching || sorting;
 
   return (
     <>
       <PaymentDownloadDialog
-            id={paymentManager?.id || 0}
-            open={downloadDialog}
-            downloadPayment={(template: string) => {
-              paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
-            }}
-            isDownloadPending={isDownloadPending}
-            onClose={() => setDownloadDialog(false)}
+        id={paymentManager?.id || 0}
+        open={downloadDialog}
+        downloadPayment={(template: string) => {
+          paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
+        }}
+        isDownloadPending={isDownloadPending}
+        onClose={() => setDownloadDialog(false)}
       />
       <PaymentDeleteDialog
         id={paymentManager?.id}

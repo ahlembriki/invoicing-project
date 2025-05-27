@@ -81,7 +81,7 @@ export const InterlocutorContactInformation: React.FC<InterlocutorContactInforma
       {/* email */}
       <div>
         <div className="mx-1 w-full">
-          <Label>{tCommon('interlocutor.attributes.email')}</Label>
+          <Label>{tCommon('interlocutor.attributes.email')} (*)</Label>
           <Input
             isPending={loading || false}
             type="email"

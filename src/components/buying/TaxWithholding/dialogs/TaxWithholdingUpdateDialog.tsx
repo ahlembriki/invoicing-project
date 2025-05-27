@@ -40,19 +40,23 @@ export const TaxWithholdingUpdateDialog: React.FC<TaxWithholdingUpdateDialogProp
   onClose
 }) => {
   const { t: tCommon } = useTranslation('common');
+  const { t: tInvoicing } = useTranslation('invoicing');
+
   const isDesktop = useMediaQuery('(min-width: 1500px)');
   const title = (
     <>
       <WalletCards />
-      <Label className="font-semibold">Mise à jour de Retenue à la source</Label>
+      <Label className="font-semibold">
+        {tInvoicing('withholding.dialogs.update_dialog.title')}
+      </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-10 w-10" />
       <Label className="leading-5">
-        Vous pouvez ici mettre à jour les détails du taxe sélectionnée. Assurez-vous de vérifier vos
-        modifications avant de les enregistrer.
+        {tInvoicing('withholding.dialogs.update_dialog.description')}
+
       </Label>
     </>
   );

@@ -15,8 +15,9 @@ import { useQuotationManager } from './hooks/useQuotationManager';
 import { QuotationActionsContext } from './data-table/ActionsContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
-import { QuotationInvoiceDialog } from'./dialogs/QuotationInvoiceDialog';
+import { QuotationInvoiceDialog } from './dialogs/QuotationInvoiceDialog';
 import { DuplicateBuyingQuotationDto } from '@/types/quotations/buying-quotation';
+import { AxiosError } from 'axios';
 
 interface QuotationMainProps {
   className?: string;
@@ -53,7 +54,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
 
   const [deleteDialog, setDeleteDialog] = React.useState(false);
   const [duplicateDialog, setDuplicateDialog] = React.useState(false);
- // const [downloadDialog, setDownloadDialog] = React.useState(false);
+  // const [downloadDialog, setDownloadDialog] = React.useState(false);
   const [invoiceDialog, setInvoiceDialog] = React.useState(false);
 
   const {
@@ -89,7 +90,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
     //dialogs
     openDeleteDialog: () => setDeleteDialog(true),
     openDuplicateDialog: () => setDuplicateDialog(true),
-   // openDownloadDialog: () => setDownloadDialog(true),
+    // openDownloadDialog: () => setDownloadDialog(true),
     openInvoiceDialog: () => setInvoiceDialog(true),
     //search, filtering, sorting & paging
     searchTerm,
@@ -113,9 +114,14 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       refetchQuotations();
       setDeleteDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_remove_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_remove_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -129,9 +135,14 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       await router.push(`/buying/quotation/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_duplicate_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_duplicate_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -142,17 +153,23 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
     mutationFn: (data: { id?: number; createInvoice: boolean }) =>
       api.buyingQuotation.invoice(data.id, data.createInvoice),
     onSuccess: (data, variables) => {
-      toast.success('Devis facturé avec succès');
+      toast.success(tInvoicing('quotation.action_invoice_success'));
       refetchQuotations();
-    
+
       if (variables.createInvoice && data.invoices?.length) {
         const lastInvoiceId = data.invoices[data.invoices.length - 1].id;
         router.push(`/buying/invoice/${lastInvoiceId}/edit`);
       }
-       },
-    onError: (error) => {
-      const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
-      toast.error(message);
+    },
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_invoice_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 
@@ -205,7 +222,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
         onClose={() => setInvoiceDialog(false)}
       />
 
-      
+
       <QuotationActionsContext.Provider value={context}>
         <Card className={className}>
           <CardHeader>

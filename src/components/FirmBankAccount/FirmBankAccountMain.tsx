@@ -18,6 +18,7 @@ import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
 import { BreadcrumbRoute, useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { useRouter } from 'next/router';
+import { AxiosError } from 'axios';
 
 interface FirmBankAccountMainProps {
   firmId:number;
@@ -32,6 +33,7 @@ export const FirmBankAccountMain: React.FC<FirmBankAccountMainProps> = ({ classN
   const { t: tCommon } = useTranslation('common');
   const { t: tContacts } = useTranslation('contacts');
   const { t: tCurrency } = useTranslation('currency');
+  const { t: tSettings } = useTranslation('settings');
 
   //set page title in the breadcrumb
   const { setRoutes } = useBreadcrumb();
@@ -126,30 +128,42 @@ export const FirmBankAccountMain: React.FC<FirmBankAccountMainProps> = ({ classN
   const { mutate: createBankAccount, isPending: isCreatePending } = useMutation({
     mutationFn: (data: CreateFirmBankAccountDto) => api.firmBankAccount.create({...data,firmId}),
     onSuccess: () => {
-      toast.success(tContacts('bank_account.action_add_success'));
+      toast.success(tSettings('bank_account.action_add_success'));
       refetchBankAccounts();
       bankAccountManager.reset();
       setCreateDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_add_failure');
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+             toast.error(
+               getErrorMessage({
+                 error,
+                 namespace: 'settings',
+                 fallbackKey: 'bank_account.action_add_failure',
+                 t: tSettings
+               })
+             );
+           }
   });
 
   //update bank account
   const { mutate: updateBankAccount, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: UpdateFirmBankAccountDto) => api.firmBankAccount.update(data),
     onSuccess: () => {
-      toast.success(tContacts('bank_account.action_add_success'));
+      toast.success(tSettings('bank_account.action_edit_success'));
       refetchBankAccounts();
       bankAccountManager.reset();
       setUpdateDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_add_failure');
-      toast.error(message);
-    }
+      onError: (error: AxiosError<any>) => {
+            toast.error(
+              getErrorMessage({
+                error,
+                namespace: 'settings',
+                fallbackKey: 'bank_account.action_edit_failure',
+                t: tSettings
+              })
+            );
+          }
   });
 
   //remove bank account
@@ -157,28 +171,41 @@ export const FirmBankAccountMain: React.FC<FirmBankAccountMainProps> = ({ classN
     mutationFn: (id: number) => api.firmBankAccount.remove(id),
     onSuccess: () => {
       if (bankAccounts?.length == 1 && page > 1) setPage(page - 1);
-      toast.success(tContacts('bank_account.action_remove_success'));
+      toast.success(tSettings('bank_account.action_remove_success'));
       refetchBankAccounts();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('settings', error, 'bank_account.action_remove_failure'));
-    }
+   onError: (error: AxiosError<any>) => {
+            toast.error(
+              getErrorMessage({
+                error,
+                namespace: 'settings',
+                fallbackKey: 'bank_account.action_remove_failure',
+                t: tSettings
+              })
+            );
+          }
   });
 
   //promote bank account
   const { mutate: promoteBankAccount, isPending: isPromotionPending } = useMutation({
     mutationFn: (data: FirmBankAccount) => api.firmBankAccount.update({ ...data, isMain: true }),
     onSuccess: (data) => {
-      toast.success(tContacts('bank_account.action_promote_success', { name: data.name }));
+      toast.success(tSettings('bank_account.action_promote_success', { name: data.name }));
       refetchBankAccounts();
       bankAccountManager.reset();
       setPromoteDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_promote_success');
-      toast.error(message);
-    }
+     onError: (error: AxiosError<any>) => {
+            toast.error(
+              getErrorMessage({
+                error,
+                namespace: 'settings',
+                fallbackKey: 'bank_account.action_promote_failure',
+                t: tSettings
+              })
+            );
+          }
   });
 
   const handleBankAccountCreateSubmit = () => {

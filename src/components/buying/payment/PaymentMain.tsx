@@ -16,6 +16,7 @@ import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import { BuyingPayment } from '@/types/payments/buying-payment';
 import { PaymentDownloadDialog } from './dialogs/PaymentDownloadDialog';
 import useCabinet from '@/hooks/content/useCabinet';
+import { AxiosError } from 'axios';
 
 interface PaymentMainProps {
   className?: string;
@@ -117,9 +118,16 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
       refetchPayments();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
-    }
+     onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'payment.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   //Download Payment
@@ -130,11 +138,16 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
       toast.success(tInvoicing('payment.action_download_success'));
       setDownloadDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('payment.action_download_failure'))
-      );
-    }
+  onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'invoicing',
+            fallbackKey: 'payment.action_download_failure',
+            t: tInvoicing
+          })
+        );
+      }
   });
 
   const isPending = isFetchPending || paging || resizing || searching || sorting;

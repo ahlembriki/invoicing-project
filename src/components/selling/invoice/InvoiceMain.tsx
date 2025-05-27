@@ -16,6 +16,7 @@ import { InvoiceDownloadDialog } from './dialogs/InvoiceDownloadDialog';
 import { InvoiceActionsContext } from './data-table/ActionsContext';
 import { DataTable } from './data-table/data-table';
 import { getInvoiceColumns } from './data-table/columns';
+import { AxiosError } from 'axios';
 
 interface InvoiceMainProps {
   className?: string;
@@ -110,8 +111,15 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       refetchInvoices();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_remove_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 
@@ -124,9 +132,14 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       await router.push(`/selling/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_duplicate_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -139,9 +152,14 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       toast.success(tInvoicing('invoice.action_download_success'));
       setDownloadDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_download_failure',
+          t: tInvoicing
+        })
       );
     }
   });

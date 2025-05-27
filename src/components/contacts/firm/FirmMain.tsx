@@ -13,6 +13,7 @@ import { DataTable } from './data-table/data-table';
 import { FirmActionsContext } from './data-table/ActionsContext';
 import { getFirmColumns } from './data-table/columns';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import { AxiosError } from 'axios';
 
 interface FirmMainProps {
   className?: string;
@@ -106,9 +107,16 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
       refetchFirms();
       firmManager.reset();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('contacts', error, tContacts('firm.action_remove_failure')));
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'contacts',
+             fallbackKey: 'firm.action_remove_failure',
+             t: tContacts
+           })
+         );
+       }
   });
 
   const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;

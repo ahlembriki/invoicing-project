@@ -18,6 +18,7 @@ import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface TaxMainProps {
   className?: string;
@@ -110,11 +111,18 @@ const TaxMain: React.FC<TaxMainProps> = ({ className }) => {
   const { mutate: createTax, isPending: isCreatePending } = useMutation({
     mutationFn: (data: Tax) => api.tax.create(data),
     onSuccess: () => {
-      toast.success('Taxe ajoutée avec succès');
+      toast.success(tSettings('tax.action_add_success'));
       refetchTaxes();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la création du taxe'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'tax.action_add_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -122,11 +130,18 @@ const TaxMain: React.FC<TaxMainProps> = ({ className }) => {
   const { mutate: updateTax, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: Tax) => api.tax.update(data),
     onSuccess: () => {
-      toast.success('Taxe modifiée avec succès');
+      toast.success(tSettings('tax.action_edit_success'));
       refetchTaxes();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la modification du taxe'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'tax.action_edit_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -135,12 +150,19 @@ const TaxMain: React.FC<TaxMainProps> = ({ className }) => {
     mutationFn: (id: number) => api.tax.remove(id),
     onSuccess: () => {
       if (taxes?.length == 1 && page > 1) setPage(page - 1);
-      toast.success('Taxe supprimée avec succès');
+      toast.success(tSettings('tax.action_remove_success'));
       refetchTaxes();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la suppression du taxe'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'tax.action_remove_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -148,7 +170,7 @@ const TaxMain: React.FC<TaxMainProps> = ({ className }) => {
     const tax = taxManger.getTax();
     const validation = api.tax.validate(tax);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       createTax(tax);
@@ -160,7 +182,7 @@ const TaxMain: React.FC<TaxMainProps> = ({ className }) => {
     const tax = taxManger.getTax();
     const validation = api.tax.validate(tax);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       updateTax(tax);

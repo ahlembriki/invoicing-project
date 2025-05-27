@@ -17,6 +17,7 @@ import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import ContentSection from '@/components/common/ContentSection';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface SequentialMainProps {
   className?: string;
@@ -61,11 +62,18 @@ export const SequentialMain: React.FC<SequentialMainProps> = ({ className }) => 
     mutationFn: (updateSequential: UpdateQuotationSequentialNumber) =>
       api.quotation.updateQuotationsSequentials(updateSequential),
     onSuccess: (data) => {
-      toast.success(`mises à jour avec succès`);
+      toast.success('sequence.action_update_success');
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la mise à jour'));
-    }
+   onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'settings',
+            fallbackKey: 'sequence.action_update_failure',
+            t: tSettings
+          })
+        );
+      }
   });
 
   const handleSubmit = async () => {

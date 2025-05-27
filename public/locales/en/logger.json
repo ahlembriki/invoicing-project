@@ -13,8 +13,11 @@
       "context": "Context",
       "logged_at": "Logged At",
       "id": "ID",
-      "lastactivities":"Activities"
-    }
+      "lastactivities": "Activities"
+    },
+    "action_connecting_failure": "Error while connecting to the server",
+    "action_connecting_success": "Successfully connected to the server",
+    "action_disconnecting_success": "Successfully disconnected from the server"
   },
   "event_context": {
     "user": "User",
@@ -33,23 +36,19 @@
     "user_deleted": "User Deleted",
     "user_activated": "User Acitivated",
     "user_deactivated": "User Deactivated",
-
     "role_created": "Role Created",
     "role_updated": "Role Updated",
     "role_deleted": "Role Deleted",
     "role_duplicated": "Role Duplicated",
-
     "firm_created": "Firm Created",
     "firm_updated": "Firm Updated",
     "firm_deleted": "Firm Deleted",
-
     "interlocutor_created": "Interlocutor Created",
     "interlocutor_updated": "Interlocutor Updated",
     "interlocutor_deleted": "Interlocutor Deleted",
     "interlocutor_promoted": "Interlocutor Promoted",
     "interlocutor_associated": "Interlocutor Associated",
     "interlocutor_unassociated": "Interlocutor Unassociated",
-
     "buying_quotation_created": "Buying Quotation Created",
     "buying_quotation_updated": "Buying Quotation Updated",
     "buying_quotation_deleted": "Buying Quotation Deleted",
@@ -57,20 +56,15 @@
     "buying_quotation_invoiced_marked": "Buying Quotation Invoiced Marked",
     "buying_quotation_invoiced": "Buying Quotation Invoiced",
     "buying_quotation_duplicated": "Buying Quotation Duplicated",
-
     "buying_invoice_created": "Buying Invoice Created",
     "buying_invoice_updated": "Buying Invoice Updated",
     "buying_invoice_deleted": "Buying Invoice Deleted",
     "buying_invoice_duplicated": "Buying Invoice Duplicated",
     "buying_invoice_printed": "Buying Invoice Printed",
-
-
     "buying_payment_created": "Buying Payment Created",
     "buying_payment_updated": "Buying Payment Updated",
     "buying_payment_deleted": "Buying Payment Deleted",
     "buying_payment_printed": "Buying Payment Printed",
-
-
     "selling_quotation_created": "Selling Quotation Created",
     "selling_quotation_updated": "Selling Quotation Updated",
     "selling_quotation_deleted": "Selling Quotation Deleted",
@@ -78,48 +72,37 @@
     "selling_quotation_invoiced_marked": "Selling Quotation Invoiced Marked",
     "selling_quotation_invoiced": "Selling Quotation Invoiced",
     "selling_quotation_duplicated": "Selling Quotation Duplicated",
-
     "selling_invoice_created": "Selling Invoice Created",
     "selling_invoice_updated": "Selling Invoice Updated",
     "selling_invoice_deleted": "Selling Invoice Deleted",
     "selling_invoice_duplicated": "Selling Invoice Duplicated",
     "selling_invoice_printed": "Selling Invoice Printed",
-
-
     "selling_payment_created": "Selling Payment Created",
     "selling_payment_updated": "Selling Payment Updated",
     "selling_payment_deleted": "Selling Payment Deleted",
     "selling_payment_printed": "Selling Payment Printed",
-
     "activity_created": "Activity Created",
     "activity_updated": "Activity Updated",
     "activity_deleted": "Activity Deleted",
-
-    "bank_account_created":"Bank Account Created",
-    "bank_account_updated":"Bank Account Updated",
-    "bank_account_deleted":"Bank Account Deleted",
-
-    "firm_bank_account_created":"Firm Bank Account Created",
-    "firm_bank_account_updated":"Firm Bank Account Updated",
-    "firm_bank_account_deleted":"Firm Bank Account Deleted",
-
-
-    "default_condition_created":"Default Condition Created",
-    "default_condition_updated":"Default Condition Updated",
-    "default_condition_deleted":"default Condition Deleted",
-    "default_conditions_updated":"Default Conditions Updated",
-
-    "payment_condition_created":"Payment Condition Created",
-    "payment_condition_updated":"Payment Condition Updated",
-    "payment_condition_deleted":"Payment Condition Deleted",
-
-    "tax_withholding_created":"Tax Withholding Created",
-    "tax_withholding_updated":"Tax Withholding Updated",
-    "tax_withholding_deleted":"Tax Withholding Deleted",
-
-    "tax_created":"Tax Created",
-    "tax_updated":"Tax Updated",
-    "tax_deleted":"Tax Deleted"
+    "bank_account_created": "Bank Account Created",
+    "bank_account_updated": "Bank Account Updated",
+    "bank_account_deleted": "Bank Account Deleted",
+    "firm_bank_account_created": "Firm Bank Account Created",
+    "firm_bank_account_updated": "Firm Bank Account Updated",
+    "firm_bank_account_deleted": "Firm Bank Account Deleted",
+    "default_condition_created": "Default Condition Created",
+    "default_condition_updated": "Default Condition Updated",
+    "default_condition_deleted": "default Condition Deleted",
+    "default_conditions_updated": "Default Conditions Updated",
+    "payment_condition_created": "Payment Condition Created",
+    "payment_condition_updated": "Payment Condition Updated",
+    "payment_condition_deleted": "Payment Condition Deleted",
+    "tax_withholding_created": "Tax Withholding Created",
+    "tax_withholding_updated": "Tax Withholding Updated",
+    "tax_withholding_deleted": "Tax Withholding Deleted",
+    "tax_created": "Tax Created",
+    "tax_updated": "Tax Updated",
+    "tax_deleted": "Tax Deleted"
   },
   "events": {
     "user_created": "A new user record <strong>{{user_name}}</strong> was successfully created by user <strong>{{username}}</strong>.",
@@ -127,28 +110,22 @@
     "user_deleted": "The user <strong>{{user_name}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "user_activated": "The user <strong>{{user_name}}</strong> was successfully activated by user <strong>{{username}}</strong>.",
     "user_deactivated": "The user <strong>{{user_name}}</strong> was successfully deactivated by user <strong>{{username}}</strong>.",
-
-
     "activity_created": "A new activity record <strong>{{activity_label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "activity_updated": "The activity <strong>{{activity_label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "activity_deleted": "The activity <strong>{{activity_label}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
-
     "role_created": "A new role record <strong>{{role_label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "role_updated": "The role <strong>{{role_label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "role_deleted": "The role <strong>{{role_label}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "role_duplicated": "The role <strong>{{role_label}}</strong> has been successfully duplicated as <strong>{{duplicate_label}}</strong> by user <strong>{{username}}</strong>.",
-
     "firm_created": "A new firm record <strong>{{firm_name}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "firm_updated": "The firm  <strong>{{firm_name}}</strong> was successfully updated by user  <strong>{{username}}</strong>.",
     "firm_deleted": "The firm  <strong>{{firm_name}}</strong> was successfully deleted by user  <strong>{{username}}</strong>.",
-
     "interlocutor_created": "A new interlocutror record <strong>{{interlocutor}}</strong> was successfully created by user  <strong>{{username}}</strong>.",
     "interlocutor_updated": "The interlocutror <strong>{{interlocutor}}</strong> was successfully updated by user  <strong>{{username}}</strong>.",
     "interlocutor_deleted": "The interlocutror <strong>{{interlocutor}</strong> was successfully deleted by user  <strong>{{username}}</strong>.",
     "interlocutor_promoted": "The interlocutror <strong>{{promoted}}</strong> has been promoted to the main interlocutor in <strong>{{firm_name}}</strong>, replacing  <strong>{{demoted}}</strong>, by user <strong>{{username}}</strong>.",
-    "interlocutor_associated":  "The interlocutror <strong>{{interlocutor}}</strong> was successfully associated to firm <strong>{{firm_name}}</strong> by user  <strong>{{username}}</strong>.",
-    "interlocutor_unassociated":  "The interlocutror <strong>{{interlocutor}}</strong> was successfully unassociated to firm <strong>{{firm_name}}</strong> by user  <strong>{{username}}</strong>.",
-
+    "interlocutor_associated": "The interlocutror <strong>{{interlocutor}}</strong> was successfully associated to firm <strong>{{firm_name}}</strong> by user  <strong>{{username}}</strong>.",
+    "interlocutor_unassociated": "The interlocutror <strong>{{interlocutor}}</strong> was successfully unassociated to firm <strong>{{firm_name}}</strong> by user  <strong>{{username}}</strong>.",
     "buying_quotation_created": "A new buying quotation record <strong>{{quotation_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "buying_quotation_updated": "The buying quotation <strong>{{quotation_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "buying_quotation_deleted": "The buying quotation <strong>{{quotation_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
@@ -156,19 +133,15 @@
     "buying_quotation_invoiced_marked": "The buying quotation <strong>{{quotation_seq}}</strong> has been successfully marked as invoiced by user <strong>{{username}}</strong>.",
     "buying_quotation_invoiced": "The buying quotation <strong>{{quotation_seq}}</strong> has been successfully invoiced under invoice <strong>{{invoice_seq}}</strong> by user <strong>{{username}}</strong>.",
     "buying_quotation_duplicated": "The buying quotation <strong>{{quotation_seq}}</strong> has been successfully duplicated as <strong>{{duplicate_seq}}</strong> by user <strong>{{username}}</strong>.",
-
     "buying_invoice_created": "A new buying invoice record <strong>{{invoice_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "buying_invoice_updated": "The buying invoice <strong>{{invoice_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "buying_invoice_deleted": "The buying invoice <strong>{{invoice_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "buying_invoice_duplicated": "The buying invoice <strong>{{invoice_seq}}</strong> has been successfully duplicated as <strong>{{duplicate_seq}}</strong> by user <strong>{{username}}</strong>.",
     "buying_invoice_printed": "The buying invoice <strong>{{invoice_seq}}</strong> was successfully printed by user <strong>{{username}}</strong>.",
-
     "buying_payment_created": "A new buying payment record <strong>{{payment_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "buying_payment_deleted": "The buying payment <strong>{{payment_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "buying_payment_updated": "The buying payment <strong>{{payment_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "buying_payment_printed": "The buying payment <strong>{{payment_seq}}</strong> was successfully printed by user <strong>{{username}}</strong>.",
-
-
     "selling_quotation_created": "A new selling quotation record <strong>{{quotation_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "selling_quotation_updated": "The selling quotation <strong>{{quotation_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "selling_quotation_deleted": "The selling quotation <strong>{{quotation_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
@@ -176,42 +149,33 @@
     "selling_quotation_invoiced_marked": "The selling quotation <strong>{{quotation_seq}}</strong> has been successfully marked as invoiced by user <strong>{{username}}</strong>.",
     "selling_quotation_invoiced": "The selling quotation <strong>{{quotation_seq}}</strong> has been successfully invoiced under invoice <strong>{{invoice_seq}}</strong> by user <strong>{{username}}</strong>.",
     "selling_quotation_duplicated": "The selling quotation <strong>{{quotation_seq}}</strong> has been successfully duplicated as <strong>{{duplicate_seq}}</strong> by user <strong>{{username}}</strong>.",
-
     "selling_invoice_created": "A new selling invoice record <strong>{{invoice_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "selling_invoice_updated": "The selling invoice <strong>{{invoice_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "selling_invoice_deleted": "The selling invoice <strong>{{invoice_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "selling_invoice_duplicated": "The selling invoice <strong>{{invoice_seq}}</strong> has been successfully duplicated as <strong>{{duplicate_seq}}</strong> by user <strong>{{username}}</strong>.",
     "selling_invoice_printed": "The selling invoice <strong>{{invoice_seq}}</strong> was successfully printed by user <strong>{{username}}</strong>.",
-
     "selling_payment_created": "A new selling payment record <strong>{{payment_seq}}</strong> was successfully created by user <strong>{{username}}</strong>.",
     "selling_payment_deleted": "The selling payment <strong>{{payment_seq}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
     "selling_payment_updated": "The selling payment <strong>{{payment_seq}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
     "selling_payment_printed": "The selling payment <strong>{{payment_seq}}</strong> was successfully printed by user <strong>{{username}}</strong>.",
-
-
-    "bank_account_created":"A new bank account record <strong>{{rib}}</strong> was successfully created by user <strong>{{username}}</strong>.",
-    "bank_account_updated":"The bank account <strong>{{rib}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-    "bank_account_deleted":"The bank account <strong>{{rib}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
-
-    "firm_bank_account_created":"A new firm bank account record <strong>{{rib}}</strong> was successfully created for firm <strong>{{firm_name}}</strong> by user <strong>{{username}}</strong>.",
-    "firm_bank_account_updated":"The firm bank account <strong>{{rib}}</strong> of firm <strong>{{firm_name}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-    "firm_bank_account_deleted":"The firm bank account <strong>{{rib}}</strong> of firm <strong>{{firm_name}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
-
-    "default_condition_created":"A new default condition record was successfully created by user <strong>{{username}}</strong>.",
-    "default_condition_updated":"The default condition was successfully updated by user <strong>{{username}}</strong>.",
-    "default_condition_deleted":"The default condition was successfully deleted by user <strong>{{username}}</strong>.",
-    "default_conditions_updated":"The defaults conditions was successfully updated by user <strong>{{username}}</strong>.",
-
-    "payment_condition_created":"A new payment condition record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
-    "payment_condition_updated":"The payment condition <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-    "payment_condition_deleted":"The payment condition <strong>{{label}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
-
-    "tax_withholding_created":"A new tax withholding  record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
-    "tax_withholding_updated":"The tax withholding  <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-    "tax_withholding_deleted":"The tax withholding  <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-
-    "tax_created":"A new tax record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
-    "tax_updated":"The tax <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
-    "tax_deleted":"The tax <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>."
+    "bank_account_created": "A new bank account record <strong>{{rib}}</strong> was successfully created by user <strong>{{username}}</strong>.",
+    "bank_account_updated": "The bank account <strong>{{rib}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "bank_account_deleted": "The bank account <strong>{{rib}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
+    "firm_bank_account_created": "A new firm bank account record <strong>{{rib}}</strong> was successfully created for firm <strong>{{firm_name}}</strong> by user <strong>{{username}}</strong>.",
+    "firm_bank_account_updated": "The firm bank account <strong>{{rib}}</strong> of firm <strong>{{firm_name}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "firm_bank_account_deleted": "The firm bank account <strong>{{rib}}</strong> of firm <strong>{{firm_name}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
+    "default_condition_created": "A new default condition record was successfully created by user <strong>{{username}}</strong>.",
+    "default_condition_updated": "The default condition was successfully updated by user <strong>{{username}}</strong>.",
+    "default_condition_deleted": "The default condition was successfully deleted by user <strong>{{username}}</strong>.",
+    "default_conditions_updated": "The defaults conditions was successfully updated by user <strong>{{username}}</strong>.",
+    "payment_condition_created": "A new payment condition record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
+    "payment_condition_updated": "The payment condition <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "payment_condition_deleted": "The payment condition <strong>{{label}}</strong> was successfully deleted by user <strong>{{username}}</strong>.",
+    "tax_withholding_created": "A new tax withholding  record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
+    "tax_withholding_updated": "The tax withholding  <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "tax_withholding_deleted": "The tax withholding  <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "tax_created": "A new tax record <strong>{{label}}</strong> was successfully created by user <strong>{{username}}</strong>.",
+    "tax_updated": "The tax <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>.",
+    "tax_deleted": "The tax <strong>{{label}}</strong> was successfully updated by user <strong>{{username}}</strong>."
   }
 }

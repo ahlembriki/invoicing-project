@@ -16,9 +16,11 @@
     "action_add_success": "Firm successfully added",
     "action_remove_failure": "Error while removing the firm",
     "action_remove_success": "Firm successfully removed",
+    "action_update_failure": "Error while updating the firm",
+    "action_update_success": "Firm successfully updated",
     "add_button_label": "New Firm",
     "attributes": {
-      "entreprise_number":"Entreprise Number",
+      "entreprise_number": "Entreprise Number",
       "activity": "Activity",
       "created_at": "Date of Creation",
       "currency": "Currency",
@@ -36,13 +38,14 @@
       "type": "Firm Type",
       "website": "Website"
     },
-    "client":"Client",
-    "supplier":"Supplier",
+    "client": "Client",
+    "supplier": "Supplier",
     "card_description": "This section offers a comprehensive and structured overview of all firm, ensuring clarity and ease of access.",
     "errors": {
       "empty_entreprise_name": "Firm name is required",
       "firm_name_already_taken": "Firm name is already taken",
-      "tax_number_already_taken": "Tax number is already taken"
+      "tax_number_already_taken": "Tax number is already taken",
+      "wrong_password": "Invalid current password"
     },
     "deleteLabel": "Deletion of Firm",
     "deletePrompt": "Do you really want to delete the firm",
@@ -104,19 +107,15 @@
       "firms": "Firms"
     },
     "card_description": "This section offers a comprehensive and structured overview of all interlocutors, ensuring clarity and ease of access.",
-
     "create_dialog_description": "Use this menu to create a new interlocutor or associate an existing one. Make sure all required fields are filled before saving.",
     "update_dialog_description": "Enter the details to update the interlocutor. Make sure all required fields are filled before saving.",
     "disassociate_dialog_description": "This action is permanent and cannot be undone. All associations with this company will also be removed.",
     "promote_dialog_description": "Ensure this action aligns with their responsibilities, as it may impact system functionality.",
     "delete_dialog_description": "This action is permanent and cannot be undone. All associations with this interlocutor will also be removed.",
-
     "delete_label": "Deletion of Interlocutor",
-
     "disassociate_prompt": "Do you really want to disassociate the interlocutor",
     "promote_prompt": "Do you really want to promote the interlocutor",
     "delete_prompt": "Do you really want to delete the interlocutor",
-
     "empty_cells": {
       "phone": "No Phone",
       "position": "No Position"
@@ -126,7 +125,10 @@
       "associate": "Existing Interlocutor"
     },
     "errors": {
-      "surpassed_firm_limit": "You have mentioned all the possible firm available"
+      "surpassed_firm_limit": "You have mentioned all the possible firm available",
+      "deletion_restricted":"Interlocutor cannot be deleted because he is a main interlocutor for a firm",
+      "interlocutor_email_already_taken": "Interlocutor email is already taken"
+      
     },
     "list": "List of Interlocutors",
     "new": "New Interlocutor",
@@ -143,17 +145,17 @@
       "invoices": "Invoices"
     }
   },
-  "quotations":{
-    "buying_quotations":"Buying Quotations",
-    "selling_quotations":"Selling Quotations"
+  "quotations": {
+    "buying_quotations": "Buying Quotations",
+    "selling_quotations": "Selling Quotations"
   },
-  "invoices":{
-    "buying_invoices":"Buying Invoices",
-    "selling_invoices":"Selling Invoices"
+  "invoices": {
+    "buying_invoices": "Buying Invoices",
+    "selling_invoices": "Selling Invoices"
   },
-  "payments":{
-    "buying_payments":"Buying Payments",
-    "selling_payments":"Selling Payments"
+  "payments": {
+    "buying_payments": "Buying Payments",
+    "selling_payments": "Selling Payments"
   },
   "bank_accounts": {
     "action_add_failure": "Error while creating Bank Account",
@@ -166,17 +168,17 @@
     "action_promote_success": "Bank Account {{name}} promoted successfully",
     "add_button_label": "New Bank Account",
     "attributes": {
-        "name": "Bank Name",
-        "bic": "BIC/SWIFT",
-        "currency": "Currency",
-        "rib": "RIB",
-        "iban": "IBAN",
-        "isMain": "Main Bank"
+      "name": "Bank Name",
+      "bic": "BIC/SWIFT",
+      "currency": "Currency",
+      "rib": "RIB",
+      "iban": "IBAN",
+      "isMain": "Main Bank"
     },
     "card_description": "This section allows users to efficiently manage bank accounts by performing the key actions related to saved bank accounts",
     "hints": {
-        "create_dialog_hint": "Enter the details to create a new bank account. Make sure all the required fields are filled before saving.",
-        "update_dialog_hint": "Enter the details to update the bank account. Make sure all the required fields are filled before saving."
+      "create_dialog_hint": "Enter the details to create a new bank account. Make sure all the required fields are filled before saving.",
+      "update_dialog_hint": "Enter the details to update the bank account. Make sure all the required fields are filled before saving."
     },
     "new": "New Bank Account",
     "update": "Bank Account Update",

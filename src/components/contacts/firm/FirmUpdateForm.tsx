@@ -23,6 +23,7 @@ import { useDebounce } from '@/hooks/other/useDebounce';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/common';
+import { AxiosError } from 'axios';
 
 interface FirmFormProps {
   className?: string;
@@ -103,24 +104,29 @@ export const FirmUpdateForm = ({ className, firmId, edit = true }: FirmFormProps
     onSuccess: () => {
       if (!firmId) router.push(`/contacts/firms`);
       else refetchFirm();
-      toast.success('Entreprise modifié avec succès');
+      toast.success(tContact('firm.action_update_success'));
     },
-    onError: (error) => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        "Erreur lors de la modification de l'entreprise"
-      );
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'contacts',
+             fallbackKey: 'firm.action_update_failure',
+             t: tContact
+           })
+         );
+       }
   });
 
   //update handler
   const onSubmit = () => {
     const data = firmManager.getFirm() as UpdateFirmDto;
     const validation = api.firm.validate(data);
-    if (validation.message) toast.error(validation.message);
-    else {
+ if (validation.message) {
+      const full_message = validation.supp_message ? tCommon(validation.message) + ' : ' + tCommon(validation.supp_message)
+        : tCommon(validation.message)
+      toast.error(full_message);
+    }    else {
       updateFirm(data);
       router.push('/contacts/firms');
     }

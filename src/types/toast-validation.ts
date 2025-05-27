@@ -1,7 +1,6 @@
-import { ToastPosition, TypeOptions } from 'sonner';
 
 export interface ToastValidation {
   message: string;
-  type?: TypeOptions;
-  position?: ToastPosition;
+  params?: Record<string, any>;
+  supp_message?:string;
 }

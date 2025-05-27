@@ -49,10 +49,8 @@ export const QuotationDuplicateDialog: React.FC<QuotationDuplicateDialogProps> =
   const [includeFiles, setIncludeFiles] = React.useState(false);
 
   const header = (
-    <Label className="leading-5">
-      Voulez-vous vraiment dupliquer le devis N° <span className="font-semibold">{sequential}</span>{' '}
-      ?
-    </Label>
+    <Label className="leading-5">{tInvoicing('quotation.dialogs.duplicate_dialog_title',{id:sequential})}</Label>
+
   );
 
   const content = (

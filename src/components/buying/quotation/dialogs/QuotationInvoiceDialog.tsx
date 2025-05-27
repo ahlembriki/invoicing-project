@@ -52,10 +52,8 @@ export const QuotationInvoiceDialog: React.FC<QuotationInvoiceDialogProps> = ({
   const [invoiceMark, setInvoiceMark] = React.useState(false);
 
   const header = (
-    <Label className="leading-5">
-      Voulez-vous vraiment facturer le Devis N° <span className="font-semibold">{sequential}</span>{' '}
-      ?
-    </Label>
+    <Label className="leading-5">{tInvoicing('quotation.dialogs.invoice_dialog_title', { id: sequential })}</Label>
+
   );
 
   const content = (
@@ -73,7 +71,7 @@ export const QuotationInvoiceDialog: React.FC<QuotationInvoiceDialogProps> = ({
           if (id) invoice(id, status != BUYING_QUOTATION_STATUS.Invoiced ? !invoiceMark : true);
           onClose();
         }}>
-        <Check /> Facturer
+        <Check />  {tInvoicing('quotation.dialogs.to_invoice')}
         <Spinner className="ml-2" size={'small'} show={isInvoicePending} />
       </Button>
       <Button

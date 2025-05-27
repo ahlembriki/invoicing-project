@@ -27,6 +27,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface PaymentFormProps {
   className?: string;
@@ -78,13 +79,19 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     mutationFn: (data: { payment: CreateBuyingPaymentDto; files: File[] }) =>
       api.buyingPayment.create(data.payment, data.files),
     onSuccess: () => {
-      toast.success('Paiement crée avec succès');
+      toast.success(tInvoicing('payment.action_add_success'));
       router.push('/buying/payments');
     },
-    onError: (error) => {
-      const message = getErrorMessage('', error, 'Erreur lors de la création de paiement');
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'payment.action_add_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   //Reset Form
@@ -130,7 +137,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     };
     const validation = api.buyingPayment.validate(payment, used, paid);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       createPayment({
         payment,

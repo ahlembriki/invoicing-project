@@ -42,19 +42,23 @@ export const PaymentConditionUpdateDialog: React.FC<PaymentConditionUpdateDialog
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
 
   const title = (
     <>
       <Receipt />
-      <Label className="font-semibold">Mise à jour d&apos;une condition de paiement</Label>
+      <Label className="font-semibold">
+        {tSettings('payment_condition.dialogs.update_dialog.title')}
+        </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-10 w-10" />
       <Label className="leading-5">
-        Vous pouvez ici mettre à jour les détails de la condition de paiement sélectionnée.
-        Assurez-vous de vérifier vos modifications avant de les enregistrer.
+        {tSettings('payment_condition.dialogs.update_dialog.description')}
+
       </Label>
     </>
   );

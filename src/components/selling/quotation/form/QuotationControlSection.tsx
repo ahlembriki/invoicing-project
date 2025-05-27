@@ -36,6 +36,7 @@ import { Invoice } from '@/types/invoices/selling-invoice';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import { AxiosError } from 'axios';
 
 interface QuotationLifecycle {
   label: string;
@@ -110,38 +111,46 @@ export const QuotationControlSection = ({
 
   //Download Quotation
   const { mutate: downloadQuotation, isPending: isDownloadPending } = useMutation({
-    mutationFn: (data: { id: number; template: string }) =>
-      api.quotation.download(data.id, data.template),
-    onSuccess: () => {
-      toast.success(tInvoicing('quotation.action_download_success'));
-      setDownloadDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_download_failure'))
-      );
-    }
-  });
-
+      mutationFn: (data: { id: number; template: string }) =>
+        api.quotation.download(data.id, data.template),
+      onSuccess: () => {
+        toast.success(tInvoicing('quotation.action_download_success'));
+        setDownloadDialog(false);
+      },
+       onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'quotation.action_download_failure',
+             t: tInvoicing
+           })
+         );
+       }
+    });
   //duplicate dialog
   const [duplicateDialog, setDuplicateDialog] = React.useState(false);
 
   //Duplicate Quotation
-  const { mutate: duplicateQuotation, isPending: isDuplicationPending } = useMutation({
-    mutationFn: (duplicateQuotationDto: DuplicateQuotationDto) =>
-      api.quotation.duplicate(duplicateQuotationDto),
-    onSuccess: async (data) => {
-      toast.success(tInvoicing('quotation.action_duplicate_success'));
-      reset()
-      await router.push(`/selling/quotation/${data.id}/edit`);
-      setDuplicateDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_duplicate_failure'))
-      );
-    }
-  });
+   const { mutate: duplicateQuotation, isPending: isDuplicationPending } = useMutation({
+      mutationFn: (duplicateQuotationDto: DuplicateQuotationDto) =>
+        api.quotation.duplicate(duplicateQuotationDto),
+      onSuccess: async (data) => {
+        toast.success(tInvoicing('quotation.action_duplicate_success'));
+        await router.push(`/selling/quotation/${data.id}/edit`);
+        setDuplicateDialog(false);
+      },
+      onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'invoicing',
+            fallbackKey: 'quotation.action_duplicate_failure',
+            t: tInvoicing
+          })
+        );
+      }
+    });
 
   //delete dialog
   const [deleteDialog, setDeleteDialog] = React.useState(false);
@@ -154,9 +163,16 @@ export const QuotationControlSection = ({
       reset()
       router.push('/selling/quotations');
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, tInvoicing('quotation.action_remove_failure')));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'quotation.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   //invoice dialog
@@ -167,13 +183,19 @@ export const QuotationControlSection = ({
     mutationFn: (data: { id?: number; createInvoice: boolean }) =>
       api.quotation.invoice(data.id, data.createInvoice),
     onSuccess: (data) => {
-      toast.success('Devis facturé avec succès');
+       toast.success(tInvoicing('quotation.action_invoice_success'));
       router.push(`/selling/invoice/${data.invoices[data?.invoices?.length - 1].id}/edit`);
     },
-    onError: (error) => {
-      const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
-      toast.error(message);
-    }
+   onError: (error: AxiosError<any>) => {
+           toast.error(
+             getErrorMessage({
+               error,
+               namespace: 'invoicing',
+               fallbackKey: 'quotation.action_invoice_failure',
+               t: tInvoicing
+             })
+           );
+         }
   });
 
   const buttonsWithHandlers: QuotationLifecycle[] = [

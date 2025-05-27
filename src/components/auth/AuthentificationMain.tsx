@@ -15,6 +15,9 @@ import { LoginSchema, RegisterSchema } from '@/types/validations/auth.validation
 import Image from 'next/image';
 import LoginComponent from './LoginComponent';
 import RegisterComponent from './RegisterComponent';
+import { useTranslation } from 'react-i18next';
+import { AxiosError } from 'axios';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 interface AuthenticationPageProps {
   className?: string;
@@ -24,25 +27,29 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
   const authManager = useAuthManager();
   const authContext = React.useContext(AuthContext);
   const router = useRouter();
+  const { t: tCommon } = useTranslation('common');
 
   //login query
   const { mutate: login, isPending: isLoginPending } = useMutation({
     mutationFn: (dto: LoginDto) => api.auth.login(dto),
     onSuccess: (data) => {
-      toast('👋 Welcome Back!', {
-        description: "We're delighted to see you again."
-      });
+      toast.success(tCommon('auth.login.action_login_success'));
       authContext.setAuthenticated(true);
-       if (data.requirePasswordChange === true) {
-            router.push('/change-password');
-    } else {
-      router.push('/dashboard');
-    }
+      if (data.requirePasswordChange === true) {
+        router.push('/change-password');
+      } else {
+        router.push('/dashboard');
+      }
     },
-    onError: (error) => {
-      toast('🫢 oops!', {
-        description: getErrorMessage('', error, 'An error occurred during sign-in.')
-      });
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'common',
+          fallbackKey: 'auth.login.action_login_failure',
+          t: tCommon
+        })
+      );
     }
   });
 
@@ -50,16 +57,20 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
   const { mutate: register, isPending: isRegistrationPending } = useMutation({
     mutationFn: (dto: RegisterDto) => api.auth.register(dto),
     onSuccess: () => {
-      toast('🎯 Account Created Successfully', {
-        description: 'You can now login to your account.'
-      });
+      toast.success(tCommon('auth.register.action_register_success'));
+
       router.push('/dashboard');
 
     },
-    onError: (error) => {
-      toast('🫢 oops!', {
-        description: getErrorMessage('', error, 'An error occurred')
-      });
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'common',
+          fallbackKey: 'auth.register.action_register_failure',
+          t: tCommon
+        })
+      );
     }
   });
 
@@ -71,9 +82,11 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     };
     const result = LoginSchema.safeParse(dto);
     if (!result.success) {
-      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat().join(', ');
-      toast('🫢 oops!', { description: errorMessage });
-    } else {
+        const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+     toast.error(tCommon(errorMessage ));
+      
+      }
+     else {
       login(dto);
     }
   };
@@ -88,8 +101,10 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     };
     const result = RegisterSchema.safeParse(dto);
     if (!result.success) {
-      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat().join(', ');
-      toast('🫢 oops!', { description: errorMessage });
+    //const errorMessage = Object.values(result.error.flatten().fieldErrors).flat().join(', ');
+    const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+ 
+     toast.error(tCommon(errorMessage ));
     } else {
       delete dto.confirmPassword;
       register(dto);
@@ -106,15 +121,17 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     return (
       <div className={cn('w-full lg:grid lg:grid-cols-2 h-screen', className)}>
         <div className="relative flex items-center justify-center">
-          <div className="absolute top-4 right-4">
+          <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+            <LanguageSwitcher />
             <ModeToggle />
           </div>
 
-          <div className="flex flex-col w-[500px] text-center">
+
+          <div className="flex flex-col w-[500px] text-center  h-fit my-28">
             <Tabs defaultValue="sign-up" className="w-full">
               <TabsList>
-                <TabsTrigger value="sign-up">Create an Account</TabsTrigger>
-                <TabsTrigger value="sign-in">Already have an account?</TabsTrigger>
+                <TabsTrigger value="sign-up">{tCommon('auth.register.signup')}</TabsTrigger>
+                <TabsTrigger value="sign-in">{tCommon('auth.login.signin')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="sign-up">

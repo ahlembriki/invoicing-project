@@ -42,18 +42,24 @@ export const TaxUpdateDialog: React.FC<TaxUpdateDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
+
   const title = (
     <>
       <WalletCards />
-      <Label className="font-semibold">Mise à jour d&apos;un taxe</Label>
+      <Label className="font-semibold">
+        {tSettings('tax.dialogs.update_dialog.title')}
+
+      </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-10 w-10" />
       <Label className="leading-5">
-        Vous pouvez ici mettre à jour les détails du taxe sélectionnée. Assurez-vous de vérifier vos
-        modifications avant de les enregistrer.
+        {tSettings('tax.dialogs.update_dialog.description')}
+
       </Label>
     </>
   );

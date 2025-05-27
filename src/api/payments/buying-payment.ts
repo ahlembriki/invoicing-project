@@ -134,15 +134,17 @@ const remove = async (id: number): Promise<BuyingPayment> => {
 };
 
 const validate = (payment: Partial<BuyingPayment>, used: number, paid: number): ToastValidation => {
-  if (!payment.date) return { message: 'La date doit être définie' };
+ 
+  if(!payment.firmId) return {message : 'api.payment.required_firm'}
+  if (!payment.date) return { message: 'api.payment.required_date' };
   if (!payment?.amount || payment?.amount <= 0)
-    return { message: 'Le montant doit être supérieur à 0' };
+    return { message: 'api.payment.positive_amount' };
   if (payment?.fee == null || payment?.fee < 0)
-    return { message: 'Le frais doit être supérieur ou égal à 0' };
-  if (payment?.fee > payment?.amount) return { message: 'Le frais doit être inférieur au montant' };
+    return { message: 'api.payment.positive_or_zero_fee' };
+  if (payment?.fee > payment?.amount) return { message: 'api.payment.fee_less_than_amount' };
   if (paid !== used)
-    return { message: 'Le montant total doit être égal à la somme des montants des factures' };
-  return { message: '', position: 'bottom-right' };
+    return { message: 'api.payment.amount_equals_invoices_total' };
+  return { message: '' };
 };
 
 export const buyingPayment = { findOne, findPaginated, create, update, remove, validate , download };

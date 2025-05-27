@@ -41,19 +41,24 @@ export const TaxCreateDialog: React.FC<TaxCreateDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
 
   const title = (
     <>
       <WalletCards />
-      <Label className="font-semibold">Nouveau Taxe </Label>
+      <Label className="font-semibold">
+        {tSettings('tax.dialogs.create_dialog.title')}
+
+      </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-12 w-12" />
       <Label className="leading-5">
-        Introduisez les détails pour créer un nouveau taxe Assurez-vous que tous les champs
-        obligatoires sont remplis avant d&apos;enregistrer.
+        {tSettings('tax.dialogs.create_dialog.description')}
+
       </Label>
     </>
   );

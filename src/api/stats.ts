@@ -228,7 +228,6 @@ const getBuyingStats = async (
     });
     return response.data;
   } catch (error) {
-    console.error('Error fetching buying stats:', error);
     return buyingFactory();
   }
 };
@@ -248,7 +247,6 @@ const getClientStats = async (
     });
     return response.data;
   } catch (error) {
-    console.error('Error fetching client stats:', error);
     return clientFactory();
   }
 };
@@ -267,7 +265,6 @@ const getSupplierStats = async (
     });
     return response.data;
   } catch (error) {
-    console.error('Error fetching supplier stats:', error);
     return supplierFactory();
   }
 };
@@ -283,7 +280,6 @@ const getUserStats = async (
     });
     return response.data;
   } catch (error) {
-    console.error('Error fetching user stats:', error);
     return userStatsFactory();
   }
 };

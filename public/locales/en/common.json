@@ -1,14 +1,64 @@
 {
+  "auth": {
+    "register": {
+      "title": "Sign-Up",
+      "subtitle": "Enter your information to create an account",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "confirm_password": "Confirm Password",
+      "submit": "Create Account",
+      "signup": "Create an Account",
+      "action_register_success": "🎯 Account Created Successfully. You can now login to your account.",
+      "action_register_failure": "🫢 oops! An error occurred during sign-up."
+    },
+    "login": {
+      "title": "Sign-In",
+      "subtitle": "Enter your email and password to log in",
+      "email": "Email",
+      "password": "Password",
+      "forgot_password": "Forgot password?",
+      "submit": "Sign In",
+      "signin": "Already have an account?",
+      "action_login_success": "👋 Welcome Back! We're delighted to see you again.",
+      "action_login_failure": "🫢 oops! An error occurred during log-in."
+    },
+    "errors": {
+      "invalid_credentials": "Invalid Credentials",
+      "invalid_refereshtoken": "Invalid Refresh Token",
+      "username_already_exist": "This username already exist choose another one",
+      "email_already_exist": "This email already exist choose another one",
+      "invalid_email": "Invalid email",
+      "invalid_password": "Invalid password",
+      "invalid_username_format": "Invalid Username, it must contain only letters, numbers, or underscores",
+      "username_min_length": "Invalid Username, must be at least 3 characters long",
+      "password_min_length": "Password must be at least 8 characters long",
+      "passwords_dont_match": "Passwords do not match",
+      "password_format": "Password must contain only letters, numbers",
+      "user_min_age": "User must be at least 13 years old",
+      "role_required": "Please select a role",
+      "firstname_min_length": "Invalid Firstname, must be at least 3 characters",
+      "firstname_max_length": "Firstname must not exceed 25 characters",
+      "firstname_format": "Firstname must contain only letters and spaces",
+      "lastname_min_length": "Invalid Lastname, must be at least 3 characters",
+      "lastname_max_length": "Lastname must not exceed 25 characters",
+      "lastname_format": "Lastname must contain only letters and spaces",
+      "invalid_current_password": "Invalid Current password",
+      "new_password_format": "New Password must contain only letters, numbers",
+      "new_password_min_length": "New Password must be at least 8 characters long",
+      "wrong_password": "Invalid Current password"
+    }
+  },
   "404": {
     "go_back": "Go Back to Dashboard",
     "note1": "Something is missing...",
     "note2": "Sorry, we can't find this page. You'll find plenty of things to explore on the homepage."
   },
   "403": {
-  "go_back": "Go Back to Dashboard",
-  "note1": "Access denied...",
-  "note2": "Sorry, you don't have permission to view this page. Please contact an administrator if you think this is an error.",
-  "insufficient_permissions": "You do not have the necessary permissions to perform this action."
+    "go_back": "Go Back to Dashboard",
+    "note1": "Access denied...",
+    "note2": "Sorry, you don't have permission to view this page. Please contact an administrator if you think this is an error.",
+    "insufficient_permissions": "You do not have the necessary permissions to perform this action."
   },
   "add_joints": "Add Attachments",
   "answer": {
@@ -64,10 +114,9 @@
     "expired": "Expired",
     "validate": "Validate",
     "unassociate": "Unassociate",
-    "exit":"Exit",
+    "exit": "Exit",
     "controls": "Controls",
     "logout": "Logout"
-
   },
   "elements": "Elements",
   "files": {
@@ -87,7 +136,7 @@
     "max_file_warning": "Cannot upload more than {{count}} files",
     "file_rejected": "File {{name}} was rejected",
     "failed_to_upload": "Failed to upload {{target}}",
-    "chose_file":"Choose File"
+    "chose_file": "Choose File"
   },
   "languages": {
     "word": "Language",
@@ -102,8 +151,7 @@
     "administrative_tools": "Administrative Tools",
     "settings": "Settings",
     "Zc-AI": "Zc-AI",
-    "FS-AI":"Zc-Invoice's Helper"
-
+    "FS-AI": "Zc-Invoice's Helper"
   },
   "order": {
     "asc": "Ascending",
@@ -184,21 +232,148 @@
     "error": "An error occurred. Please try again.",
     "placeholder": "Type your question here...",
     "no_history": "No history found.",
-    "ConvoHistory": "Conversation History"  },
-  "delete": {
-  "confirm_delete": "Are you sure you want to delete?",
-  "irreversible_action_warning": "This action is irreversible. All associated data will be permanently deleted.",
-  "password": "Password",
-  "error": {
-    "password_required": "Password is required",
-    "invalid_password": "Incorrect password"
+    "ConvoHistory": "Conversation History"
   },
-  "cancel": "Cancel"
-},
-
+  "delete": {
+    "current_password": "Current password",
+    "confirm_delete": "Are you sure you want to delete?",
+    "irreversible_action_warning": "This action is irreversible. All associated data will be permanently deleted.",
+    "password": "Password",
+    "error": {
+      "password_required": "Password is required",
+      "invalid_password": "Incorrect password"
+    },
+    "cancel": "Cancel"
+  },
   "change_password": {
     "title": "Password Change Required",
     "description": "For security reasons, you must change your password before accessing the application."
+  },
+  "api": {
+    "quotation": {
+      "required_date": "Quotation date is required",
+      "required_reference": "Reference document is required",
+      "required_sequential": "Sequential number is required",
+      "invalid_sequential_format": "Sequential number must contain only uppercase letters, digits, and dashes.",
+      "min_sequential_length": "Sequential number must be at least 5 characters.",
+      "max_sequential_length": "Sequential number must not exceed 20 characters.",
+      "required_firm": "Firm is required",
+      "duplicate_sequential": "A quotation with this sequential number already exists for the selected firm.",
+      "required_due_date": "Due date is required",
+      "required_object": "Object is required",
+      "due_date_invalid": "Due date must be greater than or equal to the invoice date",
+      "required_firm_and_interlocutor": "Firm and interlocutor are required",
+      "required_article": "At least one article is required",
+      "required_article_title": "Article title is required",
+      "required_quantity": "Quantity is required",
+      "positive_quantity": "Quantity must be greater than 0",
+      "required_unit_price": "Unit price is required",
+      "positive_unit_price": "Unit price must be greater than 0",
+      "discount_min": "Discount must be greater than or equal to 0",
+      "discount_max_percentage": "Discount must be less than 100 %",
+      "date_min": "The date must be after or equal to {{date}}",
+      "date_max": "The date must be before or equal to {{date}}"
+    },
+    "invoice": {
+      "required_date": "Invoice date is required",
+      "required_reference": "Reference document is required",
+      "required_sequential": "Sequential number is required",
+      "invalid_sequential_format": "Sequential number must contain only uppercase letters, digits, and dashes.",
+      "min_sequential_length": "Sequential number must be at least 5 characters.",
+      "max_sequential_length": "Sequential number must not exceed 20 characters.",
+      "required_firm": "Firm is required",
+      "duplicate_sequential": "An invoice with this sequential number already exists for the selected firm.",
+      "required_due_date": "Due date is required",
+      "required_object": "Object is required",
+      "due_date_invalid": "Due date must be greater than or equal to the invoice date",
+      "required_firm_and_interlocutor": "Firm and interlocutor are required",
+      "required_article": "At least one article is required",
+      "required_article_title": "Article title is required",
+      "required_quantity": "Quantity is required",
+      "positive_quantity": "Quantity must be greater than 0",
+      "required_unit_price": "Unit price is required",
+      "positive_unit_price": "Unit price must be greater than 0",
+      "discount_min": "Discount must be greater than or equal to 0",
+      "discount_max_percentage": "Discount must be less than 100 %",
+      "date_min": "The date must be after or equal to {{date}}",
+      "date_max": "The date must be before or equal to {{date}}"
+    },
+    "payment": {
+      "required_firm": "Firm is required",
+      "required_date": "Date is required",
+      "positive_amount": "Amount must be greater than 0",
+      "positive_or_zero_fee": "Fee must be greater than or equal to 0",
+      "fee_less_than_amount": "Fee must be less than the amount",
+      "amount_equals_invoices_total": "Total amount must equal the sum of the invoice amounts",
+      "positive_remaining_amount": "Remaining amount cant be negative"
+    },
+    "withholding": {
+      "required_label": "Label is required",
+      "min_label_length": "label must be at least 3 characters.",
+      "required_rate": "Rate is required",
+      "rate_range": "Rate must be between 0 and 99% ."
+    },
+    "activity": {
+      "invalid_label": "The activity label must be at least 4 characters long and contain only letters or spaces."
+    },
+    "address": {
+      "address_required": "Address is required",
+      "postal_code_numeric": "Postal code must be a number",
+      "postal_code_max_length": "Postal code must be at most 5 digits long"
+    },
+    "bank_account": {
+      "bank_name_required": "Bank name is required",
+      "bank_name_min_length": "Bank name must be at least 3 characters long",
+      "currency_required": "Currency is required",
+      "bic_required": "BIC/SWIFT code is required",
+      "iban_required": "IBAN is required",
+      "rib_required": "RIB is required",
+      "main_bank_required": "The bank must be marked as the main account"
+    },
+    "firm": {
+      "firm_name_required": "Firm name is required",
+      "tax_number_required": "Tax identification number is required",
+      "currency_required": "Currency is required",
+      "invalid_website": "Invalid website URL",
+      "payment_condition_required": "Payment condition selection is required",
+      "invoicing_address_prefix": "Invoicing Address: ",
+      "delivery_address_prefix": "Delivery Address: "
+    },
+    "interlocutor": {
+      "title_required": "Title is required",
+      "surname_required": "Surname is required",
+      "surname_alpha": "Interlocutor's surname must contain only letters and spaces",
+      "name_required": "Name is required",
+      "name_alpha": "Interlocutor's name must contain only letters and spaces",
+      "email_required": "Email is required",
+      "email_invalid": "Invalid email",
+      "id_required": "Choose an interlocutor",
+      "position_required": "Position is required"
+    },
+    "payment_condition": {
+      "required_label": "Label is required",
+      "min_label_length": "Payment Condition's label must be at least 3 characters.",
+      "label_alpha": "Payment Condition's label must contain only letters and spaces"
+    },
+    "role": {
+      "required_label": "Label is required",
+      "min_label_length": "Role's label must be at least 3 characters.",
+      "label_alpha": "Role's label must contain only letters and spaces",
+      "permissions_required": "Role must have at least 1 permission"
+    },
+    "tax": {
+      "required_label": "Label is required",
+      "min_label_length": "label must be at least 3 characters.",
+      "required_value": "Tax value is required",
+      "rate_range": "Tax rate must be between 0 and 99% .",
+      "positive_value": "Tax Value must be greater than 0"
+    }
+  },
+  "leave_warning_dialog": {
+    "leave_confirmation_simple": "All unsaved changes will be lost. Do you really want to leave this page?",
+    "leave_confirmation_duplicate": "The duplicate will be deleted. Do you really want to leave this page?",
+    "leave_confirmation_toInvoice": "The invoice will be deleted. Do you really want to leave this page?",
+    "leave": "Leave",
+    "stay": "Stay"
   }
-
 }

@@ -30,6 +30,7 @@ import { PaymentDeleteDialog } from '../dialogs/PaymentDeleteDialog';
 import { usePaymentManager } from '../hooks/usePaymentManager';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface PaymentLifecycle {
   label: string;
@@ -89,9 +90,16 @@ export const PaymentControlSection = ({
       router.push('/selling/payments');
 
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
-    }
+     onError: (error: AxiosError<any>) => {
+             toast.error(
+               getErrorMessage({
+                 error,
+                 namespace: 'invoicing',
+                 fallbackKey: 'payment.action_remove_failure',
+                 t: tInvoicing
+               })
+             );
+           }
   });
 
     //Download Payment
@@ -99,14 +107,19 @@ export const PaymentControlSection = ({
       mutationFn: (data: { id: number; template: string }) =>
         api.payment.download(data.id,cabinet?.id ||0 ,data.template),
       onSuccess: () => {
-        toast.success(tInvoicing('payment.action_download_success'));
+      toast.success(tInvoicing('payment.action_download_success'));
         setDownloadDialog(false);
       },
-      onError: (error) => {
-        toast.error(
-          getErrorMessage('invoicing', error, tInvoicing('payment.action_download_failure'))
-        );
-      }
+      onError: (error: AxiosError<any>) => {
+           toast.error(
+             getErrorMessage({
+               error,
+               namespace: 'invoicing',
+               fallbackKey: 'payment.action_download_failure',
+               t: tInvoicing
+             })
+           );
+         }
     });
   const { openDeleteDialog, openDownloadDialog } = usePaymentActions();
     const paymentManager = usePaymentManager();

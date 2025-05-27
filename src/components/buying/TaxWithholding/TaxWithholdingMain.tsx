@@ -13,6 +13,7 @@ import { InvoiceActionsContext } from '../invoice/data-table/ActionsContext';
 import { TaxWithholdingDeleteDialog } from './dialogs/TaxWithholdingDeleteDialog';
 import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
 
 interface InvoiceMainProps {
   className?: string;
@@ -85,13 +86,20 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   const { mutate: deleteTaxWithholding } = useMutation({
     mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
     onSuccess: () => {
-      toast.success(tInvoicing('withholding.delete.success'));
+      toast.success(tInvoicing('withholding.action_remove_success'));
       setDeleteDialog(false);
       refetchInvoices();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure')));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'withholding.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
   
   const context = {
@@ -117,6 +125,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   return (
     <>
         <TaxWithholdingDeleteDialog
+          sequential={invoiceManager.sequential}
           className="w-full"
           open={deleteDialog}
           deleteTaxWithholding={() => {

@@ -21,6 +21,7 @@ import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface CabinetMainProps {
   className?: string;
@@ -30,6 +31,7 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
   //next-router
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
+  const { t: tSettings } = useTranslation('settings');
 
   //set page title in the breadcrumb
   const { setRoutes } = useBreadcrumb();
@@ -51,12 +53,19 @@ const CabinetMain: React.FC<CabinetMainProps> = ({ className }) => {
   const { mutate: updateCabinet, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: Cabinet) => api.cabinet.update(data),
     onSuccess: () => {
-      toast.success('Cabinet modifiée avec succès');
+      toast.success(tSettings('cabinet.action_edit_success'));
       refetchCabinet();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la modification de du cabinet'));
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'cabinet.action_edit_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   const loading =

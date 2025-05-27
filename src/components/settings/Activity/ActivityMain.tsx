@@ -17,6 +17,7 @@ import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { useRouter } from 'next/router';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface ActivityMainProps {
   className?: string;
@@ -109,24 +110,38 @@ const ActivityMain: React.FC<ActivityMainProps> = ({ className }) => {
   const { mutate: createActivity, isPending: isCreatePending } = useMutation({
     mutationFn: (data: Activity) => api.activity.create(data),
     onSuccess: () => {
-      toast.success('Activité ajoutée avec succès');
+      toast.success(tSettings('activity.action_add_success'));
       refetchActivities();
       activityManager.reset();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, "Erreur lors de la création de l'activité"));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'activity.action_add_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
   const { mutate: updateActivity, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: Activity) => api.activity.update(data),
     onSuccess: () => {
-      toast.success('Activité modifiée avec succès');
+      toast.success(tSettings('activity.action_update_success'));
       refetchActivities();
       activityManager.reset();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, "Erreur lors de la modification de l'activité"));
+  onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'activity.action_update_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -134,12 +149,19 @@ const ActivityMain: React.FC<ActivityMainProps> = ({ className }) => {
     mutationFn: (id: number) => api.activity.remove(id),
     onSuccess: () => {
       if (activities?.length == 1 && page > 1) setPage(page - 1);
-      toast.success('Activité supprimée avec succès');
+      toast.success(tSettings('activity.action_remove_success'));
       refetchActivities();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, "Erreur lors de la suppression de l'activité"));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'activity.action_remove_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -149,7 +171,7 @@ const ActivityMain: React.FC<ActivityMainProps> = ({ className }) => {
   ): boolean => {
     const validation = api.activity.validate(activity);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       callback(activity);

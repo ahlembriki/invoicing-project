@@ -42,6 +42,7 @@ import { INVOICE_LIFECYCLE_ACTIONS } from '@/constants/invoice.lifecycle';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import { AxiosError } from 'axios';
 
 interface InvoiceLifecycle {
   label: string;
@@ -121,9 +122,14 @@ export const InvoiceControlSection = ({
       toast.success(tInvoicing('invoice.action_download_success'));
       setDownloadDialog(false);
     },
-    onError: (error) => {
+onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_download_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -141,11 +147,16 @@ export const InvoiceControlSection = ({
       await router.push(`/selling/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
-      );
-    }
+    onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'invoice.action_duplicate_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
 
   //delete dialog
@@ -159,9 +170,16 @@ export const InvoiceControlSection = ({
       reset();
       await router.push('/selling/invoices');
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, tInvoicing('invoice.action_remove_failure')));
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'invoice.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   const buttonsWithHandlers: InvoiceLifecycle[] = [

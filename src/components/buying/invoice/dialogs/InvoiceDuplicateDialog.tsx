@@ -49,10 +49,8 @@ export const InvoiceDuplicateDialog: React.FC<InvoiceDuplicateDialogProps> = ({
   const [includeFiles, setIncludeFiles] = React.useState(false);
 
   const header = (
-    <Label className="leading-5">
-      Voulez-vous vraiment dupliquer la facture N°{' '}
-      <span className="font-semibold">{sequential}</span> ?
-    </Label>
+     <Label className="leading-5">{tInvoicing('invoice.dialogs.duplicate_dialog_title',{id:sequential})}</Label>
+
   );
 
   const content = (

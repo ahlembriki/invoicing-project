@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -43,27 +44,37 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { mutate: downloadInvoice } = useMutation({
     mutationFn: (data: { id: number }) => api.buyingInvoice.download(data.id),
     onSuccess: () => {
-      toast.success(tInvoicing('invoice.action_download_success'));
+      toast.success(tInvoicing('withholding.action_download_success'));
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
-      );
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'withholding.action_download_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   // New mutation for deleting tax withholding
   const { mutate: deleteTaxWithholding } = useMutation({
     mutationFn: (id: number) => api.buyingInvoice.deleteTaxWithholding(id),
     onSuccess: () => {
-      toast.success(tInvoicing('withholding.delete.success'));
+      toast.success(tInvoicing('withholding.action_remove_success'));
       router.reload();
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('withholding.delete.failure'))
-      );
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'withholding.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   const handleDeleteWithholding = () => {

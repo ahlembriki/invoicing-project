@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Spinner } from '../common';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export const description =
   "A login page with two columns. The first column has the login form with email and password. There's a Forgot your passwork link and a link to sign up if you do not have an account. The second column has a cover image.";
@@ -20,6 +21,7 @@ interface LoginComponentProps {
 export default function LoginComponent({ className, login, isPending }: LoginComponentProps) {
   const authManager = useAuthManager();
   const [showPassword, setShowPassword] = React.useState(false);
+  const { t: tCommon } = useTranslation('common');
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -27,14 +29,14 @@ export default function LoginComponent({ className, login, isPending }: LoginCom
   return (
     <div className={cn(className)}>
       <div className="grid gap-2 text-center">
-        <h1 className="text-3xl font-bold">Sign-In</h1>
+        <h1 className="text-3xl font-bold">{tCommon('auth.login.title')}</h1>
         <p className="text-balance text-muted-foreground">
-          Enter your email and password to log in
+          {tCommon('auth.login.subtitle')}
         </p>
       </div>
       <div className="grid gap-4 mt-4">
         <div className="grid gap-2 text-left">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{tCommon('auth.login.email')}</Label>
           <Input
             placeholder="john@example.com"
             value={authManager.email}
@@ -45,9 +47,9 @@ export default function LoginComponent({ className, login, isPending }: LoginCom
         </div>
         <div className="grid gap-2 ">
           <div className="flex items-center justify-between text-left">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{tCommon('auth.login.password')}</Label>
             <Link href="/forgot-password" className="text-sm underline">
-              Forgot your password?
+              {tCommon('auth.login.forgot_password')}
             </Link>
           </div>
           <div className="relative">
@@ -68,7 +70,7 @@ export default function LoginComponent({ className, login, isPending }: LoginCom
           </div>
         </div>
         <Button className="w-full" onClick={login}>
-          Sign-In
+          {tCommon('auth.login.submit')}
           {isPending && <Spinner className="ml-2 h-4 w-4" />}
         </Button>
       </div>

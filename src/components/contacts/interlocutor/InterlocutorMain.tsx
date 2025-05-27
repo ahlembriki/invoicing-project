@@ -18,6 +18,7 @@ import { useInterlocutorCreateOrAssociateSheet } from './dialogs/InterlocutorCre
 import { useInterlocutorUpdateSheet } from './dialogs/InterlocutorUpdateSheet';
 import { useInterlocutorPromoteDialog } from './dialogs/InterlocutorPromoteDialog';
 import { useInterlocutorDisassociateDialog } from './dialogs/InterlocutorDisassociateDialog';
+import { AxiosError } from 'axios';
 
 interface InterlocutorProps {
   className?: string;
@@ -121,13 +122,15 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
       refetchInterloctors();
       toast.success(tContacts('interlocutor.action_promote_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_promote_failure')
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action.promote_failure',
+          t: tContacts
+        })
       );
-      toast.error(message);
     }
   });
 
@@ -138,13 +141,15 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
       associateInterlocutor(data.id);
       toast.success(tContacts('interlocutor.action_add_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_add_failure')
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_add_failure',
+          t: tContacts
+        })
       );
-      toast.error(message);
     }
   });
 
@@ -155,14 +160,16 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
       associateInterlocutor(data.id);
       toast.success(tContacts('interlocutor.action_update_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_update_failure')
-      );
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'contacts',
+             fallbackKey: 'interlocutor.action_update_failure',
+             t: tContacts
+           })
+         );
+       }
   });
 
   //remove interlocutor
@@ -174,18 +181,23 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
       refetchInterloctors();
       toast.success(tContacts('interlocutor.action_remove_success'));
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('contacts', error, tContacts('interlocutor.action_remove_failure'))
-      );
-    }
+       onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'contacts',
+             fallbackKey: 'interlocutor.action_remove_failure',
+             t: tContacts
+           })
+         );
+       }
   });
 
   //handle interlocutor update
   const handleUpdateSubmit = () => {
     const data: UpdateInterlocutorDto = interlocutorManager.getInterlocutor();
     const validation = api.interlocutor.validate(data);
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       updateInterlocutor(data);
       closeUpdateInterlocutorSheet();
@@ -203,7 +215,7 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
   const handleCreateSubmit = () => {
     const data: CreateInterlocutorDto = interlocutorManager.getInterlocutor();
     const validation = api.interlocutor.validate(data);
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       createInterlocutor(data);
       closeCreateInterlocutorSheet();
@@ -215,7 +227,7 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
       interlocutorManager?.id,
       interlocutorManager?.position
     );
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       associateInterlocutor(interlocutorManager?.id);
       closeCreateInterlocutorSheet();
@@ -297,8 +309,8 @@ export const InterlocutorMain: React.FC<InterlocutorProps> = ({ className, firmI
         </CardHeader>
         <CardContent>
           <DataTable
-              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
-              containerClassName="overflow-auto"
+            className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+            containerClassName="overflow-auto"
             data={interlocutors}
             columns={getInterlocutorColumns(tContacts, tCommon, firmId ? { firmId } : undefined)}
             isPending={isPending}

@@ -14,6 +14,7 @@ import { usePaymentManager } from './hooks/usePaymentManager';
 import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface PaymentEmbeddedMainProps {
   className?: string;
@@ -32,13 +33,7 @@ export const PaymentEmbeddedMain: React.FC<PaymentEmbeddedMainProps> = ({
   const { t: tCommon } = useTranslation('common');
   const { t: tInvoicing } = useTranslation('invoicing');
   const { t: tCurrency } = useTranslation('currency');
-/*
-  const { setRoutes } = useBreadcrumb();
-  React.useEffect(() => {
-    if (routes && (firmId || interlocutorId))
-      setRoutes([...routes, { title: tCommon('submenu.payments') }]);
-  }, [router.locale, firmId, interlocutorId, routes]);
-*/
+
   const paymentManager = usePaymentManager();
 
   const [page, setPage] = React.useState(1);
@@ -116,8 +111,15 @@ export const PaymentEmbeddedMain: React.FC<PaymentEmbeddedMainProps> = ({
       refetchPayments();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'payment.action_remove_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 

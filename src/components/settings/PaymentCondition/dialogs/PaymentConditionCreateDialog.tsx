@@ -42,19 +42,23 @@ export const PaymentConditionCreateDialog: React.FC<PaymentConditionCreateDialog
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
 
   const title = (
     <>
       <Receipt />
-      <Label className="font-semibold">Nouvelle Condition de paiement </Label>
+      <Label className="font-semibold">
+        {tSettings('payment_condition.dialogs.create_dialog.title')}
+      </Label>
     </>
   );
   const description = (
     <>
       <Info className="h-10 w-10" />
       <Label className="leading-5">
-        Introduisez les détails pour créer une nouvelle condition de paiement. Assurez-vous que tous
-        les champs obligatoires sont remplis avant
+        {tSettings('payment_condition.dialogs.create_dialog.description')}
+
       </Label>
     </>
   );

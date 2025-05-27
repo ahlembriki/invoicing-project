@@ -45,11 +45,11 @@ export const InvoiceActionDialog: React.FC<InvoiceActionDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tInvoicing } = useTranslation('invoicing');
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment {action?.toLowerCase()} la facture N°{' '}
-      <span className="font-semibold">{sequential}</span> ?
+      {tInvoicing('invoice.dialogs.action_dialog_title', { action : action?.toLowerCase(), id:sequential  })}
     </Label>
   );
 

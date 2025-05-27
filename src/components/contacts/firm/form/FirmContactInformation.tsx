@@ -109,7 +109,7 @@ const FirmContactInformation: React.FC<FirmContactInformationProps> = ({ classNa
           </div>
           <div className="flex mt-2">
             <div className="mx-1 w-3/5">
-              <Label>{tContacts('interlocutor.attributes.email')}</Label>
+              <Label>{tContacts('interlocutor.attributes.email')} (*)</Label>
               {edit ? (<Input
                 isPending={loading}
                 type="email"

@@ -44,19 +44,20 @@ const remove = async (id: number) => {
 const validate = (tax: CreateTaxDto | UpdateTaxDto): ToastValidation => {
   const { label, value, isRate } = tax;
 
-  if (!label || label.length < 3) {
-    return { message: 'Veuillez entrer un titre valide' };
-  }
+  if (!label) return { message: 'api.tax.required_label' }
+  if (label && label.length < 3) return { message: 'api.tax.min_label_length' };
+  if (!value) return { message: 'api.tax.required_value' }
+
 
   if (isRate) {
-    if (value && (value <= 0 || value > 99)) {
+    if (value <= 0 || value > 99) {
       return {
-        message: 'Veuillez entrer un taux valide (entre 0 et 99% pour un taux en pourcentage)'
+        message: 'api.tax.rate_range'
       };
     }
   } else {
     if (value && value <= 0) {
-      return { message: 'Veuillez entrer un montant fixe valide' };
+      return { message: 'api.tax.positive_value' };
     }
   }
 

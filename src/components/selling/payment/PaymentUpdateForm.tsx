@@ -31,6 +31,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface PaymentFormProps {
   className?: string;
@@ -122,14 +123,20 @@ export const PaymentUpdateForm = ({ className, paymentId,editMode=true }: Paymen
     mutationFn: (data: { payment: UpdatePaymentDto; files: File[] }) =>
       api.payment.update(data.payment, data.files),
     onSuccess: async() => {
-      toast.success('Paiement modifié avec succès');
+      toast.success(tInvoicing('payment.action_update_success'));
       globalReset()
       await router.push('/selling/payments');
     },
-    onError: (error) => {
-      const message = getErrorMessage('', error, 'Erreur lors de la mise à jour de paiement');
-      toast.error(message);
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'payment.action_update_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   const onSubmit = () => {
@@ -164,7 +171,7 @@ export const PaymentUpdateForm = ({ className, paymentId,editMode=true }: Paymen
     };
     const validation = api.payment.validate(payment, used, paid);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       updatePayment({
         payment,

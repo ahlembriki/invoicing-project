@@ -38,38 +38,7 @@ const factory = (): CreateBuyingInvoiceDto => {
   totalRetained: undefined
 };
 };
-/*
-const findPaginated = async (
-  page: number = 1,
-  size: number = 5,
-  order: 'ASC' | 'DESC' = 'ASC',
-  sortKey: string,
-  search: string = '',
-  relations: string[] = ['firm', 'interlocutor'],
-  firmId?: number,
-  interlocutorId?: number
-): Promise<PagedBuyingInvoice> => {
-  const generalFilter = search
-    ? Object.values(INVOICE_FILTER_ATTRIBUTES)
-      .map((key) => `${key}||$cont||${search}`)
-      .join('||$or||')
-    : '';
-  
-  const firmCondition = firmId ? `firmId||$eq||${firmId}` : '';
-  const interlocutorCondition = interlocutorId ? `interlocutorId||$cont||${interlocutorId}` : '';
-  const filters = [generalFilter, firmCondition, interlocutorCondition].filter(Boolean).join(',');
 
-  const response = await axios.get<PagedBuyingInvoice>(
-    new String().concat(
-      'public/buying-invoice/list?',
-      `sort=${sortKey},${order}&`,
-      `filter=${filters}&`,
-      `limit=${size}&page=${page}&`,
-      `join=${relations.join(',')}`
-    )
-  );
-  return response.data;
-};*/
 const findPaginated = async (
   page: number = 1,
   size: number = 5,
@@ -239,14 +208,10 @@ const duplicate = async (duplicateInvoiceDto: DuplicateBuyingInvoiceDto): Promis
 };
 
 const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> => {
-  // Fetch the existing invoice.
   const existInvoice = await findOne(invoiceId);
 
-  // Destructure the invoice to remove 'files' property.
-  // All other properties are kept.
   const { files, ...baseInvoice } = existInvoice;
 
-  // Build the updated invoice payload.
   const updatedInvoice: UpdateBuyingInvoiceDto = {
     ...baseInvoice,
     taxWithholdingId: null,
@@ -255,13 +220,11 @@ const deleteTaxWithholding = async (invoiceId: number): Promise<BuyingInvoice> =
       ...baseInvoice.invoiceMetaData,
       hasTaxWithholding: false
     },
-    // Make sure referenceDocFile is either File or undefined.
     referenceDocFile: baseInvoice.referenceDocFile || undefined
   };
-  // Call the update endpoint with the updated invoice.
+
   const response = await axios.put<BuyingInvoice>(`public/buying-invoice/${invoiceId}`, {
     ...updatedInvoice,
-    // Ensure uploads is set properly (if needed) or sent as an empty array.
     uploads: updatedInvoice.uploads
   });
   return response.data;
@@ -311,87 +274,96 @@ const existSequential = async (sequential: string, firmId: number) => {
 
   } catch (error) {
     if (error instanceof AxiosError) {
-      // Now TypeScript knows `error` is of type AxiosError
       if (error.response?.status === 404) {
-        return false; // Invoice not found
+        return false; 
       }
-      console.error('Axios error checking sequential:', error.message);
     }
     throw new Error('Failed to check sequential');
   }
 };
 
 const validate = async (invoice: Partial<BuyingInvoice>): Promise<ToastValidation> => {
-  if (!invoice.date) return { message: 'La date est obligatoire' };
+  if (!invoice.date) return { message: 'api.invoice.required_date' };
   const invoiceDate = new Date(invoice.date);
   if ((!invoice.referenceDocId && !invoice.referenceDocFile) || (!invoice.referenceDocFile)) {
-    return { message: 'Le document de référence est obligatoire' };
+    return { message: 'api.invoice.required_reference' };
   }
-  if (!invoice.sequential) return { message: "Le numero de sequence est obligatoire" };
+  if (!invoice.sequential) return { message: "api.invoice.required_sequential" };
   if (!/^[A-Z0-9\-]+$/.test(invoice.sequential)) {
-    return { message: "Le numéro séquentiel ne peut contenir que des lettres majuscules, des chiffres et des tirets." };
+    return { message: "api.invoice.invalid_sequential_format" };
   }
   if (invoice.sequential.length < 5) {
-    return { message: "Le numéro séquentiel doit contenir au moins 5 caractères." };
+    return { message: "api.invoice.min_sequential_length" };
   }
 
-  // Vérifie la longueur maximale
   if (invoice.sequential.length > 20) {
-    return { message: "Le numéro séquentiel ne peut pas dépasser 20 caractères." };
+    return { message: "api.invoice.max_sequential_length" };
   }
 
-  if (!invoice.firmId) return { message: "Le firm est obligatoire" };
+  if (!invoice.firmId) return {  message: "api.invoice.required_firm" };
 
   const existInvoice = await existSequential(invoice.sequential, invoice.firmId)
 
 
   if (existInvoice && existInvoice.data?.id !== invoice?.id) {
-    return { message: " Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 1" };
+    return { message: "api.invoice.duplicate_sequential" };
   }
   if (!invoice.id && existInvoice) {
-    return { message: " Une Facture avec ce numéro séquentiel existe déjà pour l'entreprise spécifiée. 2" };
+    return { message: "api.invoice.duplicate_sequential" };
   }
-  if (!invoice.dueDate) return { message: "L'échéance est obligatoire" };
-  if (!invoice.object) return { message: "L'objet est obligatoire" };
+  if (!invoice.dueDate) return { message: "api.invoice.required_due_date" };
+  if (!invoice.object) return { message: "api.invoice.required_object"};
   const dueDate = new Date(invoice.dueDate);
   if (differenceInDays(invoiceDate, dueDate) > 0) {
-    return { message: "L'échéance doit être supérieure ou égale à la date" };
+    return { message: "api.invoice.due_date_invalid" };
   }
   if (!invoice.firmId || !invoice.interlocutorId) {
-    return { message: 'Entreprise et interlocuteur sont obligatoire' };
+    return { message: "api.invoice.required_firm_and_interlocutor" };
   }
 
   if (invoice.articleInvoiceEntries?.length === 1) {
     if (!invoice.articleInvoiceEntries[0]?.article?.title)
-      return { message: 'Au moins un article est obligatoire' };
+        return { message: "api.invoice.required_article" };
+
   }
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.article?.title))
-    return { message: 'Le titre d\'article est obligatoire' };
+      return { message: "api.invoice.required_article_title" };
+
 
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.quantity))
-    return { message: 'La quantité est obligatoire' };
+      return { message: "api.invoice.required_quantity" };
+
   if (invoice.articleInvoiceEntries?.some((entry) => entry.quantity && entry.quantity <= 0))
-    return { message: 'La quantité doit être supérieure à 0' };
+      return { message: "api.invoice.positive_quantity" };
+
 
 
 
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.unit_price))
-    return { message: 'Le prix unitaire est obligatoire' };
+      return { message: "api.invoice.required_unit_price" };
+
   if (invoice.articleInvoiceEntries?.some((entry) => entry.unit_price && entry.unit_price <= 0))
-    return { message: 'Le prix unitaire doit être supérieur à 0' };
+      return { message: "api.invoice.positive_unit_price" };
+
 
 
   if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount < 0))
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+      return { message: "api.invoice.discount_min" };
+
 
   if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount_type === "PERCENTAGE" && entry.discount > 100))
-    return { message: 'La remise doit être inférieure à 100' };
+      return { message: "api.invoice.discount_max_percentage" };
+
 
   if (invoice.discount && invoice.discount < 0)
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+      return { message: "api.invoice.discount_min" };
+
+
 
   if (invoice.discount && invoice.discount_type === "PERCENTAGE" && invoice.discount >= 100)
-    return { message: 'La remise doit être inférieure à 100' };
+      return { message: "api.invoice.discount_max_percentage" };
+
+
   return { message: '' };
 };
 

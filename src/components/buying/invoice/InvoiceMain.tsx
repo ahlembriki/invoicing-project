@@ -16,6 +16,7 @@ import { InvoiceDownloadDialog } from './dialogs/InvoiceDownloadDialog';
 import { InvoiceActionsContext } from './data-table/ActionsContext';
 import { DataTable } from './data-table/data-table';
 import { getInvoiceColumns } from './data-table/columns';
+import { AxiosError } from 'axios';
 
 interface InvoiceMainProps {
   className?: string;
@@ -110,9 +111,16 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       refetchInvoices();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'invoice.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   //Duplicate Invoice
@@ -124,28 +132,17 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       await router.push(`/buying/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
-      );
-    }
+     onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'invoice.action_duplicate_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
-
-  //Download Invoice
-  /*
-  const { mutate: downloadInvoice, isPending: isDownloadPending } = useMutation({
-    mutationFn: (data: { id: number; template: string }) =>
-      api.buyingInvoice.download(data.id, data.template),
-    onSuccess: () => {
-      toast.success(tInvoicing('invoice.action_download_success'));
-      setDownloadDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
-      );
-    }
-  });*/
 
   const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
 

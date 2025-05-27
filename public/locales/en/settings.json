@@ -13,6 +13,8 @@
     },
     "pdf": {},
     "cabinet": {
+        "action_edit_failure": "Error while updating the cabinet",
+        "action_edit_success": "Cabinet updated successfully",
         "general_information": "General Information",
         "financial_information": "Financial Information",
         "assets": "Assets",
@@ -25,18 +27,25 @@
             "activity": "Activity",
             "logo": "Logo",
             "signature": "Signature"
+        },
+        "errors": {
+            "firm_name_already_taken": "Firm name is already taken",
+            "tax_number_already_taken": "Tax number is already taken"
         }
     },
     "bank_account": {
-        "action_add_failure": "Error while creating Bank Account",
+        "action_add_failure": "Error while creating the bank Account",
         "action_add_success": "Bank Account Added Successfully",
-        "action_edit_failure": "Error while updating Bank Account",
+        "action_edit_failure": "Error while updating the bank Account",
         "action_edit_success": "Bank Account updated successfully",
-        "action_remove_failure": "Error while deleting bank account",
+        "action_remove_failure": "Error while deleting the the bank account",
         "action_remove_success": "Bank Account deleted successfully",
-        "action_promote_failure": "Error while promoting bank account",
+        "action_promote_failure": "Error while promoting the bank account",
         "action_promote_success": "Bank Account {{name}} promoted successfully",
         "add_button_label": "New Bank Account",
+        "errors": {
+            "bank_account_already_exist": "This bank account already exist "
+        },
         "attributes": {
             "name": "Bank Name",
             "bic": "BIC/SWIFT",
@@ -79,9 +88,20 @@
         "card_description": "This section allows users to efficiently manage activities by performing the key actions related to saved activities",
         "new": "New Activity",
         "singular": "Activity",
-        "plural": "Activities"
+        "plural": "Activities",
+        "errors": {
+            "activity_already_exist": "This activity already exist "
+        },
+        "action_add_failure": "Error while creating the activity",
+        "action_add_success": "Activity successfully added",
+        "action_update_failure": "Error while updating the activity",
+        "action_update_success": "Activity successfully updated",
+        "action_remove_failure": "Error while removing the activity",
+        "action_remove_success": "Activity successfully removed"
     },
     "sequence": {
+        "action_update_failure": "Error while updating the sequence",
+        "action_update_success": "Sequence successfully updated",
         "attributes": {
             "prefix": "Prefix",
             "dynamic_sequence": "Dynamic Sequence",
@@ -101,23 +121,70 @@
             "label": "Label",
             "description": "Description"
         },
+        "action_add_failure": "Error while creating the payment condition",
+        "action_add_success": "Payment Condition successfully added",
+        "action_update_failure": "Error while updating the payment condition",
+        "action_update_success": "Payment Condition successfully updated",
+        "action_remove_failure": "Error while removing the payment condition",
+        "action_remove_success": "Payment Condition successfully removed",
         "add_button_label": "New Payment Condition",
         "card_description": "This section allows users to efficiently manage payment conditions by performing the key actions related to saved conditions",
         "new": "New Payment Condition",
         "singular": "Payment Condition",
-        "plural": "Payment Conditions"
+        "plural": "Payment Conditions",
+        "errors": {
+            "payment_condition_already_exist": "Payment Condition already exist",
+            "payment_condition_delete_restriction": "Payment Condition cannot be deleted"
+        },
+        "dialogs": {
+            "create_dialog": {
+                "title": "New Payment Condition  ",
+                "description": "Enter the details to create a new payment condition . Make sure all required fields are filled in before saving."
+            },
+            "update_dialog": {
+                "title": "Update Payment Condition  ",
+                "description": "You can update the details of the selected payment condition here. Make sure to review your changes before saving."
+            },
+            "delete_dialog": "Are you sure you want to delete {{label}}?"
+        }
     },
     "withholding": {
+        "action_add_failure": "Error while creating the tax witholding",
+        "action_add_success": "Tax Withholding successfully added",
+        "action_edit_failure": "Error while updating the tax witholding",
+        "action_edit_success": "Tax Withholding successfully updated",
+        "action_remove_failure": "Error while removing the tax witholding",
+        "action_remove_success": "Tax Withholding successfully removed",
         "singular": "Tax Withholding",
         "plural": "Tax Withholdings",
         "attributes": {
             "label": "Label",
             "rate": "Rate"
         },
+        "errors": {
+            "tax_withholding_already_exist": "Tax Withholding already exist"
+        },
         "card_description": "This section allows users to efficiently manage tax witholding by performing the key actions related to saved taxes",
-        "add_button_label": "New Tax Withholding"
+        "add_button_label": "New Tax Withholding",
+        "dialogs": {
+            "create_dialog": {
+                "title": "New Tax Withholding ",
+                "description": "Enter the details to create a new tax withholding. Make sure all required fields are filled in before saving."
+            },
+            "update_dialog": {
+                "title": "Update Tax Withholding ",
+                "description": "You can update the details of the selected tax here. Make sure to review your changes before saving."
+            },
+            "delete_dialog": "Are you sure you want to delete {{label}}?"
+        }
     },
     "tax": {
+        "action_add_failure": "Error while creating the tax",
+        "action_add_success": "Tax successfully added",
+        "action_edit_failure": "Error while updating the tax",
+        "action_edit_success": "Tax successfully updated",
+        "action_remove_failure": "Error while removing the tax",
+        "action_remove_success": "Tax successfully removed",
         "attributes": {
             "label": "Label",
             "value": "Value",
@@ -132,7 +199,21 @@
         "card_description": "This section allows users to efficiently manage taxes by performing the key actions related to saved taxes",
         "new": "New Tax",
         "singular": "Tax",
-        "plural": "Taxes"
+        "plural": "Taxes",
+        "errors": {
+            "tax_already_exist": "Tax already exist"
+        },
+         "dialogs": {
+            "create_dialog": {
+                "title": "New Tax  ",
+                "description": "Enter the details to create a new tax . Make sure all required fields are filled in before saving."
+            },
+            "update_dialog": {
+                "title": "Update Tax  ",
+                "description": "You can update the details of the selected tax here. Make sure to review your changes before saving."
+            },
+            "delete_dialog": "Are you sure you want to delete {{label}}?"
+        }
     },
     "users": {
         "singular": "User",
@@ -156,7 +237,6 @@
             "password": "New Password",
             "confirm_password": "Confirm Password",
             "current_password": "Current password"
-
         },
         "add_button_label": "New User",
         "new": "New User",
@@ -176,7 +256,31 @@
             "update_password_hint": "Check this option if you want to change {{name}} {{surname}}'s password"
         },
         "require_password": "Require Password Update",
-        "require_password_hint": "Users will be prompted to update their password on their next login."
+        "require_password_hint": "Users will be prompted to update their password on their next login.",
+        "actions": {
+            "action_add_failure": "Error while creating the user",
+            "action_add_success": "User successfully added",
+            "action_update_failure": "Error while updating the user",
+            "action_update_success": "User successfully updated",
+            "action_activate_failure": "Error while activating the user",
+            "action_activate_success": "User successfully activated",
+            "action_deactivate_failure": "Error while deactivating the user",
+            "action_deactivate_success": "User successfully deactivated",
+            "action_remove_failure": "Error while removing the user",
+            "action_remove_success": "User successfully removed",
+            "action_change_password_failure": "Error while changing the password",
+            "action_change_password_success": "Password successfully changed"
+        },
+        "errors": {
+            "delete_forbidden": "You can't delete this user",
+            "modifie_forbidden": "You can't modifie this user",
+            "deactivate_forbidden": "You can't deactivate this user",
+            "username_already_exist": "This username already exist choose another one",
+            "email_already_exist": "This email already exist choose another one",
+            "wrong_password": "Invalid Current password",
+            "same_password": "Invalid New pssword it's the same password",
+            "validation_error": "⛔ Validation Errors"
+        }
     },
     "roles": {
         "singular": "Role",
@@ -201,6 +305,19 @@
             "inspect_dialog_hint": "This section provides a clear and organized view of this role's details.",
             "delete_dialog_hint": "This action is permanent and cannot be undone. All associations with this role will also be removed.",
             "duplicate_dialog_hint": "This action will duplicate the role, including all its associations. You can undo this action later if needed."
+        },
+        "actions": {
+            "action_add_failure": "Error while creating the role",
+            "action_add_success": "Role successfully added",
+            "action_update_failure": "Error while updating the role",
+            "action_update_success": "Role successfully updated",
+            "action_remove_failure": "Error while removing the role",
+            "action_remove_success": "Role successfully removed",
+            "action_duplicate_failure": "Error while duplicating the role",
+            "action_duplicate_success": "Role successfully duplicated"
+        },
+        "errors": {
+            "role_already_exist": "This role already exist"
         }
     },
     "permissions": {
@@ -213,60 +330,58 @@
             "no_description": "No Description"
         }
     },
-    "profile":{
+    "profile": {
+        "action_update_failure": "Error while updating the profile ",
+        "action_update_success": "Profile successfully updated",
         "no_user_connected": "No user is currently logged in.",
         "kpi": {
-          "total_actions": "Total Actions",
-          "monthly_actions": "Monthly Actions",
-          "weekly_actions": "Weekly Actions"
+            "total_actions": "Total Actions",
+            "monthly_actions": "Monthly Actions",
+            "weekly_actions": "Weekly Actions"
         },
         "charts": {
-          "firm_actions": "Firm Actions",
-          "interlocutor_actions": "Interlocutor Actions",
-          "selling_actions": "Selling Actions",
-          "buying_actions": "Buying Actions",
-          "system_actions": "System Actions",
-          "adminstrative_actions": "Administrative Actions",
-          "your_actions": "Your actions",
-          "peak_hours": {
-            "title": "Peak Hours",
-            "description": "Statistical overview of this user’s actions by hour"
-          }
+            "firm_actions": "Firm Actions",
+            "interlocutor_actions": "Interlocutor Actions",
+            "selling_actions": "Selling Actions",
+            "buying_actions": "Buying Actions",
+            "system_actions": "System Actions",
+            "adminstrative_actions": "Administrative Actions",
+            "your_actions": "Your actions",
+            "peak_hours": {
+                "title": "Peak Hours",
+                "description": "Statistical overview of this user’s actions by hour"
+            }
         },
-        "status":{
-            "active":"Active",
-            "inactive":"Inactive"
+        "status": {
+            "active": "Active",
+            "inactive": "Inactive"
         },
-        "buttons":{
-            "settings":"Profile Settings",
-            "edit":"Edit Profile Information",
-           	"change_password":"Change Password",
-            "profileAlt":"Profile picture",
+        "buttons": {
+            "settings": "Profile Settings",
+            "edit": "Edit Profile Information",
+            "change_password": "Change Password",
+            "profileAlt": "Profile picture",
             "change_profile_picture": "Change profile picture"
-
         },
-       "permissions":{
-        "title":"Role Permissions",
-        "description":"List of user permissions"
-       },
-       "last_activities":{
-        "column":"Recent Activities",
-        "title":"User's Recent Activities",
-        "description":"History of the user's recent actions"
-       },
-       "email_placeholder": "Email not provided",
-
-      "donutChart": {
-        "title": "Distribution of Action Types",
-        "description": "Overview of the categories of actions performed by this user",
-        "total": "{{count, number}} total actions performed"
-    },
-      "radicalChart": {
-        "title": "User Contribution to Overall Actions",
-        "description": "Percentage of this user's actions relative to all system actions",
-        "total": "The user is responsible for {{percentage,number}} % of all system actions"
-      }
-      }
-      
-
+        "permissions": {
+            "title": "Role Permissions",
+            "description": "List of user permissions"
+        },
+        "last_activities": {
+            "column": "Recent Activities",
+            "title": "User's Recent Activities",
+            "description": "History of the user's recent actions"
+        },
+        "email_placeholder": "Email not provided",
+        "donutChart": {
+            "title": "Distribution of Action Types",
+            "description": "Overview of the categories of actions performed by this user",
+            "total": "{{count, number}} total actions performed"
+        },
+        "radicalChart": {
+            "title": "User Contribution to Overall Actions",
+            "description": "Percentage of this user's actions relative to all system actions",
+            "total": "The user is responsible for {{percentage,number}} % of all system actions"
+        }
+    }
 }

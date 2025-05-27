@@ -24,7 +24,7 @@ import { Check, X } from 'lucide-react';
 
 interface TaxWithholdingDeleteDialogProps {
   className?: string;
-  label?: string;
+  sequential?: string;
   open: boolean;
   deleteTaxWithholding: () => void;
   isDeletionPending?: boolean;
@@ -33,7 +33,7 @@ interface TaxWithholdingDeleteDialogProps {
 
 export const TaxWithholdingDeleteDialog: React.FC<TaxWithholdingDeleteDialogProps> = ({
   className,
-  label,
+  sequential,
   open,
   deleteTaxWithholding,
   isDeletionPending,
@@ -41,10 +41,11 @@ export const TaxWithholdingDeleteDialog: React.FC<TaxWithholdingDeleteDialogProp
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+    const { t: tInvoicing } = useTranslation('invoicing');
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment supprimer <span className="font-semibold">{label}</span>
+        {tInvoicing('withholding.dialogs.delete_dialog_title',{sequential:sequential})}
     </Label>
   );
 

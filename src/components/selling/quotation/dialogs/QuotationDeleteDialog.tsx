@@ -40,13 +40,14 @@ export const QuotationDeleteDialog: React.FC<QuotationDeleteDialogProps> = ({
   isDeletionPending,
   onClose
 }) => {
+    const { t: tInvoicing } = useTranslation('invoicing');
+  
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment supprimer le Devis N° <span className="font-semibold">{sequential}</span>{' '}
-      ?
+  {tInvoicing('quotation.dialogs.delete_dialog_title',{id:sequential})}
     </Label>
   );
 

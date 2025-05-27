@@ -46,7 +46,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
   const hasModifyPermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_UPDATE]);
   const hasDeletePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_DELETE]);
-  const hasPromotePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_PROMOTE]);
+  //const hasPromotePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_PROMOTE]);
   const hasUnassociatePermission = useHasPermissions([PERMISSIONS.INTERLOCUTOR_UNASSOCIATE]);
 
   return (
@@ -78,7 +78,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         {firmId && !isMain && (
           <DropdownMenuItem
             onClick={() => {
-              if (!hasPromotePermission) {
+              if (!hasModifyPermission) {
                 toast.error(tCommon('403.insufficient_permissions'));
                 return;
               }

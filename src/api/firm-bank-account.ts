@@ -82,14 +82,14 @@ const validate = (
   bankAccount: Partial<FirmBankAccount>,
   mainByDefault: boolean = false
 ): ToastValidation => {
-  if (!bankAccount?.name) return { message: 'Nom de la banque est obligatoire' };
+  if (!bankAccount?.name) return { message: 'api.bank_account.bank_name_required' };
   if (bankAccount?.name.length < 3)
-    return { message: 'Nom de la banque doit comporter au moins 3 caractères' };
-  if (bankAccount?.currencyId==undefined) return { message: 'Devise est obligatoire' };
-  if (bankAccount?.bic === '') return { message: 'BIC/SWIFT est obligatoire' };
-  if (bankAccount?.iban === '') return { message: 'IBAN est obligatoire' };
-  if (bankAccount?.rib === '') return { message: 'RIB est obligatoire' };
-  if (mainByDefault && !bankAccount.isMain) return { message: 'La banque doit être principale' };
+    return { message:  'api.bank_account.bank_name_min_length' };
+  if (!bankAccount?.currency?.id) return { message: 'api.bank_account.currency_required' };
+  if (bankAccount?.bic === '') return { message: 'api.bank_account.bic_required' };
+  if (bankAccount?.iban === '') return { message: 'api.bank_account.iban_required' };
+  if (bankAccount?.rib === '') return { message:'api.bank_account.rib_required'};
+  if (mainByDefault && !bankAccount.isMain) return { message: 'api.bank_account.main_bank_required' };
   return { message: '' };
 };
 

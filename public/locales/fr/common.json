@@ -1,4 +1,54 @@
 {
+  "auth": {
+    "register": {
+      "title": "Inscription",
+      "subtitle": "Entrez vos informations pour créer un compte",
+      "username": "Nom d'utilisateur",
+      "email": "Email",
+      "password": "Mot de passe",
+      "confirm_password": "Confirmer le mot de passe",
+      "submit": "Créer un compte",
+      "signup": "Créer un compte",
+      "action_register_success": "🎯 Compte créé avec succès. Vous pouvez maintenant vous connecter.",
+      "action_register_failure": "🫢 Oups ! Une erreur est survenue lors de l'inscription."
+    },
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Entrez votre email et mot de passe pour vous connecter",
+      "email": "Email",
+      "password": "Mot de passe",
+      "forgot_password": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "signin": "Vous avez déjà un compte ?",
+      "action_login_success": "👋 Bon retour ! Nous sommes ravis de vous revoir.",
+      "action_login_failure": "🫢 Oups ! Une erreur est survenue lors de la connexion."
+    },
+    "errors": {
+      "invalid_credentials": "Identifiants invalides",
+      "invalid_refereshtoken": "Jeton de rafraîchissement invalide",
+      "username_already_exist": "Ce nom d'utilisateur existe déjà, veuillez en choisir un autre",
+      "email_already_exist": "Cet email existe déjà, veuillez en choisir un autre",
+      "invalid_email": "Email invalide",
+      "invalid_password": "Mot de passe invalide",
+      "invalid_username_format": "Nom d'utilisateur invalide, il doit contenir uniquement des lettres, chiffres ou des underscores",
+      "username_min_length": "Nom d'utilisateur invalide, il doit comporter au moins 3 caractères",
+      "password_min_length": "Le mot de passe doit comporter au moins 8 caractères",
+      "passwords_dont_match": "Les mots de passe ne correspondent pas",
+      "password_format": "Le mot de passe doit contenir uniquement des lettres et des chiffres",
+      "user_min_age": "L'utilisateur doit avoir au moins 13 ans",
+      "role_required": "Veuillez sélectionner un rôle",
+      "firstname_min_length": "Prénom invalide, il doit comporter au moins 3 caractères",
+      "firstname_max_length": "Le prénom ne doit pas dépasser 25 caractères",
+      "firstname_format": "Le prénom doit contenir uniquement des lettres et des espaces",
+      "lastname_min_length": "Nom invalide, il doit comporter au moins 3 caractères",
+      "lastname_max_length": "Le nom ne doit pas dépasser 25 caractères",
+      "lastname_format": "Le nom doit contenir uniquement des lettres et des espaces",
+      "invalid_current_password": "Mot de passe actuel invalide",
+      "new_password_format": "Le nouveau mot de passe doit contenir uniquement des lettres et des chiffres",
+      "new_password_min_length": "Le nouveau mot de passe doit comporter au moins 8 caractères",
+      "wrong_password": "Mot de passe actuel invalide"
+    }
+  },
   "404": {
     "go_back": "Retour au tableau de bord",
     "note1": "Il manque quelque chose...",
@@ -23,14 +73,11 @@
     "note2": "Nous travaillons dur pour vous apporter de nouvelles fonctionnalités. Restez à l'écoute !"
   },
   "403": {
-  "go_back": "Retour au tableau de bord",
-  "note1": "Accès refusé...",
-  "note2": "Désolé, vous n'avez pas la permission d'accéder à cette page. Veuillez contacter un administrateur si vous pensez qu'il s'agit d'une erreur.",
-  "insufficient_permissions": "Vous n'avez pas les permissions nécessaires pour effectuer cette action."
-
-
-}
-,
+    "go_back": "Retour au tableau de bord",
+    "note1": "Accès refusé...",
+    "note2": "Désolé, vous n'avez pas la permission d'accéder à cette page. Veuillez contacter un administrateur si vous pensez qu'il s'agit d'une erreur.",
+    "insufficient_permissions": "Vous n'avez pas les permissions nécessaires pour effectuer cette action."
+  },
   "commands": {
     "apply": "Appliquer",
     "activate": "Activer",
@@ -67,11 +114,9 @@
     "unpaid": "Non Payé",
     "expired": "Expiré",
     "unassociate": "Dissocier",
-    "exit":"Quitter",
+    "exit": "Quitter",
     "controls": "Contrôles",
     "logout": "Déconnexion"
-
-
   },
   "elements": "Éléments",
   "files": {
@@ -91,8 +136,7 @@
     "max_file_warning": "Impossible de télécharger plus de {{count}} fichiers",
     "file_rejected": "Le fichier {{name}} a été rejeté",
     "failed_to_upload": "Impossible de télécharger {{target}}",
-    "chose_file":"Choisir un Fichier"
-
+    "chose_file": "Choisir un Fichier"
   },
   "languages": {
     "word": "Langue",
@@ -186,9 +230,8 @@
     "error": "Une erreur s'est produite lors de la récupération de la réponse.",
     "no_history": "Aucun historique trouvé.",
     "ConvoHistory": "Historique de la conversation"
-    }
-,
-  "delete":{
+  },
+  "delete": {
     "confirm_delete": "Voulez-vous vraiment supprimer",
     "irreversible_action_warning": "Cette action est irréversible. Toutes les données associées seront définitivement supprimées.",
     "password": "Mot de passe",
@@ -198,7 +241,135 @@
     },
     "cancel": "Annuler"
   },
-   "change_password": {
+  "change_password": {
     "title": "Changement de mot de passe requis",
-    "description": "Pour des raisons de sécurité, vous devez changer votre mot de passe avant de pouvoir accéder à l’application."}
+    "description": "Pour des raisons de sécurité, vous devez changer votre mot de passe avant de pouvoir accéder à l’application."
+  },
+  "api": {
+    "quotation": {
+      "required_date": "La date du devis est requise",
+      "required_reference": "Le document de référence est requis",
+      "required_sequential": "Le numéro séquentiel est requis",
+      "invalid_sequential_format": "Le numéro séquentiel doit contenir uniquement des lettres majuscules, des chiffres et des tirets.",
+      "min_sequential_length": "Le numéro séquentiel doit contenir au moins 5 caractères.",
+      "max_sequential_length": "Le numéro séquentiel ne doit pas dépasser 20 caractères.",
+      "required_firm": "L'entreprise est requise",
+      "duplicate_sequential": "Un devis avec ce numéro séquentiel existe déjà pour l’entreprise sélectionnée.",
+      "required_due_date": "La date d’échéance est requise",
+      "required_object": "L'objet est requis",
+      "due_date_invalid": "La date d’échéance doit être supérieure ou égale à la date du devis",
+      "required_firm_and_interlocutor": "L'entreprise et l’interlocuteur sont requis",
+      "required_article": "Au moins un article est requis",
+      "required_article_title": "Le titre de l’article est requis",
+      "required_quantity": "La quantité est requise",
+      "positive_quantity": "La quantité doit être supérieure à 0",
+      "required_unit_price": "Le prix unitaire est requis",
+      "positive_unit_price": "Le prix unitaire doit être supérieur à 0",
+      "discount_min": "La remise doit être supérieure ou égale à 0",
+      "discount_max_percentage": "La remise doit être inférieure à 100 %",
+      "date_min": "La date doit être postérieure ou égale à {{date}}",
+      "date_max": "La date doit être antérieure ou égale à {{date}}"
+    },
+    "invoice": {
+      "required_date": "La date de la facture est requise",
+      "required_reference": "Le document de référence est requis",
+      "required_sequential": "Le numéro séquentiel est requis",
+      "invalid_sequential_format": "Le numéro séquentiel doit contenir uniquement des lettres majuscules, des chiffres et des tirets.",
+      "min_sequential_length": "Le numéro séquentiel doit contenir au moins 5 caractères.",
+      "max_sequential_length": "Le numéro séquentiel ne doit pas dépasser 20 caractères.",
+      "required_firm": "L'entreprise est requise",
+      "duplicate_sequential": "Une facture avec ce numéro séquentiel existe déjà pour l’entreprise sélectionnée.",
+      "required_due_date": "La date d’échéance est requise",
+      "required_object": "L'objet est requis",
+      "due_date_invalid": "La date d’échéance doit être supérieure ou égale à la date de la facture",
+      "required_firm_and_interlocutor": "L'entreprise et l’interlocuteur sont requis",
+      "required_article": "Au moins un article est requis",
+      "required_article_title": "Le titre de l’article est requis",
+      "required_quantity": "La quantité est requise",
+      "positive_quantity": "La quantité doit être supérieure à 0",
+      "required_unit_price": "Le prix unitaire est requis",
+      "positive_unit_price": "Le prix unitaire doit être supérieur à 0",
+      "discount_min": "La remise doit être supérieure ou égale à 0",
+      "discount_max_percentage": "La remise doit être inférieure à 100 %",
+      "date_min": "La date doit être postérieure ou égale à {{date}}",
+      "date_max": "La date doit être antérieure ou égale à {{date}}"
+    },
+    "payment": {
+      "required_firm": "L'entreprise est requise",
+      "required_date": "La date est requise",
+      "positive_amount": "Le montant doit être supérieur à 0",
+      "positive_or_zero_fee": "Les frais doivent être supérieurs ou égaux à 0",
+      "fee_less_than_amount": "Les frais doivent être inférieurs au montant",
+      "amount_equals_invoices_total": "Le montant total doit être égal à la somme des montants des factures",
+      "positive_remaining_amount": "Le montant restant ne peut pas être négatif"
+    },
+    "withholding": {
+      "required_label": "L'étiquette est requis",
+      "min_label_length": "L’étiquette doit contenir au moins 3 caractères.",
+      "required_rate": "Le taux est requis",
+      "rate_range": "Le taux doit être compris entre 0 % et 99 %."
+    },
+    "activity": {
+      "invalid_label": "L’étiquette de l’activité doit contenir au moins 4 caractères et uniquement des lettres ou des espaces."
+    },
+    "address": {
+      "address_required": "L'adresse est requise",
+      "postal_code_numeric": "Le code postal doit être un nombre",
+      "postal_code_max_length": "Le code postal ne doit pas dépasser 5 chiffres"
+    },
+    "bank_account": {
+      "bank_name_required": "Le nom de la banque est requis",
+      "bank_name_min_length": "Le nom de la banque doit contenir au moins 3 caractères",
+      "currency_required": "La devise est requise",
+      "bic_required": "Le code BIC/SWIFT est requis",
+      "iban_required": "L’IBAN est requis",
+      "rib_required": "Le RIB est requis",
+      "main_bank_required": "La banque doit être définie comme compte principal"
+    },
+    "firm": {
+      "firm_name_required": "Le nom de l'entreprise est requis",
+      "tax_number_required": "Le numéro d’identification fiscale est requis",
+      "currency_required": "La devise est requise",
+      "invalid_website": "URL du site Web invalide",
+      "payment_condition_required": "La sélection d’une condition de paiement est requise",
+      "invoicing_address_prefix": "Adresse de facturation : ",
+      "delivery_address_prefix": "Adresse de livraison : "
+    },
+    "interlocutor": {
+      "title_required": "Le titre est requis",
+      "surname_required": "Le prénom est requis",
+      "surname_alpha": "Le prénom de l’interlocuteur ne doit contenir que des lettres et des espaces",
+      "name_required": "Le nom est requis",
+      "name_alpha": "Le nom de l’interlocuteur ne doit contenir que des lettres et des espaces",
+      "email_required": "L’adresse e-mail est requise",
+      "email_invalid": "Adresse e-mail invalide",
+      "id_required": "Veuillez choisir un interlocuteur",
+      "position_required": "La fonction est requise"
+    },
+    "payment_condition": {
+      "required_label": "L'étiquette est requis",
+      "min_label_length": "L’étiquette de la condition de paiement doit contenir au moins 3 caractères.",
+      "label_alpha": "L’étiquette de la condition de paiement ne doit contenir que des lettres et des espaces"
+    },
+    "role": {
+      "required_label": "L'étiquette est requis",
+      "min_label_length": "L’étiquette du rôle doit contenir au moins 3 caractères.",
+      "label_alpha": "L’étiquette du rôle ne doit contenir que des lettres et des espaces",
+      "permissions_required": "Le rôle doit avoir au moins une permission"
+    },
+    "tax": {
+      "required_label": "L'étiquette est requis",
+      "min_label_length": "L’étiquette doit contenir au moins 3 caractères.",
+      "required_value": "La valeur de la taxe est requise",
+      "rate_range": "Le taux de taxe doit être compris entre 0 % et 99 %.",
+      "positive_value": "La valeur de la taxe doit être supérieure à 0"
+    }
+  },
+  "leave_warning_dialog": {
+    "leave_confirmation_simple": "Toutes les modifications non enregistrées seront perdues. Voulez-vous vraiment quitter cette page ?",
+    "leave_confirmation_duplicate": "Le duplicata sera supprimé. Voulez-vous vraiment quitter cette page ?",
+    "leave_confirmation_toInvoice": "La facture sera supprimée. Voulez-vous vraiment quitter cette page ?",
+    "leave": "Quitter",
+    "stay": "Rester"
+  }
 }

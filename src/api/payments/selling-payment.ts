@@ -31,24 +31,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedPayment> => {
-  let filters: string=""
+  let filters: string = ""
   let mainCondition = "";
-  if(firmId || interlocutorId){
-    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+  if (firmId || interlocutorId) {
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId ? `interlocutorId||$eq||${interlocutorId}` : "";
   }
   const generalFilter = search
     ? Object.values(PAYMENT_FILTER_ATTRIBUTES)
-      .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+      .map((key) => mainCondition ? `${key}||$cont||${search};${mainCondition}` : `${key}||$cont||${search}`)
       .join('||$or||')
     : '';
- 
-   
-    if(generalFilter){
+
+
+  if (generalFilter) {
     filters = generalFilter;
-    }
-    else if(mainCondition){
-      filters = mainCondition;
-    }
+  }
+  else if (mainCondition) {
+    filters = mainCondition;
+  }
   const response = await axios.get<PagedPayment>(
     new String().concat(
       'public/selling-payment/list?',
@@ -61,7 +61,7 @@ const findPaginated = async (
   return response.data;
 };
 
-const download = async (id: number,cabinetId:number, template: string): Promise<any> => {
+const download = async (id: number, cabinetId: number, template: string): Promise<any> => {
   const payment = await findOne(id, []);
   const response = await axios.get<string>(`public/selling-payment/${id}/download?template=${template}&cabinet=${cabinetId}`, {
     responseType: 'blob'
@@ -134,15 +134,17 @@ const remove = async (id: number): Promise<Payment> => {
 };
 
 const validate = (payment: Partial<Payment>, used: number, paid: number): ToastValidation => {
-  if (!payment.date) return { message: 'La date doit être définie' };
+  if (!payment.firmId) return { message: 'api.payment.required_firm' }
+
+  if (!payment.date) return { message: 'api.payment.required_date' };
   if (!payment?.amount || payment?.amount <= 0)
-    return { message: 'Le montant doit être supérieur à 0' };
+    return { message: 'api.payment.positive_amount' };
   if (payment?.fee == null || payment?.fee < 0)
-    return { message: 'Le frais doit être supérieur ou égal à 0' };
-  if (payment?.fee > payment?.amount) return { message: 'Le frais doit être inférieur au montant' };
+    return { message: 'api.payment.positive_or_zero_fee' };
+  if (payment?.fee > payment?.amount) return { message: 'api.payment.fee_less_than_amount' };
   if (paid !== used)
-    return { message: 'Le montant total doit être égal à la somme des montants des factures' };
-  return { message: '', position: 'bottom-right' };
+    return { message: 'api.payment.amount_equals_invoices_total' };
+  return { message: '' };
 };
 
-export const payment = { findOne, findPaginated, create, update, remove, validate, download};
+export const payment = { findOne, findPaginated, create, update, remove, validate, download };

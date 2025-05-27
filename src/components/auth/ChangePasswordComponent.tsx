@@ -20,14 +20,17 @@ import { useTranslation } from "react-i18next";
 import { useRouter } from 'next/router';
 import { useAuthStore } from '@/stores/authStore';
 import { useBreadcrumb } from '../layout/BreadcrumbContext';
+import { AxiosError } from 'axios';
+import { getErrorMessage } from '@/utils/errors';
+import { chagePasswordSchema } from '@/types/validations/user.validation';
 interface ChangePasswordComponentProps {
   className?: string;
 }
 
 interface FormData {
-  currentPassword?: string;
-  password?: string;
-  confirmPassword?: string;
+  currentPassword: string;
+  password: string;
+  confirmPassword: string;
 }
 
 export default function ChangePasswordComponent({ className }: ChangePasswordComponentProps) {
@@ -48,8 +51,7 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
   const router = useRouter();
     const { setRoutes } = useBreadcrumb();
     React.useEffect(() => {
-      setRoutes([
-      ]);
+      setRoutes([]);
     }, [router.locale]);
   const { setRequirePasswordChange } = useAuthStore();
 
@@ -57,35 +59,41 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
   const { mutate: changePassword, isPending: isChangePasswordPending } = useMutation({
     mutationFn: async (data: { changePassword: ChangePasswordDto }) => api.user.changePassword(data.changePassword),
     onSuccess: () => {
-      toast.success("mot de passe modifier avec succes");
+      toast.success(tSettings('users.actions.action_change_password_success'));
       setRequirePasswordChange(false)
       router.push('/dashboard');
     },
-    onError: (error: Error) => {
-      toast.error(error.message || "Une erreur est survenue");
-    },
+  onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'settings',
+            fallbackKey: 'users.actions.action_change_password_failure',
+            t: tSettings
+          })
+        );
+      }
   });
 
   const onSubmit = (data: FormData) => {
-    if (data.confirmPassword !== data.password) {
-      toast.error("please check your confirm password");
-      return;
+   const result = chagePasswordSchema.safeParse({
+      currentPassword: data.currentPassword,
+      newPassword: data.password,
+      confirmPassword:data.confirmPassword
+    });
+    if (!result.success) {
+      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+      toast.error(tCommon(errorMessage))
+
     }
-    if (!data.password) {
-      toast.error("invalid password");
-      return;
-    }
-    if (!data.currentPassword) {
-      toast.error("invalid current password");
-      return;
-    }
+    else {
     changePassword({
       changePassword: {
         currentPassword: data.currentPassword,
         newPassword: data.password,
       }
     });
-
+  }
   };
 
   const { t: tSettings } = useTranslation("settings");
@@ -119,9 +127,7 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
               <Input
                 type={showCurrentPassword ? 'text' : 'password'}
                 className="pr-10"
-                {...register("currentPassword", {
-                  required: "Mot de passe actuel requis"
-                })}
+                {...register("currentPassword")}
               />
               <Button
                 type="button"
@@ -132,9 +138,7 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
                 {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </Button>
             </div>
-            {errors.currentPassword && (
-              <p className="text-red-500 text-sm">{errors.currentPassword.message}</p>
-            )}
+
 
 
             <Label>{tSettings('users.attributes.password')}</Label>
@@ -142,13 +146,7 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
               <Input
                 type={showPassword ? 'text' : 'password'}
                 className="pr-10"
-                {...register("password", {
-                  required: "Nouveau mot de passe requis",
-                  minLength: {
-                    value: 8,
-                    message: "Au moins 8 caractères"
-                  }
-                })}
+                {...register("password")}
               />
               <Button
                 type="button"
@@ -158,19 +156,13 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </Button>
             </div>
-            {errors.password && (
-              <p className="text-red-500 text-sm">{errors.password.message}</p>
-            )}
+  
             <Label>{tSettings('users.attributes.confirm_password')}</Label>
             <div className="mt-1 relative">
               <Input
                 type={showConfirmPassword ? 'text' : 'password'}
                 className="pr-10"
-                {...register("confirmPassword", {
-                  required: "Confirmation requise",
-                  validate: (value, formValues) =>
-                    value === formValues.password || "Les mots de passe ne correspondent pas"
-                })}
+                {...register("confirmPassword")}
               />
               <Button
                 type="button"
@@ -180,10 +172,7 @@ export default function ChangePasswordComponent({ className }: ChangePasswordCom
                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </Button>
             </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-sm">{errors.confirmPassword.message}</p>
-            )}
-
+          
 
 
             <Button type="submit" disabled={isChangePasswordPending} className="mt-4">

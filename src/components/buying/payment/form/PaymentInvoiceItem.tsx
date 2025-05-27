@@ -100,7 +100,6 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       onChange({ ...invoiceEntry, amount: newAmount });
     } else onChange({ ...invoiceEntry, amount: undefined });
   };
-  console.log('exan',invoiceEntry?.convertionRate || 'jil')
 
   return (
     <div className={cn('flex flex-row items-center justify-between', className)}>
