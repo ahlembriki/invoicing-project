@@ -150,6 +150,7 @@ const FullScreenChat = () => {
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
         recognition.lang = 'fr-FR';
+        recognition.lang = 'en-EN';
         recognition.continuous = false;
         recognition.interimResults = false;
         recognition.onresult = (event: any) => {
