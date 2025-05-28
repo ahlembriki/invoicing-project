@@ -9,3 +9,9 @@ export interface RegisterDto {
   password: string;
   confirmPassword?: string;
 }
+
+export interface ResetPasswordDto {
+
+  token: string;
+  password: string;
+}

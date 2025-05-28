@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/api';
 import { cn } from '@/lib/utils';
 import onboarding from 'src/assets/on-boarding.jpg';
-import React from 'react';
+import React, { useState } from 'react';
 import { ModeToggle } from '@/components/common/ModeToggle';
 import { toast } from 'sonner';
 import { useAuthManager } from './hooks/useAuthManager';
@@ -18,6 +18,7 @@ import RegisterComponent from './RegisterComponent';
 import { useTranslation } from 'react-i18next';
 import { AxiosError } from 'axios';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import ForgotPasswordComponent from './ForgotPasswordComponent';
 
 interface AuthenticationPageProps {
   className?: string;
@@ -28,6 +29,7 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
   const authContext = React.useContext(AuthContext);
   const router = useRouter();
   const { t: tCommon } = useTranslation('common');
+  const [activeTab, setActiveTab] = useState('sign-up');
 
   //login query
   const { mutate: login, isPending: isLoginPending } = useMutation({
@@ -82,11 +84,11 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     };
     const result = LoginSchema.safeParse(dto);
     if (!result.success) {
-        const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
-     toast.error(tCommon(errorMessage ));
-      
-      }
-     else {
+      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+      toast.error(tCommon(errorMessage));
+
+    }
+    else {
       login(dto);
     }
   };
@@ -101,10 +103,10 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     };
     const result = RegisterSchema.safeParse(dto);
     if (!result.success) {
-    //const errorMessage = Object.values(result.error.flatten().fieldErrors).flat().join(', ');
-    const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
- 
-     toast.error(tCommon(errorMessage ));
+      //const errorMessage = Object.values(result.error.flatten().fieldErrors).flat().join(', ');
+      const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+
+      toast.error(tCommon(errorMessage));
     } else {
       delete dto.confirmPassword;
       register(dto);
@@ -128,7 +130,7 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
 
 
           <div className="flex flex-col w-[500px] text-center  h-fit my-28">
-            <Tabs defaultValue="sign-up" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList>
                 <TabsTrigger value="sign-up">{tCommon('auth.register.signup')}</TabsTrigger>
                 <TabsTrigger value="sign-in">{tCommon('auth.login.signin')}</TabsTrigger>
@@ -143,7 +145,16 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
               </TabsContent>
 
               <TabsContent value="sign-in">
-                <LoginComponent className="m-10" login={handleLogin} isPending={isLoginPending} />
+                <LoginComponent
+                  className="m-10"
+                  login={handleLogin}
+                  isPending={isLoginPending}
+                  onForgotPasswordClick={() => setActiveTab('forgot-password')} // 👈 ajout
+                />
+              </TabsContent>
+
+              <TabsContent value="forgot-password">
+                <ForgotPasswordComponent className="m-10" />
               </TabsContent>
             </Tabs>
           </div>

@@ -7,6 +7,9 @@ import {
   UpdateBankAccountDto
 } from '@/types';
 import { BANK_ACCOUNT_FILTER_ATTRIBUTES } from '@/constants/bank-account.filter-attributes';
+import isIBAN from 'validator/lib/isIBAN';
+import { isBIC } from 'validator';
+
 
 const factory = (): BankAccount => {
   return {
@@ -29,8 +32,8 @@ const findPaginated = async (
 ): Promise<PagedBankAccount> => {
   const generalFilters = search
     ? Object.values(BANK_ACCOUNT_FILTER_ATTRIBUTES)
-        .map((key) => `${key}||$cont||${search}`)
-        .join('||$or||')
+      .map((key) => `${key}||$cont||${search}`)
+      .join('||$or||')
     : '';
 
   let requestUrl = `public/bank-account/list?join=currency&limit=${size}&page=${page}`;
@@ -70,20 +73,47 @@ const remove = async (id: number) => {
   return { data, status };
 };
 
+
 const validate = (
   bankAccount: Partial<BankAccount>,
   mainByDefault: boolean = false
 ): ToastValidation => {
-  if (!bankAccount?.name) return { message: 'api.bank_account.bank_name_required' };
-  if (bankAccount?.name.length < 3)
-    return { message:  'api.bank_account.bank_name_min_length' };
-  if (!bankAccount?.currency?.id) return { message: 'api.bank_account.currency_required' };
-  if (bankAccount?.bic === '') return { message: 'api.bank_account.bic_required' };
-  if (bankAccount?.iban === '') return { message: 'api.bank_account.iban_required' };
-  if (bankAccount?.rib === '') return { message:'api.bank_account.rib_required'};
-  if (mainByDefault && !bankAccount.isMain) return { message: 'api.bank_account.main_bank_required' };
+  if (!bankAccount?.name)
+    return { message: 'api.bank_account.bank_name_required' };
+
+  if (bankAccount.name.length < 3)
+    return { message: 'api.bank_account.bank_name_min_length' };
+
+  if (bankAccount.name.length > 255)
+    return { message: 'api.bank_account.bank_name_max_length' };
+
+  if (!bankAccount.bic) {
+    return { message: 'api.bank_account.bic_required' };
+  }
+  if (!isBIC(bankAccount.bic))
+    return { message: 'api.bank_account.bic_invalid' };
+
+  if (!bankAccount.rib) {
+    return { message: 'api.bank_account.rib_required' };
+  }
+  if (bankAccount.rib.length > 20)
+    return { message: 'api.bank_account.rib_max_length' };
+
+  if (!bankAccount.iban)
+    return { message: 'api.bank_account.iban_required' };
+
+  if (!isIBAN(bankAccount.iban))
+    return { message: 'api.bank_account.iban_invalid' };
+
+  if (!bankAccount.currency?.id)
+    return { message: 'api.bank_account.currency_required' };
+
+  if (mainByDefault && !bankAccount.isMain)
+    return { message: 'api.bank_account.main_bank_required' };
+
   return { message: '' };
 };
+
 
 export const bankAccount = {
   find,

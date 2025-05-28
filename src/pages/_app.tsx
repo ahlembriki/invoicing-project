@@ -8,16 +8,23 @@ import { ThemeProvider } from '@/components/theme-provider';
 import nextI18nextConfig from '../../next-i18next.config';
 import { appWithTranslation } from 'next-i18next';
 import { AuthProvider } from '@/context/AuthContext';
-import ChatPopup from '@/components/chat/ChatPopup'; // Import ChatPopup
+import ChatPopup from '@/components/chat/ChatPopup';
 import { ChatProvider } from '@/context/ChatContext';
-import { ChatSessionProvider } from '@/context/ChatSessionContext'; // Import ChatSessionProvider
+import { ChatSessionProvider } from '@/context/ChatSessionContext';
+import { useRouter } from 'next/router'; // 👉 Import this
 import '@/styles/globals.css';
-import '@/styles/chatpopup.css'; // Add this css file for popup chat
-import '@/styles/fullscreen-chat.css'; // New CSS file for full-screen chat
+import '@/styles/chatpopup.css';
+import '@/styles/fullscreen-chat.css';
 import '@/styles/history.css';
+
 const queryClient = new QueryClient();
-//theme provider
+
 const App = ({ Component, pageProps }: AppProps) => {
+  const router = useRouter(); // 👈 Get current route
+  const noLayoutRoutes = ['/reset-password']; // 👈 Routes without layout
+
+  const isLayoutDisabled = noLayoutRoutes.includes(router.pathname);
+
   return (
     <>
       <Head>
@@ -32,15 +39,20 @@ const App = ({ Component, pageProps }: AppProps) => {
             attribute="class"
             defaultTheme="white"
             enableSystem
-            disableTransitionOnChange>
-            {
-              <ChatProvider>
-                <Application Component={Component} pageProps={pageProps} items={menuItems} />
-                <ChatPopup />
-              </ChatProvider>}
+            disableTransitionOnChange
+          >
+            <ChatProvider>
+              {isLayoutDisabled ? (
+                <Component {...pageProps} />
+              ) : (
+                <>
+                  <Application Component={Component} pageProps={pageProps} items={menuItems} />
+                  <ChatPopup />
+                </>
+              )}
+            </ChatProvider>
           </ThemeProvider>
         </QueryClientProvider>
-
       </AuthProvider>
     </>
   );

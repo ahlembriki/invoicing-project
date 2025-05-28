@@ -189,6 +189,7 @@
     "plural": "Articles"
   },
   "payment": {
+    "no_date": "sans date",
     "action_add_failure": "Erreur lors de la création du paiement",
     "action_add_success": "Paiement créé avec succès",
     "action_update_failure": "Erreur lors de la mise à jour du paiement",

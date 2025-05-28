@@ -9,6 +9,7 @@ import {
   UpdateFirmBankAccountDto , 
   CreateFirmBankAccountDto,
   PagedFirmBankAccount,} from '@/types/firm-bank-account';
+import { isBIC, isIBAN } from 'validator';
 
 const factory = (): FirmBankAccount => {
   return {
@@ -82,14 +83,39 @@ const validate = (
   bankAccount: Partial<FirmBankAccount>,
   mainByDefault: boolean = false
 ): ToastValidation => {
-  if (!bankAccount?.name) return { message: 'api.bank_account.bank_name_required' };
-  if (bankAccount?.name.length < 3)
-    return { message:  'api.bank_account.bank_name_min_length' };
-  if (!bankAccount?.currency?.id) return { message: 'api.bank_account.currency_required' };
-  if (bankAccount?.bic === '') return { message: 'api.bank_account.bic_required' };
-  if (bankAccount?.iban === '') return { message: 'api.bank_account.iban_required' };
-  if (bankAccount?.rib === '') return { message:'api.bank_account.rib_required'};
-  if (mainByDefault && !bankAccount.isMain) return { message: 'api.bank_account.main_bank_required' };
+  if (!bankAccount?.name)
+    return { message: 'api.bank_account.bank_name_required' };
+
+  if (bankAccount.name.length < 3)
+    return { message: 'api.bank_account.bank_name_min_length' };
+
+  if (bankAccount.name.length > 255)
+    return { message: 'api.bank_account.bank_name_max_length' };
+
+  if (!bankAccount.bic) {
+    return { message: 'api.bank_account.bic_required' };
+  }
+  if (!isBIC(bankAccount.bic))
+    return { message: 'api.bank_account.bic_invalid' };
+
+  if (!bankAccount.rib) {
+    return { message: 'api.bank_account.rib_required' };
+  }
+  if (bankAccount.rib.length > 20)
+    return { message: 'api.bank_account.rib_max_length' };
+
+  if (!bankAccount.iban)
+    return { message: 'api.bank_account.iban_required' };
+
+  if (!isIBAN(bankAccount.iban))
+    return { message: 'api.bank_account.iban_invalid' };
+
+  if (!bankAccount.currency?.id)
+    return { message: 'api.bank_account.currency_required' };
+
+  if (mainByDefault && !bankAccount.isMain)
+    return { message: 'api.bank_account.main_bank_required' };
+
   return { message: '' };
 };
 

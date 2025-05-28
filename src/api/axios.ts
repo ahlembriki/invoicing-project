@@ -53,7 +53,7 @@ axios.interceptors.response.use(
     const originalRequest = error.config;
 
     const isRefreshRequest = originalRequest.url.includes('auth/refresh-token');
-    const isAuthRequest = originalRequest.url.includes('auth/login') || originalRequest.url.includes('auth/register');
+    const isAuthRequest = originalRequest.url.includes('auth/login') || originalRequest.url.includes('auth/register') || originalRequest.url.includes('auth/reset-password');
 
     if (error.response?.status === 401 && !originalRequest._retry && !isRefreshRequest && !isAuthRequest) {
       if (isRefreshing) {

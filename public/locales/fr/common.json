@@ -1,5 +1,16 @@
 {
   "auth": {
+    "forgot_password": {
+      "title": "Réinitialiser le mot de passe",
+      "subtitle": "Entrez votre adresse e-mail. Si elle est enregistrée, vous recevrez un lien de réinitialisation.",
+      "success": "Si une adresse e-mail correspond à ce compte, un lien de réinitialisation vous a été envoyé."
+    },
+    "reset_password": {
+      "title": "Réinitialisez votre mot de passe",
+      "description": "Veuillez saisir et confirmer votre nouveau mot de passe.",
+      "success": "Votre mot de passe a été réinitialisé avec succès. Vous allez être redirigé.",
+      "failure": "Échec de la réinitialisation du mot de passe. Veuillez réessayer plus tard."
+    },
     "register": {
       "title": "Inscription",
       "subtitle": "Entrez vos informations pour créer un compte",
@@ -116,7 +127,8 @@
     "unassociate": "Dissocier",
     "exit": "Quitter",
     "controls": "Contrôles",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "send_link": "Envoyer le lien"
   },
   "elements": "Éléments",
   "files": {
@@ -299,9 +311,12 @@
       "required_date": "La date est requise",
       "positive_amount": "Le montant doit être supérieur à 0",
       "positive_or_zero_fee": "Les frais doivent être supérieurs ou égaux à 0",
+      "positive_or_zero_conversion_rate": "Le Taux de change du cabinet doivent être supérieurs  à 0",
       "fee_less_than_amount": "Les frais doivent être inférieurs au montant",
       "amount_equals_invoices_total": "Le montant total doit être égal à la somme des montants des factures",
-      "positive_remaining_amount": "Le montant restant ne peut pas être négatif"
+      "positive_remaining_amount": "Le montant restant ne peut pas être négatif",
+      "positive_paid_amount": "Le montant du paiement sur une facture doit être supérieur à 0",
+      "positive_or_zero_invoice_conversion_rate": "Le Taux de change du facture doivent être supérieurs  à 0"
     },
     "withholding": {
       "required_label": "L'étiquette est requis",
@@ -324,7 +339,11 @@
       "bic_required": "Le code BIC/SWIFT est requis",
       "iban_required": "L’IBAN est requis",
       "rib_required": "Le RIB est requis",
-      "main_bank_required": "La banque doit être définie comme compte principal"
+      "bank_name_max_length": "Le nom de la banque ne doit pas dépasser 255 caractères",
+      "main_bank_required": "La banque doit être définie comme compte principal",
+      "bic_invalid": "BIC invalide",
+      "rib_max_length": "Le RIB ne doit pas dépasser 20 caractères",
+      "iban_invalid": "IBAN invalide"
     },
     "firm": {
       "firm_name_required": "Le nom de l'entreprise est requis",

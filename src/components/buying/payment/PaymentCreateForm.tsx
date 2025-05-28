@@ -112,7 +112,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
         amount: invoice.amount,
         convertionRate: invoice.convertionRate,
       }))
-      .filter((invoice)=>invoice.amount && invoice.amount>0);
+      .filter((invoice)=>invoice.amount && invoice.amount!==0);
 
       
     const used = invoiceManager.calculateUsedAmount();

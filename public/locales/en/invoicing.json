@@ -188,6 +188,7 @@
     "plural": "Articles"
   },
   "payment": {
+    "no_date":"no date",
     "action_add_failure": "Error while creating the payment",
     "action_add_success": "Payment successfully created",
     "action_update_failure": "Error while updating the payment",

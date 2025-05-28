@@ -143,4 +143,24 @@ const chagePasswordSchema = z
     path: ['confirmPassword']
   });
 
-export { baseUserSchema, createUserSchema, chagePasswordSchema, updateUserSchema, chageProfileSchema };
+  const resetPasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .regex(/^[a-zA-Z0-9]+$/, { message: 'auth.errors.new_password_format' })
+      .min(8, { message: 'auth.errors.new_password_min_length' }),
+    confirmPassword: z.string().optional()
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'auth.errors.passwords_dont_match',
+    path: ['confirmPassword']
+  });
+
+
+  
+const forgotPasswordSchema = z.object({
+
+  email: z.string().email({ message: 'auth.errors.invalid_email' }),
+});
+
+export { baseUserSchema, createUserSchema, chagePasswordSchema, updateUserSchema, chageProfileSchema,resetPasswordSchema,forgotPasswordSchema };

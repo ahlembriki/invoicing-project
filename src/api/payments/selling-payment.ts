@@ -139,11 +139,19 @@ const validate = (payment: Partial<Payment>, used: number, paid: number): ToastV
   if (!payment.date) return { message: 'api.payment.required_date' };
   if (!payment?.amount || payment?.amount <= 0)
     return { message: 'api.payment.positive_amount' };
-  if (payment?.fee == null || payment?.fee < 0)
+  if (payment?.fee === undefined || payment?.fee === null || Number.isNaN(payment.fee) || payment?.fee < 0)
     return { message: 'api.payment.positive_or_zero_fee' };
   if (payment?.fee > payment?.amount) return { message: 'api.payment.fee_less_than_amount' };
+  if (!payment?.convertionRateToCabinet|| payment?.convertionRateToCabinet <= 0)
+    return { message: 'api.payment.positive_or_zero_conversion_rate' };
   if (paid !== used)
     return { message: 'api.payment.amount_equals_invoices_total' };
+  if (payment.invoices?.some((invoice) => invoice.amount && invoice.amount < 0)) {
+    return { message: 'api.payment.positive_paid_amount' };
+  }
+  if (payment.invoices?.some((invoice) => !invoice.convertionRate || invoice.convertionRate <= 0)) {
+    return { message: 'api.payment.positive_or_zero_invoice_conversion_rate' };
+  }
   return { message: '' };
 };
 

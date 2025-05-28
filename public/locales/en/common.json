@@ -1,5 +1,17 @@
 {
   "auth": {
+     "forgot_password": {
+      "title": "Reset Password",
+      "subtitle": "Enter your email address. If it is registered, you will receive a password reset link.",
+      "success": "If an email address matches this account, a reset link has been sent.",
+      "check_email": "Please check your inbox and follow the instructions to reset your password."
+    },
+     "reset_password": {
+      "title": "Reset your password",
+      "description": "Please enter and confirm your new password.",
+      "success": "Your password has been reset successfully. You will be redirected.",
+      "failure": "Failed to reset password. Please try again later."
+    },
     "register": {
       "title": "Sign-Up",
       "subtitle": "Enter your information to create an account",
@@ -116,7 +128,8 @@
     "unassociate": "Unassociate",
     "exit": "Exit",
     "controls": "Controls",
-    "logout": "Logout"
+    "logout": "Logout",
+    "send_link": "Send link"
   },
   "elements": "Elements",
   "files": {
@@ -303,9 +316,12 @@
       "required_date": "Date is required",
       "positive_amount": "Amount must be greater than 0",
       "positive_or_zero_fee": "Fee must be greater than or equal to 0",
+      "positive_or_zero_conversion_rate": "Cabinet exchange rate must be greater than  0",
       "fee_less_than_amount": "Fee must be less than the amount",
       "amount_equals_invoices_total": "Total amount must equal the sum of the invoice amounts",
-      "positive_remaining_amount": "Remaining amount cant be negative"
+      "positive_remaining_amount": "Remaining amount cant be negative",
+      "positive_paid_amount": "The payment amount on an invoice must be greater than 0",
+      "positive_or_zero_invoice_conversion_rate": "The invoice exchange rate must be greater than 0"
     },
     "withholding": {
       "required_label": "Label is required",
@@ -324,11 +340,15 @@
     "bank_account": {
       "bank_name_required": "Bank name is required",
       "bank_name_min_length": "Bank name must be at least 3 characters long",
+      "bank_name_max_length": "Bank name must not exceed 255 characters",
       "currency_required": "Currency is required",
       "bic_required": "BIC/SWIFT code is required",
       "iban_required": "IBAN is required",
       "rib_required": "RIB is required",
-      "main_bank_required": "The bank must be marked as the main account"
+      "main_bank_required": "The bank must be marked as the main account",
+      "bic_invalid": "Invalid BIC",
+      "rib_max_length": "RIB must not exceed 20 characters",
+      "iban_invalid": "Invalid IBAN"
     },
     "firm": {
       "firm_name_required": "Firm name is required",

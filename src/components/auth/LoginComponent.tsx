@@ -16,9 +16,10 @@ interface LoginComponentProps {
   className?: string;
   login: () => void;
   isPending: boolean;
+   onForgotPasswordClick: () => void;
 }
 
-export default function LoginComponent({ className, login, isPending }: LoginComponentProps) {
+export default function LoginComponent({ className, login, isPending,onForgotPasswordClick }: LoginComponentProps) {
   const authManager = useAuthManager();
   const [showPassword, setShowPassword] = React.useState(false);
   const { t: tCommon } = useTranslation('common');
@@ -48,9 +49,9 @@ export default function LoginComponent({ className, login, isPending }: LoginCom
         <div className="grid gap-2 ">
           <div className="flex items-center justify-between text-left">
             <Label htmlFor="password">{tCommon('auth.login.password')}</Label>
-            <Link href="/forgot-password" className="text-sm underline">
+            <Button variant={"link"}  onClick={onForgotPasswordClick} className="text-sm underline">
               {tCommon('auth.login.forgot_password')}
-            </Link>
+            </Button>
           </div>
           <div className="relative">
             <Input

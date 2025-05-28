@@ -1,4 +1,4 @@
-import { LoginDto, RegisterDto } from '@/types';
+import { LoginDto, RegisterDto, ResetPasswordDto } from '@/types';
 import axios from './axios';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -95,11 +95,25 @@ const getCurrentUserId = () => {
   return payload.sub;
 };
 
+
+const resetpassword = async (dto: ResetPasswordDto) => {
+  const response = await axios.post('public/auth/reset-password', dto);
+  return response.data;
+};
+
+
+const forgotpassword = async (email:string) => {
+  const response = await axios.post('public/auth/forgot-password', {email});
+  return response.data;
+};
+
 export const auth = {
   login,
   register,
   refreshAccessToken,
   isTokenValid,
   getCurrentUserId,
-  logout
+  logout,
+  resetpassword,
+  forgotpassword
 };
