@@ -59,7 +59,6 @@ export const LoggerMain = ({ firmId ,userId,className }: LoggerMainProps) => {
     setRoutes([
       {
         title: tCommon('menu.administrative_tools'),
-        href: '/administrative-tools/user-management/users'
       },
       { title: tCommon('submenu.logger') }
     ]);

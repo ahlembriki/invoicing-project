@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Info, Hourglass, File, FileText, Wallet, Users, Landmark } from 'lucide-react';
+import { Info, Hourglass, File, FileText, Wallet, Users, Landmark, ChartColumnDecreasing } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Separator } from '@/components/ui/separator';
 import SidebarNav from '@/components/sidebar-nav';
@@ -28,7 +28,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({ className, firmId, chi
   const sidebarNavItems = [
     {
       title: tContacts('firm.detailmenu.overview'),
-      icon: <Info size={18} />,
+      icon: <ChartColumnDecreasing   size={18}/>,
       href: `/contacts/firm/${firmId}/overview`
     },
     {

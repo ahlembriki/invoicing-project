@@ -41,10 +41,13 @@ export const TaxWithholdingDeleteDialog: React.FC<TaxWithholdingDeleteDialogProp
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment supprimer <span className="font-semibold">{label}</span>
+      {tSettings('withholding.dialogs.delete_dialog',{label})}
+
     </Label>
   );
 

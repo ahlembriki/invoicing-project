@@ -192,45 +192,45 @@ const remove = async (id: number): Promise<Quotation> => {
 };
 
 const validate = (quotation: Partial<Quotation>): ToastValidation => {
-  if (!quotation.date) return { message: 'La date est obligatoire' };
-  if (!quotation.dueDate) return { message: "L'échéance est obligatoire" };
-  if (!quotation.object) return { message: "L'objet est obligatoire" };
+  if (!quotation.date) return { message: 'api.quotation.required_date' };
+  if (!quotation.dueDate) return { message: 'api.quotation.required_due_date'};
+  if (!quotation.object) return { message: 'api.quotation.required_object' };
   if (differenceInDays(new Date(quotation.date), new Date(quotation.dueDate)) >= 0)
-    return { message: "L'échéance doit être supérieure à la date" };
+    return { message: 'api.quotation.due_date_invalid' };
   if (!quotation.firmId || !quotation.interlocutorId)
-    return { message: 'Entreprise et interlocuteur sont obligatoire' };
+    return { message: 'api.quotation.required_firm_and_interlocutor' };
 
   if (quotation.articleQuotationEntries?.length === 1){
     if(!quotation.articleQuotationEntries[0]?.article?.title)
-      return { message: 'Au moins un article est obligatoire' };
+      return { message:'api.quotation.required_article' };
   }
   if (quotation.articleQuotationEntries?.some((entry) => !entry.article?.title))
-    return { message: 'Le titre d\'article est obligatoire' };
+    return { message: 'api.quotation.required_article_title'};
 
   if (quotation.articleQuotationEntries?.some((entry) => !entry.quantity))
-    return { message: 'La quantité est obligatoire' };
+    return { message: 'api.quotation.required_quantity' };
   if (quotation.articleQuotationEntries?.some((entry) => entry.quantity && entry.quantity <= 0))
-    return { message: 'La quantité doit être supérieure à 0' };
+    return { message: 'api.quotation.positive_quantity' };
   
   
   
   if (quotation.articleQuotationEntries?.some((entry) => !entry.unit_price))
-    return { message: 'Le prix unitaire est obligatoire' };
+    return { message: 'api.quotation.required_unit_price' };
   if (quotation.articleQuotationEntries?.some((entry) => entry.unit_price && entry.unit_price <= 0))
-    return { message: 'Le prix unitaire doit être supérieur à 0' };
+    return { message: 'api.quotation.positive_unit_price' };
 
 
   if (quotation.articleQuotationEntries?.some((entry) => entry.discount  && entry.discount < 0))
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+    return { message: 'api.quotation.discount_min' };
 
   if (quotation.articleQuotationEntries?.some((entry) =>  entry.discount  && entry.discount_type==="PERCENTAGE"&& entry.discount > 100))
-    return { message: 'La remise doit être inférieure à 100' }; 
+    return { message:'api.quotation.discount_max_percentage' }; 
 
   if (quotation.discount  && quotation.discount < 0)
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+    return { message: 'api.quotation.discount_min' };
 
   if (quotation.discount && quotation.discount_type==="PERCENTAGE"&& quotation.discount >= 100)
-    return { message: 'La remise doit être inférieure à 100' };
+    return { message:  'api.quotation.discount_max_percentage' };
   return { message: '' };
 };
 

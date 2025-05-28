@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { DuplicateQuotationDto } from '@/types';
 import { QuotationInvoiceDialog } from './dialogs/QuotationInvoiceDialog';
+import { AxiosError } from 'axios';
 
 interface QuotationMainProps {
   className?: string;
@@ -29,7 +30,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.selling'), href: '/dashboarad' },
+      { title: tCommon('menu.selling') },
       { title: tCommon('submenu.quotations') }
     ]);
   }, [router.locale]);
@@ -113,9 +114,14 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       refetchQuotations();
       setDeleteDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_remove_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_remove_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -129,9 +135,14 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       await router.push(`/selling/quotation/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_duplicate_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_duplicate_failure',
+          t: tInvoicing
+        })
       );
     }
   });
@@ -144,11 +155,16 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
       toast.success(tInvoicing('quotation.action_download_success'));
       setDownloadDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_download_failure'))
-      );
-    }
+     onError: (error: AxiosError<any>) => {
+       toast.error(
+         getErrorMessage({
+           error,
+           namespace: 'invoicing',
+           fallbackKey: 'quotation.action_download_failure',
+           t: tInvoicing
+         })
+       );
+     }
   });
 
   //Invoice quotation
@@ -156,19 +172,25 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
     mutationFn: (data: { id?: number; createInvoice: boolean }) =>
       api.quotation.invoice(data.id, data.createInvoice),
     onSuccess: (data, variables) => {
-      toast.success('Devis facturé avec succès');
+      toast.success(tInvoicing('quotation.action_invoice_success'));
       refetchQuotations();
-    
+
       if (variables.createInvoice && data.invoices?.length) {
         const lastInvoiceId = data.invoices[data.invoices.length - 1].id;
         router.push(`/selling/invoice/${lastInvoiceId}/edit`);
       }
     },
-    
-    onError: (error) => {
-      const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
-      toast.error(message);
-    }
+
+     onError: (error: AxiosError<any>) => {
+       toast.error(
+         getErrorMessage({
+           error,
+           namespace: 'invoicing',
+           fallbackKey: 'quotation.action_invoice_failure',
+           t: tInvoicing
+         })
+       );
+     }
   });
 
   const isPending =
@@ -236,7 +258,7 @@ export const QuotationMain: React.FC<QuotationMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="flex flex-col flex-1 overflow-hidden p-1"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
               containerClassName="overflow-auto"
               data={quotations}
               columns={getQuotationColumns(tInvoicing, router)}

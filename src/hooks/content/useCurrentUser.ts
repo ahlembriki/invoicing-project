@@ -29,7 +29,7 @@ export const useCurrentUser = (userId?:number,enabled: boolean = true) => {
     queryFn: () => {
       return api.upload.fetchBlobById(currentUser?.pictureId);
     },
-    enabled: currentUser != null
+    enabled: !!currentUser?.pictureId
   });
 
   const profilePicture = React.useMemo(() => {

@@ -25,6 +25,12 @@
       "activity": "Activité",
       "logo": "Logo",
       "signature": "Signature"
+    },
+    "action_edit_failure": "Erreur lors de la mise à jour du cabinet",
+    "action_edit_success": "Cabinet mis à jour avec succès",
+    "errors": {
+      "firm_name_already_taken": "Le nom de l'entreprise est déjà pris",
+      "tax_number_already_taken": "Le numéro fiscal est déjà utilisé"
     }
   },
   "bank_account": {
@@ -54,7 +60,10 @@
     "update": "Mise à jour d'un Compte Bancaire",
     "singular": "Compte Bancaire",
     "plural": "Comptes Bancaires",
-    "promote_prompt": "Etes-vous sûr de vouloir promouvoir '<label>{{label}}</label>' comme compte principal ?"
+    "promote_prompt": "Etes-vous sûr de vouloir promouvoir '<label>{{label}}</label>' comme compte principal ?",
+    "errors": {
+      "bank_account_already_exist": "Ce compte bancaire existe déjà"
+    }
   },
   "default_condition": {
     "action_edit_failure": "Erreur lors de la modification des conditions par défaut",
@@ -72,6 +81,12 @@
     "singular": "Conditions Par défaut"
   },
   "activity": {
+    "action_add_failure": "Erreur lors de la création de l'activité",
+    "action_add_success": "Activité ajoutée avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour de l'activité",
+    "action_update_success": "Activité mise à jour avec succès",
+    "action_remove_failure": "Erreur lors de la suppression de l'activité",
+    "action_remove_success": "Activité supprimée avec succès",
     "attributes": {
       "label": "Etiquette"
     },
@@ -79,9 +94,14 @@
     "card_description": "Cette section permet aux utilisateurs de gérer efficacement les activités en réalisant les principales actions liées aux activités enregistrées.",
     "new": "Nouvelle Activité",
     "singular": "Activité",
-    "plural": "Activités"
+    "plural": "Activités",
+    "errors": {
+      "activity_already_exist": "Cette activité existe déjà"
+    }
   },
   "sequence": {
+    "action_update_failure": "Erreur lors de la mise à jour de la séquence",
+    "action_update_success": "Séquence mise à jour avec succès",
     "attributes": {
       "prefix": "Préfixe",
       "dynamic_sequence": "Séquence Dynamique",
@@ -97,6 +117,12 @@
     "title": "Configuration des séquences de numérotation"
   },
   "payment_condition": {
+    "action_add_failure": "Erreur lors de la création de la condition de paiement",
+    "action_add_success": "Condition de paiement ajoutée avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour de la condition de paiement",
+    "action_update_success": "Condition de paiement mise à jour avec succès",
+    "action_remove_failure": "Erreur lors de la suppression de la condition de paiement",
+    "action_remove_success": "Condition de paiement supprimée avec succès",
     "attributes": {
       "label": "Etiquette",
       "description": "Description"
@@ -105,7 +131,22 @@
     "card_description": "Cette section permet aux utilisateurs de gérer efficacement les conditions de paiement en réalisant les principales actions liées aux conditions enregistrées.",
     "new": "Nouvelle Condition de Paiement",
     "singular": "Conditions de Paiement",
-    "plural": "Conditions de Paiement"
+    "plural": "Conditions de Paiement",
+    "errors": {
+      "payment_condition_already_exist": "La condition de paiement existe déjà",
+      "payment_condition_delete_restriction": "La condition de paiement ne peut pas être supprimée"
+    },
+    "dialogs": {
+      "create_dialog": {
+        "title": "Nouvelle condition de paiement",
+        "description": "Saisissez les détails pour créer une nouvelle condition de paiement. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder."
+      },
+      "update_dialog": {
+        "title": "Mettre à jour la condition de paiement",
+        "description": "Vous pouvez mettre à jour les détails de la condition de paiement sélectionnée ici. Veuillez vérifier vos modifications avant de sauvegarder."
+      },
+      "delete_dialog": "Êtes-vous sûr de vouloir supprimer {{label}} ?"
+    }
   },
   "withholding": {
     "singular": "Retenue à la source",
@@ -115,7 +156,27 @@
       "rate": "Taux"
     },
     "card_description": "Cette section permet aux utilisateurs de gérer efficacement les retenues à la source en réalisant les principales actions liées aux retenues",
-    "add_button_label": "Nouvelle Retenue à la source"
+    "add_button_label": "Nouvelle Retenue à la source",
+    "action_add_failure": "Erreur lors de la création de la retenue à la source",
+    "action_add_success": "Retenue  à la source ajoutée avec succès",
+    "action_edit_failure": "Erreur lors de la mise à jour de la retenue  à la source",
+    "action_edit_success": "Retenue  à la source mise à jour avec succès",
+    "action_remove_failure": "Erreur lors de la suppression de la retenue  à la source",
+    "action_remove_success": "Retenue  à la source supprimée avec succès",
+    "errors": {
+      "tax_withholding_already_exist": "Cette retenue  à la source existe déjà"
+    },
+    "dialogs": {
+      "create_dialog": {
+        "title": "Nouvelle retenue  à la source",
+        "description": "Saisissez les informations pour créer une nouvelle retenue  à la source. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder."
+      },
+      "update_dialog": {
+        "title": "Mettre à jour la retenue  à la source",
+        "description": "Vous pouvez modifier les détails de la retenue  à la source sélectionnée ici. Veuillez vérifier vos modifications avant de sauvegarder."
+      },
+      "delete_dialog": "Êtes-vous sûr de vouloir supprimer {{label}} ?"
+    }
   },
   "tax": {
     "attributes": {
@@ -132,7 +193,27 @@
     "card_description": "Cette section permet aux utilisateurs de gérer efficacement les taxes en réalisant les principales actions liées aux taxes enregistrées.",
     "new": "Nouvelle Taxe",
     "singular": "Taxe",
-    "plural": "Taxes"
+    "plural": "Taxes",
+    "action_add_failure": "Erreur lors de la création de la taxe",
+    "action_add_success": "Taxe ajoutée avec succès",
+    "action_edit_failure": "Erreur lors de la mise à jour de la taxe",
+    "action_edit_success": "Taxe mise à jour avec succès",
+    "action_remove_failure": "Erreur lors de la suppression de la taxe",
+    "action_remove_success": "Taxe supprimée avec succès",
+    "errors": {
+      "tax_already_exist": "Cette taxe existe déjà"
+    },
+    "dialogs": {
+      "create_dialog": {
+        "title": "Nouvelle taxe",
+        "description": "Entrez les détails pour créer une nouvelle taxe. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder."
+      },
+      "update_dialog": {
+        "title": "Mettre à jour la taxe",
+        "description": "Vous pouvez modifier les détails de la taxe sélectionnée ici. Veuillez vérifier vos modifications avant de sauvegarder."
+      },
+      "delete_dialog": "Êtes-vous sûr de vouloir supprimer {{label}} ?"
+    }
   },
   "users": {
     "singular": "Utilisateur",
@@ -156,7 +237,6 @@
       "password": "Nouveau Mot de passe",
       "confirm_password": "Confirmez mot de passe",
       "current_password": "Mot de passe actuel"
-
     },
     "add_button_label": "Nouvel Utilisateur",
     "new": "Nouvel Utilisateur",
@@ -174,7 +254,31 @@
       "update_password_hint": "Cochez cette option si vous souhaitez modifier le mot de passe de {{name}} {{surname}}"
     },
     "require_password": "Exiger la mise à jour du mot de passe",
-    "require_password_hint": "Les utilisateurs seront invités à mettre à jour leur mot de passe lors de leur prochaine connexion."
+    "require_password_hint": "Les utilisateurs seront invités à mettre à jour leur mot de passe lors de leur prochaine connexion.",
+    "actions": {
+      "action_add_failure": "Erreur lors de la création de l'utilisateur",
+      "action_add_success": "Utilisateur ajouté avec succès",
+      "action_update_failure": "Erreur lors de la mise à jour de l'utilisateur",
+      "action_update_success": "Utilisateur mis à jour avec succès",
+      "action_activate_failure": "Erreur lors de l'activation de l'utilisateur",
+      "action_activate_success": "Utilisateur activé avec succès",
+      "action_deactivate_failure": "Erreur lors de la désactivation de l'utilisateur",
+      "action_deactivate_success": "Utilisateur désactivé avec succès",
+      "action_remove_failure": "Erreur lors de la suppression de l'utilisateur",
+      "action_remove_success": "Utilisateur supprimé avec succès",
+      "action_change_password_failure": "Erreur lors du changement de mot de passe",
+      "action_change_password_success": "Mot de passe changé avec succès"
+    },
+    "errors": {
+      "delete_forbidden": "Vous ne pouvez pas supprimer cet utilisateur",
+      "modifie_forbidden": "Vous ne pouvez pas modifier cet utilisateur",
+      "deactivate_forbidden": "Vous ne pouvez pas désactiver cet utilisateur",
+      "username_already_exist": "Ce nom d'utilisateur existe déjà, veuillez en choisir un autre",
+      "email_already_exist": "Cet email existe déjà, veuillez en choisir un autre",
+      "wrong_password": "Mot de passe actuel invalide",
+      "same_password": "Nouveau mot de passe invalide : identique à l'ancien",
+      "validation_error": "⛔ Erreurs de validation"
+    }
   },
   "roles": {
     "singular": "Rôle",
@@ -196,9 +300,22 @@
     "hints": {
       "create_dialog_hint": "Entrez les détails pour créer un nouveau rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
       "update_dialog_hint": "Entrez les détails pour mettre à jour le rôle. Assurez-vous que tous les champs obligatoires sont remplis avant de sauvegarder.",
-      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet role.",      
+      "inspect_dialog_hint": "Cette section offre une vue claire et organisée des détails de cet role.",
       "delete_dialog_hint": "Cette action est permanente et ne peut pas être annulée. Toutes les associations avec ce rôle seront également supprimées.",
       "duplicate_dialog_hint": "Cette action dupliquera le rôle, y compris toutes ses associations. Vous pouvez annuler cette action ultérieurement si nécessaire."
+    },
+    "actions": {
+      "action_add_failure": "Erreur lors de la création du rôle",
+      "action_add_success": "Rôle ajouté avec succès",
+      "action_update_failure": "Erreur lors de la mise à jour du rôle",
+      "action_update_success": "Rôle mis à jour avec succès",
+      "action_remove_failure": "Erreur lors de la suppression du rôle",
+      "action_remove_success": "Rôle supprimé avec succès",
+      "action_duplicate_failure": "Erreur lors de la duplication du rôle",
+      "action_duplicate_success": "Rôle dupliqué avec succès"
+    },
+    "errors": {
+      "role_already_exist": "Ce rôle existe déjà"
     }
   },
   "permissions": {
@@ -210,59 +327,59 @@
       "description": "Description",
       "no_description": "Aucune Description"
     }
-  },"profile": {
-  "no_user_connected": "Aucun utilisateur n'est actuellement connecté.",
-  "kpi": {
-    "total_actions": "Actions totales",
-    "monthly_actions": "Actions mensuelles",
-    "weekly_actions": "Actions hebdomadaires"
   },
-  "charts": {
-    "firm_actions": "Actions liées à l'entreprise",
-    "interlocutor_actions": "Actions des interlocuteurs",
-    "selling_actions": "Actions de vente",
-    "buying_actions": "Actions d'achat",
-    "system_actions": "Actions système",
-    "adminstrative_actions": "Actions administratives",
-    "your_actions": "Vos actions",
-    "peak_hours": {
-      "title": "Heures de pointe",
-      "description": "Aperçu statistique des actions de cet utilisateur par heure"
+  "profile": {
+    "action_update_failure": "Erreur lors de la mise à jour du profil",
+    "action_update_success": "Profil mis à jour avec succès",
+    "no_user_connected": "Aucun utilisateur n'est actuellement connecté.",
+    "kpi": {
+      "total_actions": "Actions totales",
+      "monthly_actions": "Actions mensuelles",
+      "weekly_actions": "Actions hebdomadaires"
+    },
+    "charts": {
+      "firm_actions": "Actions liées à l'entreprise",
+      "interlocutor_actions": "Actions des interlocuteurs",
+      "selling_actions": "Actions de vente",
+      "buying_actions": "Actions d'achat",
+      "system_actions": "Actions système",
+      "adminstrative_actions": "Actions administratives",
+      "your_actions": "Vos actions",
+      "peak_hours": {
+        "title": "Heures de pointe",
+        "description": "Aperçu statistique des actions de cet utilisateur par heure"
+      }
+    },
+    "status": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "buttons": {
+      "settings": "Paramètres du profil",
+      "edit": "Modifier les informations du profil",
+      "change_password": "Changer le mot de passe",
+      "profileAlt": "Photo de profil",
+      "change_profile_picture": "Changer la photo de profil"
+    },
+    "permissions": {
+      "title": "Permissions du rôle",
+      "description": "Liste des autorisations de l'utilisateur"
+    },
+    "last_activities": {
+      "column": " Activités Récentes",
+      "title": "Activités récentes de l'utilisateur",
+      "description": "Historique des actions récentes de l'utilisateur"
+    },
+    "email_placeholder": "Adresse e-mail non fournie",
+    "donutChart": {
+      "title": "Répartition des types d'actions",
+      "description": "Aperçu des catégories d'actions effectuées par cet utilisateur",
+      "total": "{{count, number}} actions effectuées au total"
+    },
+    "radicalChart": {
+      "title": "Contribution de l'utilisateur aux actions globales",
+      "description": "Pourcentage des actions de cet utilisateur par rapport à l'ensemble des actions du système",
+      "total": "L'utilisateur est responsable de {{percentage, number}} % de l'ensemble des actions du système"
     }
-  },
-  "status": {
-    "active": "Actif",
-    "inactive": "Inactif"
-  },
-  "buttons": {
-    "settings": "Paramètres du profil",
-    "edit": "Modifier les informations du profil",
-    "change_password": "Changer le mot de passe",
-    "profileAlt": "Photo de profil",
-    "change_profile_picture":"Changer la photo de profil"
-  },
-  "permissions": {
-    "title": "Permissions du rôle",
-    "description": "Liste des autorisations de l'utilisateur"
-  },
-  "last_activities": {
-    "column":" Activités Récentes",
-    "title": "Activités récentes de l'utilisateur",
-    "description": "Historique des actions récentes de l'utilisateur"
-  },
-  "email_placeholder": "Adresse e-mail non fournie",
-
-  "donutChart": {
-    "title": "Répartition des types d'actions",
-    "description": "Aperçu des catégories d'actions effectuées par cet utilisateur",
-    "total": "{{count, number}} actions effectuées au total"
-  },
-  "radicalChart": {
-    "title": "Contribution de l'utilisateur aux actions globales",
-    "description": "Pourcentage des actions de cet utilisateur par rapport à l'ensemble des actions du système",
-    "total": "L'utilisateur est responsable de {{percentage, number}} % de l'ensemble des actions du système"
   }
-}
-
-  
 }

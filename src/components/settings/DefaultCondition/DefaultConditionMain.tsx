@@ -18,6 +18,7 @@ import ContentSection from '@/components/common/ContentSection';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
 import { has } from 'lodash';
+import { AxiosError } from 'axios';
 
 interface DefaultConditionMainProps {
   className?: string;
@@ -32,7 +33,7 @@ export const DefaultConditionMain: React.FC<DefaultConditionMainProps> = ({ clas
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.settings') , href: '/settings' },
+      { title: tCommon('menu.settings')  },
       { title: tCommon('submenu.system') },
       { title: tCommon('settings.system.default_condition') }
     ]);
@@ -62,9 +63,16 @@ export const DefaultConditionMain: React.FC<DefaultConditionMainProps> = ({ clas
     onSuccess: () => {
       toast.success(tSettings('default_condition.action_edit_success'));
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, tSettings('default_condition.action_edit_failure')));
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'default_condition.action_edit_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   const handleSubmitUpdate = () => {

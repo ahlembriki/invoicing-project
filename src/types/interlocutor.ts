@@ -10,6 +10,7 @@ export interface Interlocutor extends DatabaseEntity {
   email?: string;
   phone?: string;
   firmsToInterlocutor?: FirmInterlocutorEntry[];
+  position?:string;
 }
 
 export interface CreateInterlocutorDto

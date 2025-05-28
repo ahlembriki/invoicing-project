@@ -58,7 +58,7 @@ export const InterlocutorAssociation: React.FC<InterlocutorAssociationProps> = (
       </div>
 
       <div className="mx-1 w-full">
-        <Label>{tCommon('interlocutor.attributes.position')}</Label>
+        <Label>{tCommon('interlocutor.attributes.position')} (*)</Label>
         <Input
           isPending={loading || false}
           className="mt-1"

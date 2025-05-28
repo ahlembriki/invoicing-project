@@ -19,6 +19,7 @@ import { InterlocutorActionsContext } from './data-table/ActionsContext';
 import { getInterlocutorColumns } from './data-table/columns';
 import { useInterlocutorDeleteDialog } from './dialogs/InterlocutorDeleteDialog';
 import { useInterlocutorPromoteDialog } from './dialogs/InterlocutorPromoteDialog';
+import { AxiosError } from 'axios';
 
 interface InterlocutorEmbeddedMainProps {
   className?: string;
@@ -100,8 +101,15 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       toast.success(tContacts('interlocutor.action_associate_success'));
       interlocutorManager.reset();
     },
-    onError: () => {
-      toast.error(tContacts('interlocutor.action_associate_error'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_associate_failure',
+          t: tContacts
+        })
+      );
     }
   });
 
@@ -111,8 +119,15 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       refetchInterloctors();
       toast.success(tContacts('interlocutor.action_disassociate_success'));
     },
-    onError: () => {
-      toast.error(tContacts('interlocutor.action_disassociate_error'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_diassociate_failure',
+          t: tContacts
+        })
+      );
     }
   });
 
@@ -123,13 +138,15 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       refetchInterloctors();
       toast.success(tContacts('interlocutor.action_promote_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_promote_failure')
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_promote_failure',
+          t: tContacts
+        })
       );
-      toast.error(message);
     }
   });
 
@@ -140,13 +157,15 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       associateInterlocutor(data.id);
       toast.success(tContacts('interlocutor.action_add_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_add_failure')
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_add_failure',
+          t: tContacts
+        })
       );
-      toast.error(message);
     }
   });
 
@@ -157,15 +176,18 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       associateInterlocutor(data.id);
       toast.success(tContacts('interlocutor.action_update_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        tContacts('interlocutor.action_update_failure')
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action_update_failure',
+          t: tContacts
+        })
       );
-      toast.error(message);
     }
   });
+
 
   //remove interlocutor
   const { mutate: removeInterlocutor, isPending: isDeletePending } = useMutation({
@@ -176,9 +198,14 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       refetchInterloctors();
       toast.success(tContacts('interlocutor.action_remove_success'));
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('contacts', error, tContacts('interlocutor.action_remove_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'interlocutor.action.remove_failure',
+          t: tContacts
+        })
       );
     }
   });
@@ -187,7 +214,7 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
   const handleUpdateSubmit = () => {
     const data: UpdateInterlocutorDto = interlocutorManager.getInterlocutor();
     const validation = api.interlocutor.validate(data);
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       updateInterlocutor(data);
       closeUpdateInterlocutorSheet();
@@ -205,7 +232,7 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
   const handleCreateSubmit = () => {
     const data: CreateInterlocutorDto = interlocutorManager.getInterlocutor();
     const validation = api.interlocutor.validate(data);
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       createInterlocutor(data);
       closeCreateInterlocutorSheet();
@@ -217,7 +244,7 @@ export const InterlocutorEmbeddedMain: React.FC<InterlocutorEmbeddedMainProps> =
       interlocutorManager?.id,
       interlocutorManager?.position
     );
-    if (validation.message) toast.error(validation.message);
+    if (validation.message) toast.error(tCommon(validation.message));
     else {
       associateInterlocutor(interlocutorManager?.id);
       closeCreateInterlocutorSheet();

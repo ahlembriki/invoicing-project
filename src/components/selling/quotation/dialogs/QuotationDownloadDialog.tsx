@@ -40,6 +40,8 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
   onClose
 }) => {
   const { t: tCommon } = useTranslation('common');
+  const { t: tInvoicing } = useTranslation('invoicing');
+
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
   const body = (
@@ -48,7 +50,7 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
         className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
         onClick={() => downloadQuotation('template1')}>
         <File />
-        <Label>Template 1</Label>
+        <Label>{tInvoicing('quotation.dialogs.download_dialog.template', { number: 1 })}</Label>
         <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
       </div>
 
@@ -56,7 +58,7 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
         className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
         onClick={() => downloadQuotation('template2')}>
         <File />
-        <Label className="cursor-pointer">Template 2</Label>
+        <Label className="cursor-pointer">{tInvoicing('quotation.dialogs.download_dialog.template', { number: 2 })}</Label>
         <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
       </div>
 
@@ -64,7 +66,7 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
         className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
         onClick={() => downloadQuotation('template3')}>
         <File />
-        <Label className="cursor-pointer">Template 3</Label>
+        <Label className="cursor-pointer">{tInvoicing('quotation.dialogs.download_dialog.template', { number: 3 })}</Label>
         <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
       </div>
     </div>
@@ -75,8 +77,8 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className={cn('max-w-[30vw] p-8', className)}>
           <DialogHeader>
-            <DialogTitle>Telechargement</DialogTitle>
-            <DialogDescription>Vous pouvez choisir le modèle que vous souhaitez</DialogDescription>
+            <DialogTitle>{tInvoicing('quotation.dialogs.download_dialog.title')}</DialogTitle>
+            <DialogDescription>{tInvoicing('quotation.dialogs.download_dialog.description')}</DialogDescription>
           </DialogHeader>
           <div>{body}</div>
         </DialogContent>
@@ -87,8 +89,8 @@ export const QuotationDownloadDialog: React.FC<QuotationDownloadDialogProps> = (
     <Drawer open={open} onClose={onClose}>
       <DrawerContent>
         <DrawerHeader className="text-left">
-          <DrawerTitle>Telechargement</DrawerTitle>
-          <DrawerDescription>Vous pouvez choisir le modèle que vous souhaitez</DrawerDescription>
+          <DrawerTitle>{tInvoicing('quotation.dialogs.download_dialog.title')}</DrawerTitle>
+          <DrawerDescription>{tInvoicing('quotation.dialogs.download_dialog.description')}</DrawerDescription>
         </DrawerHeader>
         <div>{body}</div>
         <DrawerFooter className="pt-2">

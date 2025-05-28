@@ -48,27 +48,28 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Cross2Icon } from '@radix-ui/react-icons';
 import { PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface QuotationFormProps {
   className?: string;
   quotationId: string;
-  editQuery?:boolean;
+  editQuery?: boolean;
 }
 
-export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: QuotationFormProps) => {
+export const QuotationUpdateForm = ({ className, quotationId, editQuery = true }: QuotationFormProps) => {
   const router = useRouter();
 
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
-  const isMd = useMediaQuery('(max-width: 1279px)'); 
+  const isMd = useMediaQuery('(max-width: 1279px)');
 
   // Stores
   const quotationManager = useQuotationManager();
   const controlManager = useQuotationControlManager();
   const articleManager = useQuotationArticleManager();
-    const [initialSeq,setInitialSeq]=useState<any>(null)
-    
-  
+  const [initialSeq, setInitialSeq] = useState<any>(null)
+
+
 
   // Fetch quotation data
   const {
@@ -103,7 +104,7 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
   React.useEffect(() => {
     if (quotation?.sequential || quotation?.id) {
       setRoutes([
-        { title: tCommon('menu.buying'), href: '/buying' },
+        { title: tCommon('menu.buying') },
         { title: tInvoicing('quotation.plural'), href: '/buying/quotations' },
         {
           title: quotation?.sequential
@@ -256,19 +257,30 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
       api.buyingQuotation.update(data.quotation, data.files),
     onSuccess: async (data) => {
       if (data.status === BUYING_QUOTATION_STATUS.Invoiced) {
-        toast.success('Devis facturé avec succès');
+        toast.success(tInvoicing('quotation.action_invoice_success'));
         await refetchQuotation();
         router.push(`/buying/invoice/${data.invoices[data.invoices.length - 1].id}/edit`);
       } else {
         await refetchQuotation();
         globalReset();
-        toast.success('Devis modifié avec succès');
+        toast.success(tInvoicing('quotation.action_update_success'));
         router.push('/buying/quotations');
       }
     },
-    onError: (error) => {
-      const message = getErrorMessage('contacts', error, 'Erreur lors de la modification de devis');
-      toast.error(message);
+    onError: (error: AxiosError<any>, data) => {
+      let fallbackKey = 'quotation.action_update_failure'
+      if (data.quotation.status == BUYING_QUOTATION_STATUS.Validated) {
+        fallbackKey = 'quotation.action_invoice_failure'
+      }
+
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: fallbackKey,
+          t: tInvoicing
+        })
+      );
     }
   });
 
@@ -324,9 +336,7 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
     try {
       const validation = await api.buyingQuotation.validate(quotationDto);
       if (validation.message) {
-        toast.error(validation.message, {
-          position: validation.position || 'bottom-right'
-        });
+        toast.error(tCommon(validation.message));
       } else {
         updateQuotation({
           quotation: quotationDto,
@@ -345,132 +355,132 @@ export const QuotationUpdateForm = ({ className, quotationId,editQuery=true }: Q
   }, [quotationManager, globalReset]);
 
   const { showDialog, confirmLeave, cancelLeave } = useWarnOnLeave(
-    !isDisabled ||  initialSeq===null,
-    initialSeq===null  ? handleConfirm : undefined
+    !isDisabled || initialSeq === null,
+    initialSeq === null ? handleConfirm : undefined
   );
   if (debounceFetching) return <Spinner className="h-screen" />;
 
   return (
-<>
-   <LeaveWarningDialog
-   open={showDialog}
-   onConfirmLeave={confirmLeave}
-   onCancelLeave={cancelLeave}
-   updateType={  initialSeq===null ?'duplicate':'simple'}
- />
-    <div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
-      <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
-        {/* First Card */}
-        <div className="w-full h-auto flex flex-col xl:w-9/12">
-          <ScrollArea className="max-h-[calc(100vh-120px)] no-scrollbar rounded-lg ">
-            <Card className="border no-scrollbar rounded-lg m-1">
-              <CardContent className="p-5">
-              {isMd && 
-                <div className='flex justify-between items-center p-1' >
-                <div>
-                  <span className='text-md font-bold'>{tInvoicing('quotation.attributes.status')} :</span>
-                  <span className='text-md font-extrabold text-gray-500 ml-2 mr-1'>{tInvoicing(quotationManager.status)}</span>
-                  {quotationManager.status === BUYING_QUOTATION_STATUS.Invoiced && quotation?.invoices?.length != 0 && (
-                    <span className='text-md  font-extrabold text-gray-500'>({quotation?.invoices?.length})</span>
-                  )}
-                </div>
-                <Sheet>
-                  <SheetTrigger asChild>
-                  <Button
-                    className="h-8 px-2 lg:px-3  text-md font-bold"
-                    variant="ghost">
-                    
-                      
-                    <SlidersHorizontal  className="h-5 w-5 mr-3" />
-
-                    {tCommon('commands.controls')}
-                  </Button>
-                  </SheetTrigger>
-                  <SheetContent side="right" className="w-full max-w-sm">
-                    <ScrollArea className="h-full">
-                      <div className="p-4">
-                        <QuotationControlSection
-                          status={quotationManager.status}
-                          isDataAltered={isDisabled}
-                          currencies={currencies}
-                          invoices={quotation?.invoices || []}
-                          handleSubmit={() => onSubmit(quotationManager.status)}
-                          handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
-                          handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
-                          loading={debounceFetching}
-                          reset={globalReset}
-                          edit={editMode}
-                          haveSeq={initialSeq !== null}
-                        />
+    <>
+      <LeaveWarningDialog
+        open={showDialog}
+        onConfirmLeave={confirmLeave}
+        onCancelLeave={cancelLeave}
+        updateType={initialSeq === null ? 'duplicate' : 'simple'}
+      />
+      <div className={cn('overflow-auto no-scrollbar px-10 py-6', className)}>
+        <div className={cn('block xl:flex gap-4', isUpdatingPending ? 'pointer-events-none' : '')}>
+          {/* First Card */}
+          <div className="w-full h-auto flex flex-col xl:w-9/12">
+            <ScrollArea className="max-h-[calc(100vh-120px)] no-scrollbar rounded-lg ">
+              <Card className="border no-scrollbar rounded-lg m-1">
+                <CardContent className="p-5">
+                  {isMd &&
+                    <div className='flex justify-between items-center p-1' >
+                      <div>
+                        <span className='text-md font-bold'>{tInvoicing('quotation.attributes.status')} :</span>
+                        <span className='text-md font-extrabold text-gray-500 ml-2 mr-1'>{tInvoicing(quotationManager.status)}</span>
+                        {quotationManager.status === BUYING_QUOTATION_STATUS.Invoiced && quotation?.invoices?.length != 0 && (
+                          <span className='text-md  font-extrabold text-gray-500'>({quotation?.invoices?.length})</span>
+                        )}
                       </div>
-                    </ScrollArea>
-                  </SheetContent>
-                </Sheet>
-                </div>
-              }
-            <QuotationGeneralInformation
-              className="mb-5"
-              firms={firms}
-              edit={editMode}
-              loading={debounceFetching}
-            />
-            <QuotationArticleManagement
-              className="my-5"
-              taxes={taxes}
-              edit={editMode}
-              isArticleDescriptionHidden={controlManager.isArticleDescriptionHidden}
-              loading={debounceFetching}
-            />
-            <QuotationExtraOptions edit={editMode} />
-            <div className="flex gap-10 m-5">
-              <QuotationGeneralConditions
-                className="flex flex-col w-2/3 my-auto"
-                isPending={debounceFetching}
-                hidden={controlManager.isGeneralConditionsHidden}
-                defaultCondition={defaultCondition}
-                edit={editMode}
-              />
-              <div className="w-1/3 my-auto">
-                <QuotationFinancialInformation
-                  subTotal={quotationManager.subTotal}
-                  total={quotationManager.total}
-                  currency={quotationManager.currency}
-                  loading={debounceFetching}
-                  edit={editMode}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </ScrollArea>
-    </div>
+                      <Sheet>
+                        <SheetTrigger asChild>
+                          <Button
+                            className="h-8 px-2 lg:px-3  text-md font-bold"
+                            variant="ghost">
 
-        {/* Second Card */}
-       
-{!isMd &&
-  <div className="w-full xl:mt-0 xl:w-3/12">
-  <ScrollArea className="max-h-[calc(100vh-120px)] border rounded-lg">
-    <Card className="border-0">
-      <CardContent className="p-5">
-        <QuotationControlSection
-          status={quotationManager.status}
-          isDataAltered={isDisabled}
-          currencies={currencies}
-          invoices={quotation?.invoices || []}
-          handleSubmit={() => onSubmit(quotationManager.status)}
-          handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
-          handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
-          loading={debounceFetching}
-          reset={globalReset}
-          edit={editMode}
-          haveSeq={initialSeq!==null}
-          />
-        </CardContent>
-      </Card>
-    </ScrollArea>
-  </div>
-}
-       
+
+                            <SlidersHorizontal className="h-5 w-5 mr-3" />
+
+                            {tCommon('commands.controls')}
+                          </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-full max-w-sm">
+                          <ScrollArea className="h-full">
+                            <div className="p-4">
+                              <QuotationControlSection
+                                status={quotationManager.status}
+                                isDataAltered={isDisabled}
+                                currencies={currencies}
+                                invoices={quotation?.invoices || []}
+                                handleSubmit={() => onSubmit(quotationManager.status)}
+                                handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
+                                handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
+                                loading={debounceFetching}
+                                reset={globalReset}
+                                edit={editMode}
+                                haveSeq={initialSeq !== null}
+                              />
+                            </div>
+                          </ScrollArea>
+                        </SheetContent>
+                      </Sheet>
+                    </div>
+                  }
+                  <QuotationGeneralInformation
+                    className="mb-5"
+                    firms={firms}
+                    edit={editMode}
+                    loading={debounceFetching}
+                  />
+                  <QuotationArticleManagement
+                    className="my-5"
+                    taxes={taxes}
+                    edit={editMode}
+                    isArticleDescriptionHidden={controlManager.isArticleDescriptionHidden}
+                    loading={debounceFetching}
+                  />
+                  <QuotationExtraOptions edit={editMode} />
+                  <div className="flex gap-10 m-5">
+                    <QuotationGeneralConditions
+                      className="flex flex-col w-2/3 my-auto"
+                      isPending={debounceFetching}
+                      hidden={controlManager.isGeneralConditionsHidden}
+                      defaultCondition={defaultCondition}
+                      edit={editMode}
+                    />
+                    <div className="w-1/3 my-auto">
+                      <QuotationFinancialInformation
+                        subTotal={quotationManager.subTotal}
+                        total={quotationManager.total}
+                        currency={quotationManager.currency}
+                        loading={debounceFetching}
+                        edit={editMode}
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </ScrollArea>
+          </div>
+
+          {/* Second Card */}
+
+          {!isMd &&
+            <div className="w-full xl:mt-0 xl:w-3/12">
+              <ScrollArea className="max-h-[calc(100vh-120px)] border rounded-lg">
+                <Card className="border-0">
+                  <CardContent className="p-5">
+                    <QuotationControlSection
+                      status={quotationManager.status}
+                      isDataAltered={isDisabled}
+                      currencies={currencies}
+                      invoices={quotation?.invoices || []}
+                      handleSubmit={() => onSubmit(quotationManager.status)}
+                      handleSubmitDraft={() => onSubmit(BUYING_QUOTATION_STATUS.Draft)}
+                      handleSubmitValidated={() => onSubmit(BUYING_QUOTATION_STATUS.Validated)}
+                      loading={debounceFetching}
+                      reset={globalReset}
+                      edit={editMode}
+                      haveSeq={initialSeq !== null}
+                    />
+                  </CardContent>
+                </Card>
+              </ScrollArea>
+            </div>
+          }
+
         </div>
       </div></>
   );

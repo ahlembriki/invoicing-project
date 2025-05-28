@@ -50,6 +50,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface InvoiceFormProps {
   className?: string;
@@ -95,7 +96,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
   React.useEffect(() => {
     if (invoice?.sequential)
       setRoutes([
-        { title: tCommon('menu.selling'), href: '/selling' },
+        { title: tCommon('menu.selling') },
         { title: tInvoicing('invoice.plural'), href: '/selling/invoices' },
         { title: tInvoicing('invoice.singular') + ' N° ' + invoice?.sequential }
       ]);
@@ -255,20 +256,22 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
     mutationFn: (data: { invoice: UpdateInvoiceDto; files: File[] }) =>
       api.invoice.update(data.invoice, data.files),
     onSuccess: async() => {
-      toast.success('Facture modifié avec succès');
+      toast.success(tInvoicing('invoice.action_update_success'));
       setInitialDueDate(invoiceManager.dueDate)
       globalReset();
       router.push('/selling/invoices');
 
     },
-    onError: (error) => {
-      const message = getErrorMessage(
-        'invoicing',
-        error,
-        'Erreur lors de la modification de Facture'
-      );
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'invoice.action_update_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
 
  
@@ -325,7 +328,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
     };
     const validation =  api.invoice.validate(invoice, dateRange)    
     if (validation.message) {
-      toast.error(validation.message, { position: validation.position || 'bottom-right' });
+      toast.error(tCommon(validation.message,validation.params))
     } else {
       updateInvoice({
         invoice,

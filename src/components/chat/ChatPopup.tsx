@@ -195,6 +195,9 @@ const ChatPopup = () => {
                     console.error('Speech recognition error:', event.error);
                     setListening(false);
                 };
+                recognition.onend = () => {
+                    setListening(false);
+                };
 
                 recognition.onend = () => {
                     setListening(false);

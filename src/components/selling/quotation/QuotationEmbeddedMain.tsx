@@ -18,6 +18,7 @@ import { QuotationInvoiceDialog } from './dialogs/QuotationInvoiceDialog';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
 import { BreadcrumbRoute, useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import { AxiosError } from 'axios';
 
 interface QuotationEmbeddedMainProps {
   className?: string;
@@ -36,13 +37,13 @@ export const QuotationEmbeddedMain: React.FC<QuotationEmbeddedMainProps> = ({
 
   const { t: tCommon, ready: commonReady } = useTranslation('common');
   const { t: tInvoicing, ready: invoicingReady } = useTranslation('invoicing');
-/*
-  const { setRoutes } = useBreadcrumb();
-  React.useEffect(() => {
-    if (routes && (firmId || interlocutorId))
-      setRoutes([...routes, { title: tCommon('submenu.quotations') }]);
-  }, [router.locale, firmId, interlocutorId, routes]);
-*/
+  /*
+    const { setRoutes } = useBreadcrumb();
+    React.useEffect(() => {
+      if (routes && (firmId || interlocutorId))
+        setRoutes([...routes, { title: tCommon('submenu.quotations') }]);
+    }, [router.locale, firmId, interlocutorId, routes]);
+  */
   const quotationManager = useQuotationManager();
 
   const [page, setPage] = React.useState(1);
@@ -126,58 +127,84 @@ export const QuotationEmbeddedMain: React.FC<QuotationEmbeddedMainProps> = ({
       refetchQuotations();
       setDeleteDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_remove_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'quotation.action_remove_failure',
+          t: tInvoicing
+        })
       );
     }
   });
 
   //Duplicate Quotation
   const { mutate: duplicateQuotation, isPending: isDuplicationPending } = useMutation({
-    mutationFn: (duplicateQuotationDto: DuplicateQuotationDto) =>
-      api.quotation.duplicate(duplicateQuotationDto),
-    onSuccess: async (data) => {
-      toast.success(tInvoicing('quotation.action_duplicate_success'));
-      await router.push(`/selling/quotation/${data.id}/edit`);
-      setDuplicateDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_duplicate_failure'))
-      );
-    }
-  });
+     mutationFn: (duplicateQuotationDto: DuplicateQuotationDto) =>
+       api.quotation.duplicate(duplicateQuotationDto),
+     onSuccess: async (data) => {
+       toast.success(tInvoicing('quotation.action_duplicate_success'));
+       await router.push(`/selling/quotation/${data.id}/edit`);
+       setDuplicateDialog(false);
+     },
+     onError: (error: AxiosError<any>) => {
+       toast.error(
+         getErrorMessage({
+           error,
+           namespace: 'invoicing',
+           fallbackKey: 'quotation.action_duplicate_failure',
+           t: tInvoicing
+         })
+       );
+     }
+   });
 
   //Download Quotation
-  const { mutate: downloadQuotation, isPending: isDownloadPending } = useMutation({
+const { mutate: downloadQuotation, isPending: isDownloadPending } = useMutation({
     mutationFn: (data: { id: number; template: string }) =>
       api.quotation.download(data.id, data.template),
     onSuccess: () => {
       toast.success(tInvoicing('quotation.action_download_success'));
       setDownloadDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('quotation.action_download_failure'))
-      );
-    }
+     onError: (error: AxiosError<any>) => {
+       toast.error(
+         getErrorMessage({
+           error,
+           namespace: 'invoicing',
+           fallbackKey: 'quotation.action_download_failure',
+           t: tInvoicing
+         })
+       );
+     }
   });
 
   //Invoice quotation
   const { mutate: invoiceQuotation, isPending: isInvoicingPending } = useMutation({
-    mutationFn: (data: { id?: number; createInvoice: boolean }) =>
-      api.quotation.invoice(data.id, data.createInvoice),
-    onSuccess: (data) => {
-      toast.success('Devis facturé avec succès');
-      refetchQuotations();
-      router.push(`/selling/invoice/${data.invoices[data?.invoices?.length - 1].id}/edit`);
-    },
-    onError: (error) => {
-      const message = getErrorMessage('contacts', error, 'Erreur lors de la facturation de devis');
-      toast.error(message);
-    }
-  });
+     mutationFn: (data: { id?: number; createInvoice: boolean }) =>
+       api.quotation.invoice(data.id, data.createInvoice),
+     onSuccess: (data, variables) => {
+       toast.success(tInvoicing('quotation.action_invoice_success'));
+       refetchQuotations();
+ 
+       if (variables.createInvoice && data.invoices?.length) {
+         const lastInvoiceId = data.invoices[data.invoices.length - 1].id;
+         router.push(`/selling/invoice/${lastInvoiceId}/edit`);
+       }
+     },
+ 
+      onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'invoicing',
+            fallbackKey: 'quotation.action_invoice_failure',
+            t: tInvoicing
+          })
+        );
+      }
+   });
 
   const isPending =
     isFetchPending ||

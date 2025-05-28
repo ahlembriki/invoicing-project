@@ -1,23 +1,30 @@
 {
   "common": {
     "firm_not_there": "Vous ne trouvez pas ce que vous cherchez ? Ajoutez une entreprise ici.",
-    "general_information":"Informations générales"
-
+    "general_information": "Informations générales"
   },
-  "no_data_found":"Aucune Donné est trouvée",
-
+  "no_data_found": "Aucune Donné est trouvée",
   "withholding": {
-    "card_description": "Cette section fournit une vue claire et organisée de tous vos Retenus à la source.",
-    "singular": "Retenus à la source",
-    "plural": "Retenus à la source",
+    "card_description": "Cette section fournit une vue claire et organisée de toutes vos retenues à la source.",
+    "singular": "Retenue à la source",
+    "plural": "Retenues à la source",
+    "action_download_failure": "Erreur lors du téléchargement de la retenue à la source",
+    "action_download_success": "Retenue à la source téléchargée avec succès",
+    "action_remove_failure": "Erreur lors de la suppression de la retenue à la source",
+    "action_remove_success": "Retenue à la source supprimée avec succès",
     "attributes": {
       "number": "Facture N°",
       "created_at": "Date de création",
       "amount": "Montant",
       "type": "Type",
       "rate": "Taux"
-
-
+    },
+    "dialogs": {
+      "update_dialog": {
+        "title": "Modifier la retenue à la source",
+        "description": "Ici, vous pouvez modifier les détails de la retenue à la source sélectionnée. Assurez-vous de vérifier vos modifications avant d’enregistrer."
+      },
+      "delete_dialog_title": "Voulez-vous vraiment supprimer la retenue à la source de la facture : {{sequential}} ?"
     }
   },
   "quotation": {
@@ -27,6 +34,12 @@
     "action_duplicate_success": "Devis dupliquée avec succès",
     "action_remove_failure": "Erreur lors de la suppression du devis",
     "action_remove_success": "Devis supprimée avec succès",
+    "action_add_failure": "Erreur lors de la création du devis",
+    "action_add_success": "Devis créé avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour du devis",
+    "action_update_success": "Devis mis à jour avec succès",
+    "action_invoice_failure": "Erreur lors de la facturation du devis",
+    "action_invoice_success": "Devis facturé avec succès",
     "associate_firm": "Choisissez une entreprise",
     "associate_interlocutor": "Choisissez un interlocuteur",
     "add_button_label": "Nouveau devis",
@@ -53,7 +66,8 @@
     },
     "card_description": "Cette section fournit une vue claire et organisée de tous vos devis.",
     "errors": {
-      "surpassed_tax_limit": "Vous avez utilisé tous les taxes disponibles"
+      "surpassed_tax_limit": "Vous avez utilisé tous les taxes disponibles",
+      "seq_already_exist": "Le numéro séquentiel existe déjà"
     },
     "new": "Nouveau devis",
     "status": {
@@ -70,9 +84,25 @@
     "file_duplication": "Voulez-vous également dupliquer les fichiers ?",
     "plural": "Devis",
     "singular": "Devis",
-    "use_default_condition": "Utiliser la condition par défaut"
+    "use_default_condition": "Utiliser la condition par défaut",
+    "dialogs": {
+      "action_dialog_title": "Voulez-vous vraiment {{action}} le devis N° {{id}} ?",
+      "delete_dialog_title": "Voulez-vous vraiment supprimer le devis N° {{id}} ?",
+      "duplicate_dialog_title": "Voulez-vous vraiment dupliquer le devis N° {{id}} ?",
+      "download_dialog": {
+        "template": "Modèle {{number}}",
+        "title": "Téléchargement",
+        "description": "Choisissez le modèle qui vous convient"
+      },
+      "invoice_dialog_title": "Voulez-vous vraiment facturer le devis N° {{id}} ?",
+      "to_invoice": "À facturer"
+    }
   },
   "invoice": {
+    "action_add_failure": "Erreur lors de la création de la facture",
+    "action_add_success": "Facture créée avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour de la facture",
+    "action_update_success": "Facture mise à jour avec succès",
     "action_download_failure": "Erreur lors de la telechargement du facture",
     "action_download_success": "Facture telechargé avec succès",
     "action_duplicate_failure": "Erreur lors de la duplication du facture",
@@ -124,7 +154,20 @@
     "file_duplication": "Voulez-vous également dupliquer les fichiers ?",
     "plural": "Factures",
     "singular": "Facture",
-    "use_default_condition": "Utiliser la condition par défaut"
+    "use_default_condition": "Utiliser la condition par défaut",
+    "errors": {
+      "seq_already_exist": "Le numéro séquentiel existe déjà"
+    },
+    "dialogs": {
+      "action_dialog_title": "Voulez-vous vraiment {{action}} la facture N° {{id}} ?",
+      "delete_dialog_title": "Voulez-vous vraiment supprimer la facture N° {{id}} ?",
+      "duplicate_dialog_title": "Voulez-vous vraiment dupliquer la facture N° {{id}} ?",
+      "download_dialog": {
+        "template": "Modèle {{number}}",
+        "title": "Téléchargement",
+        "description": "Choisissez le modèle qui vous convient"
+      }
+    }
   },
   "article": {
     "attributes": {
@@ -146,6 +189,23 @@
     "plural": "Articles"
   },
   "payment": {
+    "no_date": "sans date",
+    "action_add_failure": "Erreur lors de la création du paiement",
+    "action_add_success": "Paiement créé avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour du paiement",
+    "action_update_success": "Paiement mis à jour avec succès",
+    "action_download_failure": "Erreur lors du téléchargement du paiement",
+    "action_download_success": "Paiement téléchargé avec succès",
+    "action_remove_failure": "Erreur lors de la suppression du paiement",
+    "action_remove_success": "Paiement supprimé avec succès",
+    "dialogs": {
+      "delete_dialog_title": "Voulez-vous vraiment supprimer le paiement N° PAY-{{id}} ?",
+      "download_dialog": {
+        "template": "Modèle {{number}}",
+        "title": "Téléchargement",
+        "description": "Choisissez le modèle qui vous convient"
+      }
+    },
     "add_button_label": "Nouveau paiement",
     "singular": "Paiement",
     "plural": "Paiements",
@@ -162,7 +222,6 @@
       "notes": "Remarques",
       "files": "Pièces jointes",
       "convertionRateToCabinet": "Taux de change du cabinet"
-
     },
     "empty_cells": {
       "currency": "Aucun devise"
@@ -193,7 +252,6 @@
     "no_bank_accounts": " Aucun compte bancaire trouvé",
     "no_bank_account_selected": " Aucun compte bancaire sélectionné",
     "no_tax_withholding_selected": " Aucun Retenue à la source  sélectionné",
-
     "no_associated_quotation": "Aucun devis associé",
     "include_on_quotation": "Inclure sur le devis",
     "extra_entries": "Entrées supplémentaires",
@@ -201,82 +259,79 @@
     "tax_withholding_select_placeholder": "Choisissez une retenue à la source"
   },
   "dashboard": {
-  "submenu": {
-    "selling": "Ventes",
-    "buying": "Achats",
-    "main": "Accueil"
-  },
-  "filters": {
-    "7_days": "7 jours",
-    "30_days": "30 jours",
-    "3_months": "3 mois",
-    "history": "Historique"
-  },
-  "statistic": {
-    "total_income": "Revenu Total",
-    "total_expenses": "Dépenses Totales",
-    "net_profit": "Profit Net",
-    "net_margin": "Marge Nette",
-    "top_clients": "Meilleurs Clients",
-    "top_suppliers": "Meilleurs Fournisseurs",
-    "total_receivable": "Total des Créances",
-    "total_payable": "Total des Dettes",
-    "roi": "Retour sur Investissement",
-    "sales": "Ventes",
-    "purchases": "Achats",
-    "dpo": "Délai Moyen de Paiement",
-    "dso": "Délai Moyen de Recouvrement",
-    "financial_metrics": "Indicateurs Financiers",
-    "total_discount": "Remise Totale",
-    "total_tax": "Taxe Totale",
-    "total_withholding": "Retenue Totale",
-    "average_order_value": "Valeur Moyenne des Commandes",
-    "average_basket": "Valeur Moyenne des Paniers",
-    "process_metrics": "Indicateurs de Processus",
-    "overdue_payments": "Paiements en Retard",
-    "quotation_to_invoice_rate": "Taux Devis vers Facture",
-    "quotation_acceptance_rate": "Taux d'acceptation des devis",
-    "quotation_rejection_rate": "Taux de rejet des devis",
-    "client_rentention_rate": "Taux de rétention client",
-
-    "quotation_to_invoice_time": "Délai Devis vers Facture",
-    "invoice_to_payment_time": "Délai Facture vers Paiement"
-  },
-  "charts": {
-    "amount": "Montant",
-    "days": "Jours",
-    "day": "Jour",
-    "month": "Mois",
-    "monthly_flow": "Flux Mensuel",
-    "weekly_flow": "Flux Hebdomadaire",
-    "quarterly_flow": "Flux Trimestriel",
-    "historical_flow": "Flux Historique",
-    "flux": "Flux"
-  },
-  "summary_charts": {
-    "weekly_summary": "Résumé Hebdomadaire",
-    "monthly_summary": "Résumé Mensuel",
-    "quarterly_summary": "Résumé Trimestriel",
-    "historical_summary": "Résumé Historique",
-    "document_count": "Nombre de Documents"
-  },
-  "status_charts": {
-    "weekly_status": "Distribution Hebdomadaire des Statuts",
-    "monthly_status": "Distribution Mensuelle des Statuts",
-    "quarterly_status": "Distribution Trimestrielle des Statuts",
-    "historical_status": "Distribution Historique des Statuts"
-  },
-  "recente_activities": {
-  "title": "Activités Récentes",
-  "sequential": "Séquentiel",
-  "total": "Total",
-  "date": "Date",
-  "status": "Statut",
-  "firm": "Entreprise",
-  "amount": "Montant",
-  "mode": "Mode de Paiement"
-}
-
-}
-
+    "submenu": {
+      "selling": "Ventes",
+      "buying": "Achats",
+      "main": "Accueil"
+    },
+    "filters": {
+      "7_days": "7 jours",
+      "30_days": "30 jours",
+      "3_months": "3 mois",
+      "history": "Historique"
+    },
+    "statistic": {
+      "total_income": "Revenu Total",
+      "total_expenses": "Dépenses Totales",
+      "net_profit": "Profit Net",
+      "net_margin": "Marge Nette",
+      "top_clients": "Meilleurs Clients",
+      "top_suppliers": "Meilleurs Fournisseurs",
+      "total_receivable": "Total des Créances",
+      "total_payable": "Total des Dettes",
+      "roi": "Retour sur Investissement",
+      "sales": "Ventes",
+      "purchases": "Achats",
+      "dpo": "Délai Moyen de Paiement",
+      "dso": "Délai Moyen de Recouvrement",
+      "financial_metrics": "Indicateurs Financiers",
+      "total_discount": "Remise Totale",
+      "total_tax": "Taxe Totale",
+      "total_withholding": "Retenue Totale",
+      "average_order_value": "Valeur Moyenne des Commandes",
+      "average_basket": "Valeur Moyenne des Paniers",
+      "process_metrics": "Indicateurs de Processus",
+      "overdue_payments": "Paiements en Retard",
+      "quotation_to_invoice_rate": "Taux Devis vers Facture",
+      "quotation_acceptance_rate": "Taux d'acceptation des devis",
+      "quotation_rejection_rate": "Taux de rejet des devis",
+      "client_rentention_rate": "Taux de rétention client",
+      "quotation_to_invoice_time": "Délai Devis vers Facture",
+      "invoice_to_payment_time": "Délai Facture vers Paiement"
+    },
+    "charts": {
+      "amount": "Montant",
+      "days": "Jours",
+      "day": "Jour",
+      "month": "Mois",
+      "monthly_flow": "Flux Mensuel",
+      "weekly_flow": "Flux Hebdomadaire",
+      "quarterly_flow": "Flux Trimestriel",
+      "historical_flow": "Flux Historique",
+      "flux": "Flux"
+    },
+    "summary_charts": {
+      "weekly_summary": "Résumé Hebdomadaire",
+      "monthly_summary": "Résumé Mensuel",
+      "quarterly_summary": "Résumé Trimestriel",
+      "historical_summary": "Résumé Historique",
+      "document_count": "Nombre de Documents"
+    },
+    "status_charts": {
+      "weekly_status": "Distribution Hebdomadaire des Statuts",
+      "monthly_status": "Distribution Mensuelle des Statuts",
+      "quarterly_status": "Distribution Trimestrielle des Statuts",
+      "historical_status": "Distribution Historique des Statuts"
+    },
+    "recente_activities": {
+      "title": "Activités Récentes",
+      "sequential": "Séquentiel",
+      "total": "Total",
+      "date": "Date",
+      "status": "Statut",
+      "firm": "Entreprise",
+      "amount": "Montant",
+      "mode": "Mode de Paiement"
+    }
+  }
 }

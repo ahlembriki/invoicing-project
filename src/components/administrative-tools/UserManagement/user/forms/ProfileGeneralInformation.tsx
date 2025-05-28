@@ -79,7 +79,7 @@ export const ProfileGeneralInformation = ({
 {
   edit && 
 
-<Accordion type="multiple" className={cn(className )}>
+<Accordion type="multiple">
       <AccordionItem value="item-1">
       <Button variant="outline">
         <AccordionTrigger>

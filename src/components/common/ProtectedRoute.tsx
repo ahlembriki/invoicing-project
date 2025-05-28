@@ -2,6 +2,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useEffect, useState } from 'react';
 import { Page403 } from './Page403';
 import { Spinner } from './Spinner';
+import { useRouter } from 'next/router';
 
 export default function ProtectedRoute({
   children,
@@ -10,14 +11,21 @@ export default function ProtectedRoute({
   children: React.ReactNode;
   requiredPermissions: string[];
 }) {
-  const { permissions } = useAuthStore();
+  const { permissions,requirePasswordChange } = useAuthStore();
   const [access, setAccess] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    if (!permissions || permissions.length === 0) return;
-    const hasAccess = requiredPermissions.every(p => permissions.includes(p));
-    setAccess(hasAccess);
-  }, [permissions,requiredPermissions]);
+  const router=useRouter()
+useEffect(() => {
+  if (requirePasswordChange) {
+    router.push('/change-password');
+    return;
+  }
+
+  if (!permissions || permissions.length === 0) return;
+  const hasAccess = requiredPermissions.every(p => permissions.includes(p));
+  setAccess(hasAccess);
+}, [permissions, requiredPermissions, requirePasswordChange]);
+
 
   if (access === null) {
     return (

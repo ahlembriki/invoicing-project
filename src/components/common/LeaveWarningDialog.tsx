@@ -20,22 +20,23 @@ import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { useTranslation } from 'react-i18next';
 import { Check, X } from 'lucide-react';
+import { Spinner } from './Spinner';
 
 interface LeaveWarningDialogProps {
   className?: string;
   open: boolean;
   onConfirmLeave: () => void;
   onCancelLeave: () => void;
-  updateType?:'simple'|'duplicate'|'toInvoice'
+  updateType?: 'simple' | 'duplicate' | 'toInvoice'
 }
 
 export const LeaveWarningDialog: React.FC<LeaveWarningDialogProps> = ({
-    className,
-    open,
-    onConfirmLeave,
-    onCancelLeave,
-    updateType='simple'
-  }) => {
+  className,
+  open,
+  onConfirmLeave,
+  onCancelLeave,
+  updateType = 'simple'
+}) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
@@ -49,30 +50,31 @@ export const LeaveWarningDialog: React.FC<LeaveWarningDialogProps> = ({
       setIsRedirecting(false);
     }
   };
-  let dialogMessage=''
-  switch(updateType){
-    case 'simple':dialogMessage= 'Toutes les modifications non enregistrées seront perdues. Voulez-vous vraiment quitter cette page ?';break;
-    case 'duplicate':dialogMessage= 'La duplication sera etre supprimée. Voulez-vous vraiment quitter cette page ?';break;
-    case 'toInvoice':dialogMessage= 'La facture sera etre supprimée. Voulez-vous vraiment quitter cette page ?';break;
+  let dialogMessage = ''
+  switch (updateType) {
+    case 'simple': dialogMessage = tCommon('leave_warning_dialog.leave_confirmation_simple'); break;
+    case 'duplicate': dialogMessage = tCommon('leave_warning_dialog.leave_confirmation_duplicate'); break;
+    case 'toInvoice': dialogMessage = tCommon('leave_warning_dialog.leave_confirmation_toInvoice'); break;
   }
   const header = (
     <Label className="leading-5">
-     {
-      dialogMessage     
-     } 
+      {
+        dialogMessage
+      }
     </Label>
   );
   const footer = (
     <div className="flex gap-2 mt-2 items-center justify-center">
-       <Button 
-          onClick={handleConfirm} 
-          disabled={isRedirecting}
-        >
-          {isRedirecting ? 'Redirection en cours...' : 'Quitter'}
-          </Button>
+      <Button
+        onClick={handleConfirm}
+        disabled={isRedirecting}
+      >
+        {tCommon('leave_warning_dialog.leave')}
+        <Spinner show={isRedirecting} />
+      </Button>
       <Button className="w-1/2 flex gap-2" variant="secondary" onClick={onCancelLeave}>
         <X />
-        Rester
+        {tCommon('leave_warning_dialog.stay')}
       </Button>
     </div>
   );
@@ -91,7 +93,7 @@ export const LeaveWarningDialog: React.FC<LeaveWarningDialogProps> = ({
         </DialogContent>
       </Dialog>
     );
-  
+
   return (
     <Drawer open={open} onClose={onCancelLeave}>
       <DrawerContent>

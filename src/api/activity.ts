@@ -46,7 +46,7 @@ const validate = (activity: CreateActivityDto | UpdateActivityDto): ToastValidat
   if (activity?.label && activity.label.length > 3 && isAlphabeticOrSpace(activity?.label)) {
     return { message: '' };
   }
-  return { message: "Etiquette de l'activité est invalide" };
+  return { message: "api.activity.invalid_label" };
 };
 
 const remove = async (id: number) => {

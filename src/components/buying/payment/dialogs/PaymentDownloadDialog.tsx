@@ -40,6 +40,8 @@ export const PaymentDownloadDialog: React.FC<PaymentDownloadDialogProps> = ({
   onClose
 }) => {
   const { t: tCommon } = useTranslation('common');
+  const { t: tInvoicing } = useTranslation('invoicing');
+
   const isDesktop = useMediaQuery('(min-width: 1500px)');
 
   const body = (
@@ -48,28 +50,11 @@ export const PaymentDownloadDialog: React.FC<PaymentDownloadDialogProps> = ({
         className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
         onClick={() => downloadPayment('template1')}>
         <File />
-        <Label>Template 1</Label>
+        <Label>{tInvoicing('payment.dialogs.download_dialog.template',{number:1})}</Label>
         <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
       </div>
 
-      {/*
-      
-            <div
-        className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
-        onClick={() => downloadPayment('template2')}>
-        <File />
-        <Label className="cursor-pointer">Template 2</Label>
-        <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
-      </div>
 
-      <div
-        className="flex gap-2 items-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-500 rounded-lg p-4"
-        onClick={() => downloadPayment('template3')}>
-        <File />
-        <Label className="cursor-pointer">Template 3</Label>
-        <Spinner className="ml-2" size={'small'} show={isDownloadPending} />
-      </div>
-      */}
     </div>
 
   );
@@ -79,8 +64,8 @@ export const PaymentDownloadDialog: React.FC<PaymentDownloadDialogProps> = ({
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className={cn('max-w-[30vw] p-8', className)}>
           <DialogHeader>
-            <DialogTitle>Telechargement</DialogTitle>
-            <DialogDescription>Vous pouvez choisir le modèle que vous souhaitez</DialogDescription>
+            <DialogTitle>{tInvoicing('payment.dialogs.download_dialog.title')}</DialogTitle>
+            <DialogDescription>{tInvoicing('payment.dialogs.download_dialog.description')}</DialogDescription>
           </DialogHeader>
           <div>{body}</div>
         </DialogContent>
@@ -91,8 +76,8 @@ export const PaymentDownloadDialog: React.FC<PaymentDownloadDialogProps> = ({
     <Drawer open={open} onClose={onClose}>
       <DrawerContent>
         <DrawerHeader className="text-left">
-          <DrawerTitle>Telechargement</DrawerTitle>
-          <DrawerDescription>Vous pouvez choisir le modèle que vous souhaitez</DrawerDescription>
+          <DrawerTitle>{tInvoicing('payment.dialogs.download_dialog.title')}</DrawerTitle>
+          <DrawerDescription>{tInvoicing('payment.dialogs.download_dialog.description')}</DrawerDescription>
         </DrawerHeader>
         <div>{body}</div>
         <DrawerFooter className="pt-2">

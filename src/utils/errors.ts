@@ -1,33 +1,35 @@
-import axios, { AxiosError } from 'axios';
-import i18next from 'i18next';
+import { TFunction } from 'i18next';
+import { AxiosError } from 'axios';
 
-export function getErrorMessage(
-  namespace: string,
-  error: Error | AxiosError,
-  defaultValue?: string
-) {
-  if (!i18next.isInitialized) {
-    i18next.init({
-      lng: 'en',
-      fallbackLng: 'en',
-      ns: [namespace],
-      defaultNS: namespace
-    });
+type getErrorMessageProps = {
+    namespace: string;
+  error: AxiosError<any>;
+  fallbackKey: string;
+  t: TFunction;
+};
+
+export function getErrorMessage({
+  error,
+  namespace,
+  fallbackKey,
+  t
+}: getErrorMessageProps): string {
+  const rawMessage = error?.response?.data?.message;
+  const messageKey = Array.isArray(rawMessage) ? rawMessage[0] : rawMessage;
+
+  if (!messageKey || typeof messageKey !== 'string') {
+    return t(`${namespace}:${fallbackKey}`);
   }
 
-  const translate = (key: string) => i18next.t(key, { ns: namespace });
+  const translated = t(`${namespace}:${messageKey}`);
 
-  if (axios.isAxiosError(error)) {
-    const errorMessage = Array.isArray(error.response?.data?.message)
-      ? error.response?.data?.message[0]
-      : error.response?.data?.message;
-
-    return translate(errorMessage || defaultValue || '');
+  if (
+    !translated ||
+    translated === messageKey ||
+    translated.trim() === ''
+  ) {
+    return t(`${namespace}:${fallbackKey}`);
   }
 
-  if (error instanceof Error) {
-    return translate(error.message) || defaultValue || 'Unexpected Error';
-  }
-
-  return defaultValue || 'Unexpected Error';
+  return translated;
 }

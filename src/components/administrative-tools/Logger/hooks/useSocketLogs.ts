@@ -3,6 +3,7 @@ import useSocket from '@/hooks/useSocket';
 import { SocketRoom } from '@/types/enums/socket-room';
 import { Log } from '@/types';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 const useSocketLogs = () => {
   const [logs, setLogs] = React.useState<Log[]>([]);
@@ -10,6 +11,7 @@ const useSocketLogs = () => {
   const hasJoinedRef = React.useRef(false);
 
   const socket = useSocket('/ws');
+  const { t: tLogger } = useTranslation('logger');
 
   React.useEffect(() => {
     if (!socket || !isConnected) return;
@@ -34,7 +36,7 @@ const useSocketLogs = () => {
 
     socket.on('connect_error', (error) => {
       console.error('Socket connection error:', error);
-      toast.error('Erreur de connexion au serveur');
+      toast.error(tLogger('common.action_connecting_failure'));
     });
 
     socket.on('disconnect', () => {
@@ -60,10 +62,10 @@ const useSocketLogs = () => {
     if (socket) {
       if (isConnected) {
         socket.disconnect();
-        toast.success('Déconnecté du serveur');
+        toast.success(tLogger('common.action_disconnecting_success'));
       } else {
         socket.connect();
-        toast.success('Connecté au serveur');
+        toast.success(tLogger('common.action_connecting_success'));
       }
       setIsConnected((prev) => !prev);
     }

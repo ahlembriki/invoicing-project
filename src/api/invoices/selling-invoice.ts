@@ -3,19 +3,19 @@ import { differenceInDays, isAfter } from 'date-fns';
 import { DISCOUNT_TYPE } from '../../types/enums/discount-types';
 import { upload } from '../upload';
 import { api } from '..';
-import {DateRange,ToastValidation,UpdateInvoiceSequentialNumber}  from '@/types';
+import { DateRange, ToastValidation, UpdateInvoiceSequentialNumber } from '@/types';
 import {
   CreateInvoiceDto,
-  
+
   DuplicateInvoiceDto,
   INVOICE_STATUS,
   Invoice,
   InvoiceUploadedFile,
   PagedInvoice,
   ResponseInvoiceRangeDto,
-  
+
   UpdateInvoiceDto,
-  
+
 } from '@/types/invoices/selling-invoice';
 import { INVOICE_FILTER_ATTRIBUTES } from '@/constants/invoice.filter-attributes';
 
@@ -56,24 +56,24 @@ const findPaginated = async (
   firmId?: number,
   interlocutorId?: number
 ): Promise<PagedInvoice> => {
-  let filters: string=""
+  let filters: string = ""
   let mainCondition = "";
-  if(firmId || interlocutorId){
-    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId?`interlocutorId||$eq||${interlocutorId}`:"";
+  if (firmId || interlocutorId) {
+    mainCondition = firmId ? `firmId||$eq||${firmId}` : interlocutorId ? `interlocutorId||$eq||${interlocutorId}` : "";
   }
   const generalFilter = search
     ? Object.values(INVOICE_FILTER_ATTRIBUTES)
-      .map((key) => mainCondition?`${key}||$cont||${search};${mainCondition}`:`${key}||$cont||${search}`)
+      .map((key) => mainCondition ? `${key}||$cont||${search};${mainCondition}` : `${key}||$cont||${search}`)
       .join('||$or||')
     : '';
- 
-   
-    if(generalFilter){
+
+
+  if (generalFilter) {
     filters = generalFilter;
-    }
-    else if(mainCondition){
-      filters = mainCondition;
-    }
+  }
+  else if (mainCondition) {
+    filters = mainCondition;
+  }
 
   const response = await axios.get<PagedInvoice>(
     new String().concat(
@@ -199,63 +199,70 @@ const remove = async (id: number): Promise<Invoice> => {
 };
 
 const validate = (invoice: Partial<Invoice>, dateRange?: DateRange): ToastValidation => {
-  if (!invoice.date) return { message: 'La date est obligatoire' };
+  if (!invoice.date) return { message: 'api.invoice.required_date' };
   const invoiceDate = new Date(invoice.date);
   if (
     dateRange?.from &&
     !isAfter(invoiceDate, dateRange.from) &&
     invoiceDate.getTime() !== dateRange.from.getTime()
   ) {
-    return { message: `La date doit être après ou égale à ${dateRange.from.toLocaleDateString()}` };
+
+    return {
+      message: "api.invoice.date_min",
+      params: { date: dateRange.from.toLocaleDateString() }
+    };
   }
   if (
     dateRange?.to &&
     isAfter(invoiceDate, dateRange.to) &&
     invoiceDate.getTime() !== dateRange.to.getTime()
   ) {
-    return { message: `La date doit être avant ou égale à ${dateRange.to.toLocaleDateString()}` };
+    return {
+      message: "api.invoice.date_max",
+      params: { date: dateRange.to.toLocaleDateString() }
+    };
   }
-  if (!invoice.dueDate) return { message: "L'échéance est obligatoire" };
-  if (!invoice.object) return { message: "L'objet est obligatoire" };
+  if (!invoice.dueDate) return { message: "api.invoice.required_due_date" };
+  if (!invoice.object) return { message: "api.invoice.required_object" };
   const dueDate = new Date(invoice.dueDate);
   if (differenceInDays(invoiceDate, dueDate) > 0) {
-    return { message: "L'échéance doit être supérieure ou égale à la date" };
+    return { message: "api.invoice.due_date_invalid" };
   }
   if (!invoice.firmId || !invoice.interlocutorId) {
-    return { message: 'Entreprise et interlocuteur sont obligatoire' };
+    return { message: "api.invoice.required_firm_and_interlocutor" };
   }
 
-  if (invoice.articleInvoiceEntries?.length === 1){
-    if(!invoice.articleInvoiceEntries[0]?.article?.title)
-      return { message: 'Au moins un article est obligatoire' };
+  if (invoice.articleInvoiceEntries?.length === 1) {
+    if (!invoice.articleInvoiceEntries[0]?.article?.title)
+      return { message: "api.invoice.required_article" };
   }
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.article?.title))
-    return { message: 'Le titre d\'article est obligatoire' };
+    return { message: "api.invoice.required_article_title" };
 
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.quantity))
-    return { message: 'La quantité est obligatoire' };
+    return { message: "api.invoice.required_quantity" };
   if (invoice.articleInvoiceEntries?.some((entry) => entry.quantity && entry.quantity <= 0))
-    return { message: 'La quantité doit être supérieure à 0' };
-  
-  
-  
+    return { message: "api.invoice.positive_quantity" };
+
+
+
   if (invoice.articleInvoiceEntries?.some((entry) => !entry.unit_price))
-    return { message: 'Le prix unitaire est obligatoire' };
+    return { message: "api.invoice.required_unit_price" };
   if (invoice.articleInvoiceEntries?.some((entry) => entry.unit_price && entry.unit_price <= 0))
-    return { message: 'Le prix unitaire doit être supérieur à 0' };
+    return { message: "api.invoice.positive_unit_price" };
 
 
-  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount  && entry.discount < 0))
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount < 0))
+    return { message: "api.invoice.discount_min" };
 
-  if (invoice.articleInvoiceEntries?.some((entry) =>  entry.discount  && entry.discount_type==="PERCENTAGE"&& entry.discount > 100))
-    return { message: 'La remise doit être inférieure à 100' };
+  if (invoice.articleInvoiceEntries?.some((entry) => entry.discount && entry.discount_type === "PERCENTAGE" && entry.discount > 100))
+    return { message: "api.invoice.discount_max_percentage" };
 
-  if (invoice.discount  && invoice.discount < 0)
-    return { message: 'La remise doit être supérieure ou égale à 0' };
+  if (invoice.discount && invoice.discount < 0)
+    return { message: "api.invoice.discount_min" };
 
-  if (invoice.discount && invoice.discount_type==="PERCENTAGE"&& invoice.discount >= 100)
-    return { message: 'La remise doit être inférieure à 100' };
+  if (invoice.discount && invoice.discount_type === "PERCENTAGE" && invoice.discount >= 100)
+    return { message: "api.invoice.discount_max_percentage" };
   return { message: '' };
 };
 

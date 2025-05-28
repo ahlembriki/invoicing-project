@@ -50,6 +50,14 @@ export const UserForm: React.FC<UserFormProps> = ({
     userManager.set('confirmPassword', value);
   };
 
+  
+  const handleRequirePasswordChangeCheck = (checked: CheckedState) => {
+    const value = showPasswordInputs ? undefined : '';
+    setShowPasswordInputs(checked as boolean);
+    userManager.set('password', value);
+    userManager.set('confirmPassword', value);
+  };
+
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       {/* General information */}
@@ -232,7 +240,13 @@ export const UserForm: React.FC<UserFormProps> = ({
         {/* require password */}
         { edit &&
         <div className="items-top flex space-x-2 my-2">
-          <Checkbox id="force-password-change" />
+          <Checkbox id="force-password-change" 
+            checked={userManager.requirePasswordChange}
+            onCheckedChange={
+              ()=>userManager.set('requirePasswordChange',!userManager.requirePasswordChange)
+            }
+
+          />
           <div className="grid gap-1.5 leading-none">
             <label
               htmlFor="force-password-change"

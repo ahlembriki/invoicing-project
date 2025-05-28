@@ -18,6 +18,7 @@ import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { useRouter } from 'next/router';
+import { AxiosError } from 'axios';
 
 interface BankAccountMainProps {
   className?: string;
@@ -35,7 +36,7 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.settings'), href: '/settings'  },
+      { title: tCommon('menu.settings')},
       { title: tCommon('submenu.account') },
       { title: tCommon('settings.account.bank_accounts') }
     ]);
@@ -131,25 +132,37 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
       bankAccountManager.reset();
       setCreateDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_add_failure');
-      toast.error(message);
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'bank_account.action_add_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   //update bank account
   const { mutate: updateBankAccount, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: UpdateBankAccountDto) => api.bankAccount.update(data),
     onSuccess: () => {
-      toast.success(tSettings('bank_account.action_add_success'));
+      toast.success(tSettings('bank_account.action_edit_success'));
       refetchBankAccounts();
       bankAccountManager.reset();
       setUpdateDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_add_failure');
-      toast.error(message);
-    }
+     onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'bank_account.action_edit_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   //remove bank account
@@ -161,9 +174,16 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
       refetchBankAccounts();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('settings', error, 'bank_account.action_remove_failure'));
-    }
+   onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'bank_account.action_remove_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   //promote bank account
@@ -175,10 +195,16 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
       bankAccountManager.reset();
       setPromoteDialog(false);
     },
-    onError: (error) => {
-      const message = getErrorMessage('settings', error, 'bank_account.action_promote_success');
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'settings',
+             fallbackKey: 'bank_account.action_promote_failure',
+             t: tSettings
+           })
+         );
+       }
   });
 
   const handleBankAccountCreateSubmit = () => {
@@ -186,7 +212,7 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
     const bankAccount = bankAccountManager.getBankAccount();
     const validation = api.bankAccount.validate(bankAccount);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       createBankAccount(bankAccount);
     }
@@ -196,7 +222,7 @@ export const BankAccountMain: React.FC<BankAccountMainProps> = ({ className }) =
     const bankAccount = bankAccountManager.getBankAccount();
     const validation = api.bankAccount.validate(bankAccount, hasToUpdateMainByDefault);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       updateBankAccount(bankAccount);
     }

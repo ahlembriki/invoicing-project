@@ -18,6 +18,7 @@ import { useRouter } from 'next/router';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface TaxWithholdingMainProps {
   className?: string;
@@ -33,7 +34,7 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.settings') , href: '/settings' },
+      { title: tCommon('menu.settings') },
       { title: tCommon('submenu.system') },
       { title: tCommon('settings.system.tax_withholding') }
     ]);
@@ -110,11 +111,18 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
   const { mutate: createTaxWithholding, isPending: isCreatePending } = useMutation({
     mutationFn: (data: Tax) => api.taxWithholding.create(data),
     onSuccess: () => {
-      toast.success('Retenue à la source ajoutée avec succès');
+      toast.success(tSettings('withholding.action_add_success'));
       refetchTaxWithholdings();
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('', error, 'Erreur lors de la création du Retenue à la source'));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'withholding.action_add_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -122,12 +130,17 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
   const { mutate: updateTaxWithholding, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: Tax) => api.taxWithholding.update(data),
     onSuccess: () => {
-      toast.success('Retenue à la source modifiée avec succès');
+      toast.success(tSettings('withholding.action_edit_success'));
       refetchTaxWithholdings();
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('', error, 'Erreur lors de la modification du Retenue à la source')
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'withholding.action_edit_failure',
+          t: tSettings
+        })
       );
     }
   });
@@ -137,13 +150,18 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
     mutationFn: (id: number) => api.taxWithholding.remove(id),
     onSuccess: () => {
       if (taxWithholdings?.length == 1 && page > 1) setPage(page - 1);
-      toast.success('Retenue à la source supprimée avec succès');
+      toast.success(tSettings('withholding.action_remove_success'));
       refetchTaxWithholdings();
       setDeleteDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('', error, 'Erreur lors de la suppression du Retenue à la source')
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'withholding.action_remove_failure',
+          t: tSettings
+        })
       );
     }
   });
@@ -152,7 +170,7 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
     const tax = taxWithholdingManger.getTax();
     const validation = api.taxWithholding.validate(tax);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       createTaxWithholding(tax);
@@ -164,7 +182,7 @@ const TaxWithholdingMain: React.FC<TaxWithholdingMainProps> = ({ className }) =>
     const tax = taxWithholdingManger.getTax();
     const validation = api.taxWithholding.validate(tax);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
       return false;
     } else {
       updateTaxWithholding(tax);

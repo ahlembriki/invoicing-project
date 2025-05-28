@@ -7,6 +7,7 @@ import React from 'react';
 import { useAuthManager } from './hooks/useAuthManager';
 import { Eye, EyeOff } from 'lucide-react';
 import PasswordStrengthBar from 'react-password-strength-bar';
+import { useTranslation } from 'react-i18next';
 
 export const description =
   "A sign up form with first name, last name, email and password inside a card. There's an option to sign up with GitHub and a link to login if you already have an account";
@@ -25,6 +26,7 @@ export default function RegisterComponent({
   const authManager = useAuthManager();
 
   const [showPassword, setShowPassword] = React.useState(false);
+  const { t: tCommon } = useTranslation('common');
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -33,15 +35,15 @@ export default function RegisterComponent({
   return (
     <div className={cn(className)}>
       <div className="grid gap-2 text-center">
-        <h1 className="text-3xl font-bold">Sign-Up</h1>
+        <h1 className="text-3xl font-bold">{tCommon('auth.register.title')}</h1>
         <p className="text-balance text-muted-foreground">
-          Enter your information to create an account
+          {tCommon('auth.register.subtitle')}
         </p>
       </div>
       {/* Username */}
       <div className="grid gap-4 mt-4">
         <div className="grid gap-2 text-left">
-          <Label>Username</Label>
+          <Label>{tCommon('auth.register.username')}</Label>
           <Input
             placeholder="john"
             value={authManager.username}
@@ -52,7 +54,7 @@ export default function RegisterComponent({
         </div>
         {/* Email */}
         <div className="grid gap-2 text-left">
-          <Label>Email</Label>
+          <Label>{tCommon('auth.register.email')}</Label>
           <Input
             type="email"
             placeholder="john@example.com"
@@ -64,7 +66,7 @@ export default function RegisterComponent({
         </div>
         {/* Password */}
         <div className="grid gap-2 text-left">
-          <Label>Password</Label>
+          <Label>{tCommon('auth.register.password')}</Label>
           <div className="relative">
             <Input
               type={showPassword ? 'text' : 'password'}
@@ -84,7 +86,7 @@ export default function RegisterComponent({
         </div>
         {/* Confirm Password */}
         <div className="grid gap-2 text-left">
-          <Label>Confirm Password</Label>
+          <Label>{tCommon('auth.register.confirm_password')}</Label>
           <Input
             type="password"
             value={authManager.confirmPassword}
@@ -94,7 +96,7 @@ export default function RegisterComponent({
           />
         </div>
         <Button className="w-full flex items-center" onClick={register}>
-          Create an account {isPending && <Spinner className="h-4 w-4" />}
+        {tCommon('auth.register.submit')} {isPending && <Spinner className="h-4 w-4" />}
         </Button>
       </div>
     </div>

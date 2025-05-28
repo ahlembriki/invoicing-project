@@ -43,11 +43,11 @@ export const InvoiceDeleteDialog: React.FC<InvoiceDeleteDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tInvoicing } = useTranslation('invoicing');
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment supprimer la facture N°{' '}
-      <span className="font-semibold">{sequential}</span> ?
+      {tInvoicing('invoice.dialogs.delete_dialog_title', { id: sequential })}
     </Label>
   );
 

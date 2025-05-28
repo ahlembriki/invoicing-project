@@ -16,6 +16,7 @@ import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import { BuyingPayment } from '@/types/payments/buying-payment';
 import { PaymentDownloadDialog } from './dialogs/PaymentDownloadDialog';
 import useCabinet from '@/hooks/content/useCabinet';
+import { AxiosError } from 'axios';
 
 interface PaymentMainProps {
   className?: string;
@@ -33,7 +34,7 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
   React.useEffect(() => {
     if (!firmId && !interlocutorId)
       setRoutes([
-        { title: tCommon('menu.buying'), href: '/dashboard' },
+        { title: tCommon('menu.buying') },
         { title: tCommon('submenu.payments') }
       ]);
   }, [router.locale, firmId, interlocutorId]);
@@ -117,25 +118,37 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
       refetchPayments();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
-    }
+     onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'payment.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
-      //Download Payment
-      const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
-        mutationFn: (data: { id: number; template: string }) =>
-          api.buyingPayment.download(data.id,cabinet?.id||0, data.template),
-        onSuccess: () => {
-          toast.success(tInvoicing('payment.action_download_success'));
-          setDownloadDialog(false);
-        },
-        onError: (error) => {
-          toast.error(
-            getErrorMessage('invoicing', error, tInvoicing('payment.action_download_failure'))
-          );
-        }
-      });
+  //Download Payment
+  const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
+    mutationFn: (data: { id: number; template: string }) =>
+      api.buyingPayment.download(data.id, cabinet?.id || 0, data.template),
+    onSuccess: () => {
+      toast.success(tInvoicing('payment.action_download_success'));
+      setDownloadDialog(false);
+    },
+  onError: (error: AxiosError<any>) => {
+        toast.error(
+          getErrorMessage({
+            error,
+            namespace: 'invoicing',
+            fallbackKey: 'payment.action_download_failure',
+            t: tInvoicing
+          })
+        );
+      }
+  });
 
   const isPending = isFetchPending || paging || resizing || searching || sorting;
 
@@ -151,13 +164,13 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
         onClose={() => setDeleteDialog(false)}
       />
       <PaymentDownloadDialog
-            id={paymentManager?.id || 0}
-            open={downloadDialog}
-            downloadPayment={(template: string) => {
-              paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
-            }}
-            isDownloadPending={isDownloadPending}
-            onClose={() => setDownloadDialog(false)}
+        id={paymentManager?.id || 0}
+        open={downloadDialog}
+        downloadPayment={(template: string) => {
+          paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
+        }}
+        isDownloadPending={isDownloadPending}
+        onClose={() => setDownloadDialog(false)}
       />
       <PaymentActionsContext.Provider value={context}>
         <Card className={className}>
@@ -166,8 +179,9 @@ export const PaymentMain: React.FC<PaymentMainProps> = ({ className, firmId, int
             <CardDescription>{tInvoicing('payment.card_description')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <DataTable<BuyingPayment,unknown>
-              className="my-5"
+            <DataTable<BuyingPayment, unknown>
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={payments}
               columns={getPaymentColumns(tInvoicing, tCurrency)}
               isPending={isPending}

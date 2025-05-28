@@ -41,10 +41,12 @@ export const TaxDeleteDialog: React.FC<TaxDeleteDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tSettings } = useTranslation('settings');
+
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment supprimer <span className="font-semibold">{label}</span>
+        {tSettings('tax.dialogs.delete_dialog',{label})}
     </Label>
   );
 

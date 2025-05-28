@@ -1,4 +1,4 @@
-import { LoginDto, RegisterDto } from '@/types';
+import { LoginDto, RegisterDto, ResetPasswordDto } from '@/types';
 import axios from './axios';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -14,19 +14,28 @@ const clearTokens = () => {
   localStorage.removeItem('refresh_token');
 };
 
-// API call for login
 const login = async (dto: LoginDto) => {
   const response = await axios.post('public/auth/login', dto);
-  const { setPermissions } = useAuthStore.getState();
+  const { setPermissions, setRequirePasswordChange } = useAuthStore.getState();
 
   if (response.status === 200) {
-    const { access_token, refresh_token } = response.data;
+    const {
+      access_token,
+      refresh_token,
+      requirePasswordChange,
+      permissions
+    } = response.data;
+
     saveTokens(access_token, refresh_token);
-    setPermissions(response.data.permissions);
+    setPermissions(permissions);
+    setRequirePasswordChange(requirePasswordChange);
+
+   
   }
 
   return response.data;
 };
+
 
 // API call for register
 const register = async (dto: RegisterDto) => {
@@ -59,7 +68,7 @@ const refreshAccessToken = async () => {
       throw new Error('Failed to refresh token');
     }
   } catch (error) {
-    logout(); // Logout on failure (e.g., 401)
+    logout();
     throw new Error('Refresh token expired or invalid, logged out');
   }
 };
@@ -86,11 +95,25 @@ const getCurrentUserId = () => {
   return payload.sub;
 };
 
+
+const resetpassword = async (dto: ResetPasswordDto) => {
+  const response = await axios.post('public/auth/reset-password', dto);
+  return response.data;
+};
+
+
+const forgotpassword = async (email:string) => {
+  const response = await axios.post('public/auth/forgot-password', {email});
+  return response.data;
+};
+
 export const auth = {
   login,
   register,
   refreshAccessToken,
   isTokenValid,
   getCurrentUserId,
-  logout
+  logout,
+  resetpassword,
+  forgotpassword
 };

@@ -21,6 +21,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { toast } from 'sonner';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface DataTableRowActionsProps {
   row: Row<BuyingInvoice>;
@@ -50,11 +51,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     onSuccess: () => {
       toast.success(tInvoicing('invoice.action_download_success'));
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
-      );
-    }
+  onError: (error: AxiosError<any>) => {
+            toast.error(
+              getErrorMessage({
+                error,
+                namespace: 'invoicing',
+                fallbackKey: 'invoice.action_download_failure',
+                t: tInvoicing
+              })
+            );
+          }
   });
   return (
     <DropdownMenu>

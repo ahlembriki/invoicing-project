@@ -23,9 +23,11 @@ export default function Page() {
   const { t: tInvoicing } = useTranslation('invoicing');
 
   const routes = [
-    { title: tCommon('menu.contacts'), href: '/contacts' },
+    { title: tCommon('menu.contacts') },
     { title: tContact('interlocutor.plural'), href: '/contacts/interlocutors' },
-    { title: `${tContact('interlocutor.singular')} N°${id}`, href: `/contacts/interlocutor?id=${id}` }
+    {
+      title: `${tContact('interlocutor.singular')} N°${id}`,
+    }
   ];
 
   const { setRoutes } = useBreadcrumb();

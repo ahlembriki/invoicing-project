@@ -5,6 +5,7 @@ import { SOCIAL_TITLE } from '../types/enums';
 import { isValidUrl } from '@/utils/string.utils';
 import { CreateFirmDto, Firm, PagedFirm, ToastValidation, UpdateFirmDto } from '@/types';
 import { FIRM_FILTER_ATTRIBUTES } from '@/constants/firm.filter-attributes';
+import { useTranslation } from 'react-i18next';
 
 const TEST_CABINET =
   typeof window !== 'undefined' ? process.env.NEXT_PUBLIC_CABINET_ID : process.env.CABINET_ID;
@@ -119,28 +120,31 @@ const create = async (firm: CreateFirmDto): Promise<Firm> => {
 };
 
 const validate = (firm: CreateFirmDto | UpdateFirmDto): ToastValidation => {
+  
   const interlocutorValidation = firm?.mainInterlocutor
     ? interlocutor.validate(firm?.mainInterlocutor)
     : undefined;
   if (interlocutorValidation?.message) return interlocutorValidation;
 
-  if (!firm.name) return { message: 'firm.errors.empty_entreprise_name' };
+  if (!firm.name) return { message: 'api.firm.firm_name_required' };
   if (!firm.taxIdNumber && !firm.isPerson)
-    return { message: "Numéro d'idnetification fiscale est obligatoire" };
+    return { message: 'api.firm.tax_number_required' };
 
   if (firm?.website != '' && !isValidUrl(firm?.website || ''))
-    return { message: 'Site Web Invalide' };
+    return { message: 'api.firm.invalid_website'};
 
   if (!firm.paymentConditionId)
-    return { message: "La sélection d'une condition de paiement est obligatoire" };
+    return { message:'api.firm.payment_condition_required' };
 
+    if (!firm.currencyId)
+    return { message: 'api.firm.currency_required' };
   const invoicingAddressValidation = firm?.invoicingAddress
     ? address.validate(firm?.invoicingAddress)
     : undefined;
   if (invoicingAddressValidation?.message)
     return {
-      ...invoicingAddressValidation,
-      message: 'Adresse de Facturation : ' + invoicingAddressValidation?.message
+      message: 'api.firm.invoicing_address_prefix' ,
+      supp_message:invoicingAddressValidation?.message
     };
 
   const deliveryAddressValidation = firm?.deliveryAddress
@@ -148,8 +152,8 @@ const validate = (firm: CreateFirmDto | UpdateFirmDto): ToastValidation => {
     : undefined;
   if (deliveryAddressValidation?.message)
     return {
-      ...deliveryAddressValidation,
-      message: 'Adresse de Livraison : ' + deliveryAddressValidation?.message
+      message:  'api.firm.delivery_address_prefix',
+      supp_message:deliveryAddressValidation?.message
     };
 
   return { message: '' };

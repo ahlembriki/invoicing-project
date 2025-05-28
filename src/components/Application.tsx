@@ -8,6 +8,7 @@ import { useTheme } from 'next-themes';
 import { Toaster } from 'sonner';
 import { AuthContext } from '@/context/AuthContext';
 import AuthenticationPage from './auth/AuthentificationMain';
+import { useRouter } from 'next/router';
 
 interface ApplicationProps {
   className?: string;
@@ -16,10 +17,14 @@ interface ApplicationProps {
   items: IMenuItem[];
 }
 
+
 function Application({ Component, pageProps, items }: ApplicationProps) {
   const { ready } = useTranslation();
   const { theme } = useTheme();
   const authContext = React.useContext(AuthContext);
+  const router = useRouter();
+
+  const publicRoutes = ['/reset-password'];
 
   if (!ready) {
     return (
@@ -29,12 +34,20 @@ function Application({ Component, pageProps, items }: ApplicationProps) {
     );
   }
 
+  const isPublicRoute = publicRoutes.includes(router.pathname);
+
   return (
     <>
-      {authContext.authenticated ? (
-        <Layout className="w-full" items={items}>
+      {authContext.authenticated || isPublicRoute ? (
+        isPublicRoute ? (
+          // Pas de layout si route publique
           <Component {...pageProps} />
-        </Layout>
+        ) : (
+          // Layout pour les routes privées
+          <Layout className="w-full" items={items}>
+            <Component {...pageProps} />
+          </Layout>
+        )
       ) : (
         <AuthenticationPage />
       )}
@@ -42,5 +55,6 @@ function Application({ Component, pageProps, items }: ApplicationProps) {
     </>
   );
 }
+
 
 export default Application;

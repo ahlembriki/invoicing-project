@@ -1,7 +1,8 @@
 import { PagedResponse } from '@/types/response';
 import axios from './axios';
-import { CreateRoleDto, Role, UpdateRoleDto } from '@/types';
+import { CreateRoleDto, Role, ToastValidation, UpdateRoleDto } from '@/types';
 import { ROLE_FILTER_ATTRIBUTES } from '@/constants/role.filter-attributes';
+import { isAlphabeticOrSpace } from '@/utils/validations/string.validations';
 
 const findPaginated = async (
   page: number = 1,
@@ -56,6 +57,22 @@ const remove = async (id?: number): Promise<void> => {
   await axios.delete(`public/role/${id}`);
 };
 
+const validate =  (role: any): ToastValidation => {
+ if (!role.label) {
+    return { message: 'api.role.required_label' }
+  }
+  if (role.label.length < 3) {
+    return { message: 'api.role.min_label_length' }
+  }
+   if (!isAlphabeticOrSpace(role?.label)) {
+    return { message: 'api.role.label_alpha' }
+  }
+    if (role.permissions.length ===0) {
+    return { message: 'api.role.permissions_required' }
+  }
+  return { message: '' };
+};
+
 export const role = {
   findPaginated,
   findAll,
@@ -63,5 +80,6 @@ export const role = {
   create,
   duplicate,
   update,
-  remove
+  remove,
+  validate
 };

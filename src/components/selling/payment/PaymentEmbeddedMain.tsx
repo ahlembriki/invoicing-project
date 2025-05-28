@@ -14,6 +14,7 @@ import { usePaymentManager } from './hooks/usePaymentManager';
 import { PaymentDeleteDialog } from './dialogs/PaymentDeleteDialog';
 import ContentSection from '@/components/common/ContentSection';
 import { cn } from '@/lib/utils';
+import { AxiosError } from 'axios';
 
 interface PaymentEmbeddedMainProps {
   className?: string;
@@ -116,9 +117,16 @@ export const PaymentEmbeddedMain: React.FC<PaymentEmbeddedMainProps> = ({
       refetchPayments();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'payment.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   const isPending = isFetchPending || paging || resizing || searching || sorting;
@@ -142,7 +150,7 @@ export const PaymentEmbeddedMain: React.FC<PaymentEmbeddedMainProps> = ({
         />
         <PaymentActionsContext.Provider value={context}>
           <DataTable
-            className="flex flex-col flex-1 overflow-hidden p-1"
+ className="flex flex-col flex-1 overflow-hidden p-1"
             containerClassName="overflow-auto"
             data={payments}
             columns={getPaymentColumns(tInvoicing, tCurrency)}

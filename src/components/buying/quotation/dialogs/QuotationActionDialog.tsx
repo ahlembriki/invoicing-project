@@ -45,11 +45,11 @@ export const QuotationActionDialog: React.FC<QuotationActionDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tInvoicing } = useTranslation('invoicing');
 
   const header = (
     <Label className="leading-5">
-      Voulez-vous vraiment {action?.toLowerCase()} le Devis N°{' '}
-      <span className="font-semibold">{sequential}</span> ?
+      {tInvoicing('quotation.dialogs.action_dialog_title', { action: action?.toLowerCase(), id: sequential })}
     </Label>
   );
 

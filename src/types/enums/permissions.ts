@@ -43,7 +43,7 @@ export enum PERMISSIONS {
   INTERLOCUTOR_READ = 'read_interlocutor',
   INTERLOCUTOR_UPDATE= 'update_interlocutor',
   INTERLOCUTOR_DELETE= 'delete_interlocutor',
-  INTERLOCUTOR_PROMOTE= 'promote_interlocutor',
+  //INTERLOCUTOR_PROMOTE= 'promote_interlocutor',
 
 
   BUYING_INVOICE_CREATE= 'create_buying_invoice',

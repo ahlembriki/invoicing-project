@@ -16,8 +16,11 @@
     "action_add_success": "Entreprise ajoutée avec succès",
     "action_remove_failure": "Erreur lors de la suppression de la entreprise",
     "action_remove_success": "Entreprise supprimée avec succès",
+    "action_update_failure": "Erreur lors de la mise à jour de l'entreprise",
+    "action_update_success": "Entreprise mise à jour avec succès",
     "add_button_label": "Nouvelle Entreprise",
     "attributes": {
+      "entreprise_number": "Numéro de l'entreprise",
       "activity": "Activité",
       "created_at": "Date de Création",
       "currency": "Devise",
@@ -41,7 +44,8 @@
     "errors": {
       "empty_entreprise_name": "Nom de de l'entreprise est obligatoire",
       "firm_name_already_taken": "Le nom de l'entreprise est déjà utilisé",
-      "tax_number_already_taken": "Le numéro fiscal est déjà utilisé"
+      "tax_number_already_taken": "Le numéro fiscal est déjà utilisé",
+      "wrong_password": "Mot de passe actuel invalide"
     },
     "delete_label": "Suppression du l'entreprise",
     "delete_prompt": "Voulez-vous vraiment supprimer l'entreprise",
@@ -103,19 +107,15 @@
       "firms": "Entreprises"
     },
     "card_description": "Cette section offre un aperçu complet et structuré de l'ensemble des interlocuteurs, garantissant clarté et facilité d'accès.",
-
     "create_dialog_description": "Utilisez ce menu pour créer un nouvel interlocuteur ou associer un interlocuteur existant. Assurez-vous de remplir tous les champs obligatoires avant d'enregistrer vos modifications.",
     "update_dialog_description": "Introduisez les détails pour mettre à jour l'interlocuteur. Assurez-vous que tous les champs obligatoires sont remplis avant d'enregistrer.",
     "disassociate_dialog_description": "Cette action est permanente et ne peut pas être annulée. Toutes les associations avec cette entreprise seront également supprimées.",
     "promote_dialog_description": "Assurez-vous que cette action correspond à leurs responsabilités, car elle peut avoir un impact sur la fonctionnalité du système.",
     "delete_dialog_description": "Cette action est permanente et ne peut pas être annulée. Toutes les associations avec cet interlocuteur seront également supprimées.",
-
     "delete_label": "Suppression du l'interlocuteur",
-
     "disassociate_prompt": "Voulez-vous vraiment dissocier l'interlocuteur",
     "promote_prompt": "Voulez-vous vraiment promouvoir l'interlocuteur",
     "delete_prompt": "Voulez-vous vraiment supprimer",
-
     "empty_cells": {
       "phone": "Aucun Téléphone",
       "position": "Aucune Position"
@@ -125,7 +125,9 @@
       "associate": "Interlocuteur existant"
     },
     "errors": {
-      "surpassed_firm_limit": "Vous avez mentionné toutes les entreprises disponibles"
+      "surpassed_firm_limit": "Vous avez mentionné toutes les entreprises disponibles",
+      "deletion_restricted": "L'interlocuteur ne peut pas être supprimé car il est l'interlocuteur principal d'une entreprise",
+      "interlocutor_email_already_taken": "Cette adresse e-mail est déjà utilisée par un autre interlocuteur"
     },
     "list": "Liste des Interlocuteurs",
     "new": "Nouvel Interlocuteur",
@@ -142,18 +144,17 @@
       "invoices": "Factures"
     }
   },
-  "quotations":{
-    "buying_quotations":"Devis d'Achats",
-    "selling_quotations":"Devis de Ventes"
+  "quotations": {
+    "buying_quotations": "Devis d'Achats",
+    "selling_quotations": "Devis de Ventes"
   },
-
-  "payments":{
-    "buying_payments":"Payments d'Achats",
-    "selling_payments":"Payments de Ventes"
+  "payments": {
+    "buying_payments": "Payments d'Achats",
+    "selling_payments": "Payments de Ventes"
   },
-  "invoices":{
-    "buying_invoices":"Factures d'Achats",
-    "selling_invoices":"Factures  de Ventes"
+  "invoices": {
+    "buying_invoices": "Factures d'Achats",
+    "selling_invoices": "Factures  de Ventes"
   },
   "bank_accounts": {
     "action_add_failure": "Erreur lors de la création du compte bancaire",

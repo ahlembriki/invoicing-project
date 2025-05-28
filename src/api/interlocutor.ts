@@ -64,25 +64,24 @@ const findAll = async (params: string = ''): Promise<Partial<Interlocutor>[]> =>
 };
 
 const validate = (interlocutor: Partial<Interlocutor>): ToastValidation => {
-  if (!interlocutor.title) return { message: 'Titre est obligatoire' };
-  if (!interlocutor.surname) return { message: 'Prénom est obligatoire' };
+  if (!interlocutor.title) return { message: 'api.interlocutor.title_required' };
+  if (!interlocutor.surname) return { message: 'api.interlocutor.surname_required' };
   if (!isAlphabeticOrSpace(interlocutor.surname))
-    return { message: "Le prénom d'inerlocuteur doit être alphabétique" };
-  if (!interlocutor.name) return { message: 'Nom est obligatoire' };
+    return { message: 'api.interlocutor.surname_alpha' };
+  if (!interlocutor.name) return { message: 'api.interlocutor.name_required' };
   if (!isAlphabeticOrSpace(interlocutor.name))
-    return { message: "Le nom d'inerlocuteur doit être alphabétique" };
-  // if (!interlocutor.email) return { message: 'Email est obligatoire' }
-  if (!interlocutor.email)
-    return { message: 'Il est préférable que le champ e-mail soit présent', type: 'warning' };
-  if (!isEmail(interlocutor?.email || '')) return { message: 'E-mail invalide' };
-  if (!interlocutor.email)
-    return { message: 'Il est préférable que le champ télephone soit présent', type: 'warning' };
+    return { message: 'api.interlocutor.name_alpha' };
+ if (!interlocutor.email) return { message: 'api.interlocutor.email_required'}
+   if (!interlocutor.position) return { message: 'api.interlocutor.position_required' };
+
+  if (!isEmail(interlocutor?.email || '')) return { message: 'api.interlocutor.email_invalid' };
+ 
   return { message: '' };
 };
 
 const validateAssociations = (id?: number, position?: string): ToastValidation => {
-  if (!id) return { message: "L'id est obligatoire" };
-  if (!position) return { message: 'La position est obligatoire' };
+  if (!id) return { message: 'api.interlocutor.id_required' };
+  if (!position) return { message: 'api.interlocutor.position_required' };
   return { message: '' };
 };
 

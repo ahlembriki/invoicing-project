@@ -11,6 +11,7 @@ interface UserManagerData {
   roleId?: number;
   password?: string;
   confirmPassword?: string;
+  requirePasswordChange?:boolean;
 }
 
 interface UserManager extends UserManagerData {
@@ -29,7 +30,8 @@ const initialState: UserManagerData = {
   dateOfBirth: new Date(),
   roleId: undefined,
   password: '',
-  confirmPassword: ''
+  confirmPassword: '',
+  requirePasswordChange:false
 };
 
 export const useUserManager = create<UserManager>((set, get) => ({
@@ -56,7 +58,8 @@ export const useUserManager = create<UserManager>((set, get) => ({
       lastName: data.lastName,
       dateOfBirth: data.dateOfBirth?.toString(),
       password: data.password,
-      roleId: data.roleId
+      roleId: data.roleId,
+      requirePasswordChange:data.requirePasswordChange,
     };
   },
 
@@ -69,7 +72,9 @@ export const useUserManager = create<UserManager>((set, get) => ({
       firstName: data.firstName,
       lastName: data.lastName,
       dateOfBirth: data?.dateOfBirth ? new Date(data?.dateOfBirth) : undefined,
-      roleId: data.roleId
+      roleId: data.roleId,
+      requirePasswordChange:data.requirePasswordChange || false
+
     }));
   }
 }));

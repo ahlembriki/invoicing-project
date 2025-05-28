@@ -39,6 +39,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { SlidersHorizontal } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { AxiosError } from 'axios';
 
 interface QuotationFormProps {
   className?: string;
@@ -66,7 +67,7 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
     setRoutes(
       !firmId
         ? [
-            { title: tCommon('menu.buying'), href: '/buying' },
+            { title: tCommon('menu.buying') },
             { title: tInvoicing('quotation.plural'), href: '/buying/quotations' },
             { title: tInvoicing('quotation.new') }
           ]
@@ -160,12 +161,18 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
     onSuccess: () => {
       if (!firmId) router.push('/buying/quotations');
       else router.push(`/contacts/firm/${firmId}/?tab=quotations`);
-      toast.success('Devis crée avec succès');
+      toast.success(tInvoicing('quotation.action_add_success'));
     },
-    onError: (error) => {
-      const message = getErrorMessage('invoicing', error, 'Erreur lors de la création de devis');
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'quotation.action_add_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
   const loading =
     isFetchFirmsPending ||
@@ -239,7 +246,7 @@ export const QuotationCreateForm = ({ className, firmId }: QuotationFormProps) =
     };
     const validation = await  api.buyingQuotation.validate(quotation);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       if (controlManager.isGeneralConditionsHidden) delete quotation.generalConditions;
       createQuotation({

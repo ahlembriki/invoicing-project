@@ -18,6 +18,8 @@ import { useInterlocutorManager } from '../hooks/useInterlocutorManager';
 import { cn } from '@/lib/utils';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
 import useInterlocutor from '@/hooks/content/useInterlocutor';
+import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
+import { useRouter } from 'next/router';
 
 interface InterlocutorInspectDetailsProps {
   className?: string;
@@ -30,36 +32,55 @@ export const InterlocutorInspectDetails: React.FC<InterlocutorInspectDetailsProp
   loading,
   interlocutorId,
 }) => {
-  const { t: tCommon } = useTranslation('contacts');
+  const { t: tContact } = useTranslation('contacts');
+    const { t: tCommon } = useTranslation('common');
+  
+  const router = useRouter();
 
   const {interlocutor,isFetchInterlocutorPending} = useInterlocutor(interlocutorId) ;
-  console.log(interlocutor);
-  return (
+
+  //set page title in the breadcrumb
+  const { setRoutes } = useBreadcrumb();
+  React.useEffect(() => {
+    if (interlocutorId)
+      setRoutes(
+ [
+          { title: tCommon('menu.contacts') },
+          { title: tContact('interlocutor.plural'), href: '/contacts/interlocutors' },
+          {
+            title: `${tContact('interlocutor.singular')} N°${interlocutorId}`,
+          },
+          { title: tContact('firm.detailmenu.general-details') }
+
+        ]
+      );
+  }, [router.locale, interlocutorId]);
+    return (
     <Card className='p-5 mt-10 mr-10'>
       <CardContent className={cn('flex flex-col gap-2', className)}>
       <div>
       {/* title */}
       <div>
-        <Label>{tCommon('interlocutor.attributes.title')}</Label>
+        <Label>{tContact('interlocutor.attributes.title')}</Label>
           
             <UneditableInput value={interlocutor?.title} />
 
       </div>
       {/* name */}
       <div>
-        <Label>{tCommon('interlocutor.attributes.name')}</Label>
+        <Label>{tContact('interlocutor.attributes.name')}</Label>
           <UneditableInput value={interlocutor?.name} />
       </div>
       {/* surname */}
       <div>
-        <Label>{tCommon('interlocutor.attributes.surname')}</Label>
+        <Label>{tContact('interlocutor.attributes.surname')}</Label>
         
           <UneditableInput value={interlocutor?.surname} />
       </div>
       {/* email */}
       <div>
         <div className="mx-1 w-full">
-          <Label>{tCommon('interlocutor.attributes.email')}</Label>
+          <Label>{tContact('interlocutor.attributes.email')}</Label>
         
             <UneditableInput value={interlocutor?.email} />
         </div>
@@ -67,7 +88,7 @@ export const InterlocutorInspectDetails: React.FC<InterlocutorInspectDetailsProp
       {/* phone */}
       <div>
         <div className="mx-1 w-full">
-          <Label>{tCommon('interlocutor.attributes.phone')}</Label>
+          <Label>{tContact('interlocutor.attributes.phone')}</Label>
           <PhoneInput
             disabled={true}
             isPending={loading || false}

@@ -158,7 +158,7 @@ enabled: !!initialfirmsResp,});
         <FirmActionsContext.Provider value={context}>
           <DataTable
             className="flex flex-col flex-1 overflow-hidden p-1"
-           // containerClassName="overflow-auto"
+            containerClassName="overflow-auto"
             data={firms}
             columns={getFirmColumns(tContacts, tCurrency,router)}
             isPending={isPending}

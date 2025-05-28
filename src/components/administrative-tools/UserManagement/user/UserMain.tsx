@@ -21,6 +21,7 @@ import { useDeleteUserDialog } from './modals/UserDeleteDialog';
 import { useUserInspectSheet } from './modals/UserInspectSheet';
 import { useUserUpdateSheet } from './modals/UserUpdateSheet';
 import { UserProfileDialog } from './modals/UserProfileDialog';
+import { AxiosError } from 'axios';
 
 interface UserMainProps {
   className?: string;
@@ -93,28 +94,42 @@ export default function UserMain({ className }: UserMainProps) {
   const { mutate: createUser, isPending: isCreationPending } = useMutation({
     mutationFn: (user: CreateUserDto) => api.user.create(user),
     onSuccess: () => {
-      toast('User Created Successfully');
+      toast.success(tSettings('users.actions.action_add_success'));
       refetchUsers();
       userManager.reset();
       closeCreateUserSheet();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'users.actions.action_add_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
-  
+
 
   const { mutate: updateUser, isPending: isUpdatePending } = useMutation({
     mutationFn: (data: { id?: number; user: UpdateUserDto }) => api.user.update(data.id, data.user),
     onSuccess: () => {
-      toast('User Updated Successfully');
+      toast.success(tSettings('users.actions.action_update_success'));
       refetchUsers();
       userManager.reset();
       closeUpdateUserSheet();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'users.actions.action_update_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -122,53 +137,80 @@ export default function UserMain({ className }: UserMainProps) {
     mutationFn: (id?: number) => api.user.activate(id),
     onSuccess: () => {
       refetchUsers();
-      toast('User Activated Successfully');
+      toast.success(tSettings('users.actions.action_activate_success'));
     },
-    onError: (error) => toast(error.message)
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'users.actions.action_activate_failure',
+          t: tSettings
+        })
+      );
+    }
   });
 
   const { mutate: deactivateUser, isPending: isDeactivationPending } = useMutation({
     mutationFn: (id?: number) => api.user.deactivate(id),
     onSuccess: () => {
       refetchUsers();
-      toast('User Deactivated Successfully');
+      toast.success(tSettings('users.actions.action_deactivate_success'));
     },
-    onError: (error) => toast(error.message)
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'users.actions.action_deactivate_failure',
+          t: tSettings
+        })
+      );
+    }
   });
-
-    //Remove User
-    const { mutate: removeUser, isPending: isDeletePending } = useMutation({
-      mutationFn: (id: number) => api.user.remove(id),
-      onSuccess: () => {
-        toast.success(/*tInvoicing('invoice.action_remove_success')*/"User Removed Succefully");
-        refetchUsers();
-        setDeleteDialog(false);
-      },
-      onError: (error) => {
-        toast.error(getErrorMessage('invoicing', error,/* tInvoicing('invoice.action_remove_failure')*/"User Remove Failed"));
-      }
-    });
-  const handleValidation = (result: any) => {
+  //Remove User
+  const { mutate: removeUser, isPending: isDeletePending } = useMutation({
+    mutationFn: (id: number) => api.user.remove(id),
+    onSuccess: () => {
+      toast.success(tSettings('users.actions.action_remove_success'));
+      refetchUsers();
+      setDeleteDialog(false);
+    },
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'users.actions.action_remove_failure',
+          t: tSettings
+        })
+      );
+    }
+  });
+  /*const handleValidation = (result: any) => {
     const errorMessage = Object.values(result.error.flatten().fieldErrors)
       .flat()
       .map((error) => `<li> . ${error}</li>`)
       .join('');
-    toast('⛔ Validation Errors', {
+    toast.error(tSettings('users.errors.validation_error'), {
       description: <ul dangerouslySetInnerHTML={{ __html: errorMessage }} />,
       position: 'top-center'
     });
   };
-
+*/
   const handleCreateSubmit = () => {
     const data = userManager.getUser();
     const result = updateUserSchema.safeParse({
-      ...data,
-      dateOfBirth: userManager.dateOfBirth?.toString(),
-      confirmPassword: userManager.confirmPassword
-    });
+       ...data,
+       dateOfBirth: userManager.dateOfBirth?.toString(),
+       confirmPassword: userManager.confirmPassword
+     });
     if (!result.success) {
-      handleValidation(result);
-    } else {
+    const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+    toast.error(tCommon(errorMessage))
+  
+  }
+    else {
       createUser(data);
     }
   };
@@ -176,13 +218,18 @@ export default function UserMain({ className }: UserMainProps) {
   const handleUpdateSubmit = () => {
     const { id, ...user } = userManager.getUser();
     const result = updateUserSchema.safeParse({
-      ...user,
-      dateOfBirth: userManager.dateOfBirth?.toString(),
-      confirmPassword: userManager.confirmPassword
-    });
-    if (!result.success) {
-      handleValidation(result);
-    } else {
+       ...user,
+       dateOfBirth: userManager.dateOfBirth?.toString(),
+       confirmPassword: userManager.confirmPassword,
+       requirePasswordChange: userManager.requirePasswordChange
+     });
+     if (!result.success) {
+    const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
+    console.log(errorMessage)
+    toast.error(tCommon(errorMessage))
+  
+  }
+    else {
       updateUser({ id, user });
     }
   };
@@ -220,8 +267,8 @@ export default function UserMain({ className }: UserMainProps) {
     resetUser: () => userManager.reset()
   });
 
-  const { userProfileDialog,openUserProfileDialog,closeUserProfileDialog } = UserProfileDialog({
-    userId:userManager.id
+  const { userProfileDialog, openUserProfileDialog, closeUserProfileDialog } = UserProfileDialog({
+    userId: userManager.id
   });
   const context = {
     openCreateUserSheet,
@@ -250,7 +297,7 @@ export default function UserMain({ className }: UserMainProps) {
 
   return (
 
-            <ContentSection
+    <ContentSection
       title={tSettings('users.singular')}
       desc={tSettings('users.description')}
       className="w-full">
@@ -273,6 +320,6 @@ export default function UserMain({ className }: UserMainProps) {
         />
       </UserActionsContext.Provider>
     </ContentSection>
-  
+
   );
 }

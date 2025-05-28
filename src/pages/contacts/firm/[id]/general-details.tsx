@@ -24,14 +24,14 @@ export default function Page() {
   
     const { t: tInvoicing } = useTranslation('invoicing');
     
-    const routes = [
-      { title: tCommon('menu.contacts'), href: '/contacts' },
-      { title: tContact('firm.plural'), href: '/contacts/firms' },
-      {
-        title: `${tContact('firm.singular')} N°${id}`,
-        href: '/contacts/firm?id=' + id
-      }
-    ];
+  const routes = [
+    { title: tCommon('menu.contacts') },
+    { title: tContact('firm.plural'), href: '/contacts/firms' },
+    {
+      title: `${tContact('firm.singular')} N°${id}`,
+    }
+
+  ];
   
       const { setRoutes } = useBreadcrumb();
       React.useEffect(() => {

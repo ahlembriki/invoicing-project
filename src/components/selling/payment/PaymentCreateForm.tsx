@@ -27,6 +27,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface PaymentFormProps {
   className?: string;
@@ -46,7 +47,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     setRoutes(
       !firmId
         ? [
-            { title: tCommon('menu.selling'), href: '/selling' },
+            { title: tCommon('menu.selling') },
             { title: tInvoicing('payment.plural'), href: '/selling/payments' },
             { title: tInvoicing('payment.new') }
           ]
@@ -76,13 +77,19 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     mutationFn: (data: { payment: CreatePaymentDto; files: File[] }) =>
       api.payment.create(data.payment, data.files),
     onSuccess: () => {
-      toast.success('Paiement crée avec succès');
+      toast.success(tInvoicing('payment.action_add_success'));
       router.push('/selling/payments');
     },
-    onError: (error) => {
-      const message = getErrorMessage('', error, 'Erreur lors de la création de paiement');
-      toast.error(message);
-    }
+     onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'payment.action_add_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
 
   //Reset Form
@@ -103,7 +110,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
         amount: invoice.amount,
         convertionRate: invoice.convertionRate,
       }))
-      .filter((invoice)=>invoice.amount && invoice.amount>0);
+      .filter((invoice)=>invoice.amount && invoice.amount!==0);
 
     const used = invoiceManager.calculateUsedAmount();
     const paid = dinero({
@@ -127,7 +134,7 @@ export const PaymentCreateForm = ({ className, firmId }: PaymentFormProps) => {
     };
     const validation = api.payment.validate(payment, used, paid);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message));
     } else {
       createPayment({
         payment,

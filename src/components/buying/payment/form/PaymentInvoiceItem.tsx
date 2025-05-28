@@ -10,13 +10,14 @@ import dinero from 'dinero.js';
 import { createDineroAmountFromFloatWithDynamicCurrency } from '@/utils/money.utils';
 import { BuyingPaymentInvoiceEntry } from '@/types/payments/buying-payment';
 import { UneditableInput } from '@/components/ui/uneditable/uneditable-input';
+import { toast } from 'sonner';
 
 interface PaymentInvoiceItemProps {
   className?: string;
   invoiceEntry: BuyingPaymentInvoiceEntry;
   currency?: Currency;
   onChange: (item: BuyingPaymentInvoiceEntry) => void;
-  edit?:boolean;
+  edit?: boolean;
 
 }
 
@@ -25,7 +26,7 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
   invoiceEntry,
   currency,
   onChange,
-  edit=true,
+  edit = true,
 
 
 }) => {
@@ -34,6 +35,12 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
 
   const invoiceCurrency = invoiceEntry.invoice?.currency;
   const digitAfterComma = invoiceCurrency?.digitAfterComma || 2;
+
+  React.useEffect(() => {
+    if (invoiceCurrency?.id === currency?.id && !invoiceEntry.convertionRate) {
+      onChange({ ...invoiceEntry, convertionRate: 1 });
+    }
+  }, [invoiceCurrency?.id, currency?.id]);
 
   const total = React.useMemo(() => {
     return dinero({
@@ -96,11 +103,62 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       const newAmount = dinero({
         amount: rawValue,
         precision: currency?.digitAfterComma || 3
-      }).toUnit();
-      onChange({ ...invoiceEntry, amount: newAmount });
-    } else onChange({ ...invoiceEntry, amount: undefined });
+      });
+
+      // Appliquer le taux de conversion SI les devises sont différentes
+      const convertedAmount = newAmount.multiply(
+        invoiceCurrency?.id === currency?.id ? 1 : invoiceEntry.convertionRate || 1
+      );
+
+      const updatedRemaining = remainingAmount.subtract(convertedAmount);
+
+      if (updatedRemaining.isNegative()) {
+        toast.error('The amount exceeds the remaining balance.');
+        onChange({ ...invoiceEntry, amount: 0 });
+
+        return; // Blocage du traitement
+      }
+
+      onChange({ ...invoiceEntry, amount: newAmount.toUnit() });
+    } else {
+      onChange({ ...invoiceEntry, amount: undefined });
+    }
   };
-  console.log('exan',invoiceEntry?.convertionRate || 'jil')
+  const handleConversionRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value) {
+
+      const newRate = parseFloat(e.target.value);
+
+      const digit = currency?.digitAfterComma || 3;
+
+      const rawAmount = createDineroAmountFromFloatWithDynamicCurrency(
+        invoiceEntry.amount || 0,
+        digit
+      );
+
+      const baseAmount = dinero({
+        amount: rawAmount,
+        precision: digit
+      });
+
+      const convertedAmount = baseAmount.multiply(
+        invoiceCurrency?.id === currency?.id ? 1 : newRate
+      );
+
+      const updatedRemaining = remainingAmount.subtract(convertedAmount);
+
+      if (updatedRemaining.isNegative()) {
+        toast.error('The conversion rate makes the amount exceed the remaining balance.');
+        onChange({ ...invoiceEntry, convertionRate: 1 });
+        return;
+      }
+
+      onChange({ ...invoiceEntry, convertionRate: newRate });
+    }
+    else {
+      onChange({ ...invoiceEntry, convertionRate: undefined });
+    }
+  };
 
   return (
     <div className={cn('flex flex-row items-center justify-between', className)}>
@@ -122,7 +180,7 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
           {invoiceEntry.invoice?.dueDate ? (
             transformDate(invoiceEntry.invoice.dueDate)
           ) : (
-            <span>Sans date</span>
+            <span>{tInvoicing('payment.no_date')}</span>
           )}
         </Label>
       </div>
@@ -136,26 +194,26 @@ export const PaymentInvoiceItem: React.FC<PaymentInvoiceItemProps> = ({
       {/* Amount Paid */}
       <div className="w-2/12 flex flex-col gap-2">
         <Label className="font-thin">{tInvoicing('invoice.attributes.payment')}</Label>
-        {edit ? (<Input 
-                  type="number" 
-                  onChange={handleAmountPaidChange} 
-                  value={invoiceEntry.amount} />
-          ):(
-          <UneditableInput value={invoiceEntry.amount}  />
-        )}      </div>
-       {/* Convertion Rate */}
-      <div className="w-2/12 flex flex-col gap-2">
-        <Label  className="font-thin">{tInvoicing('payment.attributes.convertion_rate')}</Label>
         {edit ? (<Input
           type="number"
+          onChange={handleAmountPaidChange}
+          value={invoiceEntry.amount} />
+        ) : (
+          <UneditableInput value={invoiceEntry.amount} />
+        )}      </div>
+      {/* Convertion Rate */}
+      <div className="w-2/12 flex flex-col gap-2">
+        <Label className="font-thin">{tInvoicing('payment.attributes.convertion_rate')}</Label>
+        {edit ? (<Input
+          disabled={invoiceCurrency?.id === currency?.id}
+          type="number"
           placeholder="1"
-          value={invoiceEntry.convertionRate}
-          onChange={(e) => {
-          onChange({ ...invoiceEntry, convertionRate: parseFloat(e.target.value) });      }}
+          value={invoiceCurrency?.id === currency?.id ? 1 :invoiceEntry.convertionRate}
+          onChange={handleConversionRateChange}
         />
-      ):(
-        <UneditableInput value={invoiceEntry.convertionRate}  />
-      )}
+        ) : (
+          <UneditableInput value={invoiceEntry.convertionRate} />
+        )}
       </div>
       {/* Remaining Amount */}
       <div className="w-2/12 flex flex-col gap-2">

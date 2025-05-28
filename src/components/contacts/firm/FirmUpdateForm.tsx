@@ -23,6 +23,7 @@ import { useDebounce } from '@/hooks/other/useDebounce';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/common';
+import { AxiosError } from 'axios';
 
 interface FirmFormProps {
   className?: string;
@@ -30,7 +31,7 @@ interface FirmFormProps {
   edit?: boolean;
 }
 
-export const FirmUpdateForm = ({ className, firmId ,edit=true}: FirmFormProps) => {
+export const FirmUpdateForm = ({ className, firmId, edit = true }: FirmFormProps) => {
   //next-router
   const router = useRouter();
 
@@ -59,15 +60,24 @@ export const FirmUpdateForm = ({ className, firmId ,edit=true}: FirmFormProps) =
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     if (firmId)
-      setRoutes([
-        { title: tCommon('menu.contacts'), href: '/contacts' },
-        { title: tContact('firm.plural'), href: '/contacts/firms' },
-        {
-          title: `${tContact('firm.singular')} N°${firmId}`,
-          href: '/contacts/firm?id=' + firmId
-        }
-      ]);
-  }, [router.locale, firmId]);
+      setRoutes(
+        edit ? [
+          { title: tCommon('menu.contacts') },
+          { title: tContact('firm.plural'), href: '/contacts/firms' },
+          {
+            title: `${tContact('firm.singular')} N°${firmId}`,
+          }
+        ] : [
+          { title: tCommon('menu.contacts') },
+          { title: tContact('firm.plural'), href: '/contacts/firms' },
+          {
+            title: `${tContact('firm.singular')} N°${firmId}`,
+          },
+          { title: tContact('firm.detailmenu.general-details') }
+
+        ]
+      );
+  }, [router.locale, firmId,edit]);
 
   // Fetch options
   const { activities, isFetchActivitiesPending } = useActivities();
@@ -94,24 +104,29 @@ export const FirmUpdateForm = ({ className, firmId ,edit=true}: FirmFormProps) =
     onSuccess: () => {
       if (!firmId) router.push(`/contacts/firms`);
       else refetchFirm();
-      toast.success('Entreprise modifié avec succès');
+      toast.success(tContact('firm.action_update_success'));
     },
-    onError: (error) => {
-      const message = getErrorMessage(
-        'contacts',
-        error,
-        "Erreur lors de la modification de l'entreprise"
-      );
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'contacts',
+             fallbackKey: 'firm.action_update_failure',
+             t: tContact
+           })
+         );
+       }
   });
 
   //update handler
   const onSubmit = () => {
     const data = firmManager.getFirm() as UpdateFirmDto;
     const validation = api.firm.validate(data);
-    if (validation.message) toast.error(validation.message);
-    else {
+ if (validation.message) {
+      const full_message = validation.supp_message ? tCommon(validation.message) + ' : ' + tCommon(validation.supp_message)
+        : tCommon(validation.message)
+      toast.error(full_message);
+    }    else {
       updateFirm(data);
       router.push('/contacts/firms');
     }
@@ -131,33 +146,33 @@ export const FirmUpdateForm = ({ className, firmId ,edit=true}: FirmFormProps) =
   //component representation
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden m-5 lg:mx-10', className)}>
-      {edit && 
-      <><div className="flex flex-col lg:flex-row justify-start lg:justify-between">
-        <div className="space-y-0.5 py-5 sm:py-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-            {tContact('firm.edit_info', { firmName: firm?.name })}
-          </h1>
-          <p className="text-muted-foreground">
-            {tContact('firm.edit_info_description', { firmName: firm?.name })}
-          </p>
-        </div>
-        <div className="flex my-5 ml-auto">
-          <Button onClick={onSubmit}>
-            {tCommon('commands.save')}
-            <Spinner className="ml-2" size={'small'} show={isUpdatePending} />
-          </Button>
-          <Button variant="secondary" className="border-2 ml-3" onClick={globalReset}>
-            {tCommon('commands.cancel')}
-          </Button>
-        </div> 
+      {edit &&
+        <><div className="flex flex-col lg:flex-row justify-start lg:justify-between">
+          <div className="space-y-0.5 py-5 sm:py-0">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+              {tContact('firm.edit_info', { firmName: firm?.name })}
+            </h1>
+            <p className="text-muted-foreground">
+              {tContact('firm.edit_info_description', { firmName: firm?.name })}
+            </p>
+          </div>
+          <div className="flex my-5 ml-auto">
+            <Button onClick={onSubmit}>
+              {tCommon('commands.save')}
+              <Spinner className="ml-2" size={'small'} show={isUpdatePending} />
+            </Button>
+            <Button variant="secondary" className="border-2 ml-3" onClick={globalReset}>
+              {tCommon('commands.cancel')}
+            </Button>
+          </div>
 
-      </div>
-      <Separator className="mt-4 lg:mt-6" />
-      </>
-}
+        </div>
+          <Separator className="mt-4 lg:mt-6" />
+        </>
+      }
       <div className="flex flex-col flex-1 overflow-auto pb-10 no-scrollbar">
-        <div className={edit ? "grid grid-cols-1 2xl:grid-cols-2 gap-4 mt-4": "grid grid-cols-1 gap-4 mt-4"}>
-          <FirmContactInformation loading={debounceFetching} edit={edit}/>
+        <div className={edit ? "grid grid-cols-1 2xl:grid-cols-2 gap-4 mt-4" : "grid grid-cols-1 gap-4 mt-4"}>
+          <FirmContactInformation loading={debounceFetching} edit={edit} />
 
           <FirmEntrepriseInformation
             activities={activities}

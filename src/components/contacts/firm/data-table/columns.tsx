@@ -19,6 +19,19 @@ export const getFirmColumns = (
   };
 
   return [
+     {
+      accessorKey: 'entreprise_number',
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={translate('firm.attributes.entreprise_number')}
+          attribute={FIRM_FILTER_ATTRIBUTES.FIRMNUMBER}
+        />
+      ),
+      cell: ({ row }) => <div>{row.original.id}</div>,
+      enableSorting: true,
+      enableHiding: true
+    },
     {
       accessorKey: 'entreprise_name',
       header: ({ column }) => (

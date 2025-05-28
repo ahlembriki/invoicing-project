@@ -57,14 +57,11 @@ const remove = async (id: number) => {
 const validate = (tax: CreateTaxWithholdingDto | UpdateTaxWithholdingDto): ToastValidation => {
   const { label, rate } = tax;
 
-  if (!label || label.length < 3) {
-    return { message: 'Veuillez entrer un titre valide' };
-  }
-  if (rate && (rate <= 0 || rate > 99)) {
-    return {
-      message: 'Veuillez entrer un taux valide (entre 0 et 99% pour un taux en pourcentage)'
-    };
-  }
+  if (!label) return { message: 'api.withholding.required_label' }
+  if (label && label.length < 3) return { message: 'api.withholding.min_label_length' };
+
+  if (!rate) return { message: 'api.withholding.required_rate' }
+  if (rate && (rate <= 0 || rate > 99)) return { message: 'api.withholding.rate_range' }
 
   return { message: '' };
 };

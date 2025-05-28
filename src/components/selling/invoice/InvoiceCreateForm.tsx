@@ -47,6 +47,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface InvoiceFormProps {
   className?: string;
@@ -74,7 +75,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     setRoutes(
       !firmId
         ? [
-          { title: tCommon('menu.selling'), href: '/selling' },
+          { title: tCommon('menu.selling')},
           { title: tInvoicing('invoice.plural'), href: '/selling/invoices' },
           { title: tInvoicing('invoice.new') }
         ]
@@ -198,12 +199,18 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     onSuccess: () => {
       if (!firmId) router.push('/selling/invoices');
       else router.push(`/contacts/firm/${firmId}/?tab=invoices`);
-      toast.success('Facture crée avec succès');
+       toast.success(tInvoicing('invoice.action_add_success'));
     },
-    onError: (error) => {
-      const message = getErrorMessage('invoicing', error, 'Erreur lors de la création de facture');
-      toast.error(message);
-    }
+    onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'invoice.action_add_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
   const loading =
     isFetchFirmsPending ||
@@ -287,7 +294,7 @@ export const InvoiceCreateForm = ({ className, firmId }: InvoiceFormProps) => {
     };
     const validation = api.invoice.validate(invoice, dateRange);
     if (validation.message) {
-      toast.error(validation.message);
+      toast.error(tCommon(validation.message,validation.params))
     } else {
       if (controlManager.isGeneralConditionsHidden) delete invoice.generalConditions;
       createInvoice({

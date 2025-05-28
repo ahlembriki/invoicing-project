@@ -18,6 +18,8 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useRoleInspectSheet } from './modals/RoleInspectSheet';
+import { AxiosError } from 'axios';
+import { getErrorMessage } from '@/utils/errors';
 
 interface RoleMainProps {
   className?: string;
@@ -90,13 +92,20 @@ export default function RoleMain({ className }: RoleMainProps) {
   const { mutate: createRole, isPending: isCreationPending } = useMutation({
     mutationFn: (role: CreateRoleDto) => api.role.create(role),
     onSuccess: () => {
-      toast('Role Created Successfully');
+      toast.success(tSettings('roles.actions.action_add_success'));
       refetchRoles();
       roleManager.reset();
       closeCreateRoleSheet();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'roles.actions.action_add_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
@@ -104,60 +113,90 @@ export default function RoleMain({ className }: RoleMainProps) {
     mutationFn: (data: { id?: number; role?: UpdateRoleDto }) =>
       api.role.update(data.id, data.role),
     onSuccess: () => {
-      toast('Role Updated Successfully');
+      toast.success(tSettings('roles.actions.action_update_success'));
       refetchRoles();
       roleManager.reset();
       closeUpdateRoleSheet();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'roles.actions.action_update_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
   const { mutate: deleteRole, isPending: isDeletionPending } = useMutation({
     mutationFn: (id?: number) => api.role.remove(id),
     onSuccess: () => {
-      toast('Role Deleted Successfully');
+      toast.success(tSettings('roles.actions.action_remove_success'));
       refetchRoles();
       roleManager.reset();
       closeDeleteRoleDialog();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'roles.actions.action_remove_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
   const { mutate: duplicateRole, isPending: isDuplicationPending } = useMutation({
     mutationFn: (id?: number) => api.role.duplicate(id),
     onSuccess: () => {
-      toast('Role Duplicated Successfully');
+      toast.success(tSettings('roles.actions.action_duplicate_success'));
       refetchRoles();
       roleManager.reset();
       closeDuplicateRoleDialog();
     },
-    onError: (error) => {
-      toast(error.message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'settings',
+          fallbackKey: 'roles.actions.action_duplicate_failure',
+          t: tSettings
+        })
+      );
     }
   });
 
   const handleCreateSubmit = () => {
     const { permissionsEntries, ...data } = roleManager.getRole();
-    createRole({
-      ...data,
-      permissionsIds: roleManager?.permissions?.map((permission) => permission.id || undefined)
-    });
+    const validation = api.role.validate({ permissionsEntries, ...data });
+    if (validation.message) toast.error(tCommon(validation.message));
+    else {
+      createRole({
+        ...data,
+        permissionsIds: roleManager?.permissions?.map((permission) => permission.id || undefined)
+      });
+    }
+
   };
 
   const handleUpdateSubmit = () => {
     const { permissionsEntries, ...data } = roleManager.getRole();
-    updateRole({
-      id: data.id,
-      role: {
-        label: data.label,
-        description: data.description,
-        permissionsIds: roleManager?.permissions?.map((permission) => permission.id)
-      }
-    });
+    const validation = api.role.validate({ permissionsEntries, ...data });
+    if (validation.message) toast.error(tCommon(validation.message));
+    else {
+      updateRole({
+        id: data.id,
+        role: {
+          label: data.label,
+          description: data.description,
+          permissionsIds: roleManager?.permissions?.map((permission) => permission.id)
+        }
+      });
+    }
   };
 
   const { createRoleSheet, openCreateRoleSheet, closeCreateRoleSheet } = useRoleCreateSheet({

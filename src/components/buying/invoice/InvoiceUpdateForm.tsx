@@ -50,6 +50,7 @@ import { useMediaQuery } from '@/hooks/other/useMediaQuery';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
+import { AxiosError } from 'axios';
 
 interface InvoiceFormProps {
   className?: string;
@@ -116,7 +117,7 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
   React.useEffect(() => {
     if (invoice?.sequential || invoice?.id)
       setRoutes([
-        { title: tCommon('menu.buying'), href: '/buying' },
+        { title: tCommon('menu.buying')},
         { title: tInvoicing('invoice.plural'), href: '/buying/invoices' },
         { title: invoice?.sequential ? tInvoicing('invoice.singular') + ' N° ' + invoice?.sequential : tInvoicing('invoice.add_button_label') }
       ]);
@@ -269,21 +270,23 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
     mutationFn: (data: { invoice: UpdateBuyingInvoiceDto; files: File[] }) =>
       api.buyingInvoice.update(data.invoice, data.files),
     onSuccess: async() => {
-      toast.success('Facture modifié avec succès');
+      toast.success(tInvoicing('invoice.action_update_success'));
       setInitialSeq(invoiceManager.sequential)
       setInitialDueDate(invoiceManager.dueDate)
       globalReset();
       router.push('/buying/invoices');
 
     },
-    onError: (error) => {
-      const message = getErrorMessage(
-        'invoicing',
-        error,
-        'Erreur lors de la modification de Facture'
-      );
-      toast.error(message);
-    }
+     onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'invoice.action_update_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
   //update handler
   const onSubmit = async (status: BUYING_INVOICE_STATUS) => {
@@ -341,7 +344,8 @@ export const InvoiceUpdateForm = ({ className, invoiceId,editQuery=true }: Invoi
 
     const validation = await api.buyingInvoice.validate(invoice);
     if (validation.message) {
-      toast.error(validation.message, { position: validation.position || 'bottom-right' });
+      //toast.error(validation.message, { position: validation.position || 'bottom-right' });
+      toast.error(tCommon(validation.message))
     } else {
       updateInvoice({
         invoice,

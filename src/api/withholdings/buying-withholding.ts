@@ -25,8 +25,8 @@ const findPaginated = async (
 ): Promise<PagedTaxWithholding> => {
   const generalFilters = search
     ? Object.values(TAX_FILTER_ATTRIBUTES)
-        .map((key) => `${key}||$cont||${search}`)
-        .join('||$or||')
+      .map((key) => `${key}||$cont||${search}`)
+      .join('||$or||')
     : '';
 
   const response = await axios.get<PagedTaxWithholding>(
@@ -58,14 +58,11 @@ const remove = async (id: number) => {
 const validate = (tax: CreateTaxWithholdingDto | UpdateTaxWithholdingDto): ToastValidation => {
   const { label, rate } = tax;
 
-  if (!label || label.length < 3) {
-    return { message: 'Veuillez entrer un titre valide' };
-  }
-  if (rate && (rate <= 0 || rate > 99)) {
-    return {
-      message: 'Veuillez entrer un taux valide (entre 0 et 99% pour un taux en pourcentage)'
-    };
-  }
+  if (!label) return { message: 'apiwithholding.required_label' }
+  if (label && label.length < 3) return { message: 'apiwithholding.min_label_length' };
+
+  if (rate) return { message: 'apiwithholding.required_rate' }
+  if (rate && (rate <= 0 || rate > 99)) return { message: 'apiwithholding.rate_range' }
 
   return { message: '' };
 };

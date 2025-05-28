@@ -41,9 +41,10 @@ export const PaymentDeleteDialog: React.FC<PaymentDeleteDialogProps> = ({
 }) => {
   const { t: tCommon } = useTranslation('common');
   const isDesktop = useMediaQuery('(min-width: 1500px)');
+  const { t: tInvoicing } = useTranslation('invoicing');
 
   const header = (
-    <Label className="leading-5">Voulez-vous vraiment supprimer le paiement N° PAY{id}</Label>
+    <Label className="leading-5">{tInvoicing('payment.dialogs.delete_dialog_title',{id})}</Label>
   );
 
   const footer = (

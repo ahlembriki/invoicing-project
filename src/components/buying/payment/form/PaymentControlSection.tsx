@@ -19,6 +19,7 @@ import { usePaymentManager } from '../hooks/usePaymentManager';
 import { Spinner } from '@/components/common';
 import { useHasPermissions } from '@/hooks/other/useHasPermissions';
 import { PERMISSIONS } from '@/types/enums/permissions';
+import { AxiosError } from 'axios';
 
 interface PaymentLifecycle {
   label: string;
@@ -48,13 +49,13 @@ interface PaymentControlSectionProps {
 export const PaymentControlSection = ({
   className,
   isDataAltered,
-  
+
   handleSubmit,
-  
+
   reset,
   loading,
   edit = true,
-  mobile = false, 
+  mobile = false,
 
 }: PaymentControlSectionProps) => {
   const router = useRouter();
@@ -78,28 +79,40 @@ export const PaymentControlSection = ({
       router.push('/buying/payments');
 
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('payment.action_remove_failure')));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'payment.action_remove_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 
-    //Download Payment
-    const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
-      mutationFn: (data: { id: number; template: string }) =>
-        api.buyingPayment.download(data.id,cabinet?.id ||0 ,data.template),
-      onSuccess: () => {
-        toast.success(tInvoicing('payment.action_download_success'));
-        setDownloadDialog(false);
-      },
-      onError: (error) => {
-        toast.error(
-          getErrorMessage('invoicing', error, tInvoicing('payment.action_download_failure'))
-        );
-      }
-    });
+  //Download Payment
+  const { mutate: downloadPayment, isPending: isDownloadPending } = useMutation({
+    mutationFn: (data: { id: number; template: string }) =>
+      api.buyingPayment.download(data.id, cabinet?.id || 0, data.template),
+    onSuccess: () => {
+      toast.success(tInvoicing('payment.action_download_success'));
+      setDownloadDialog(false);
+    },
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'payment.action_download_failure',
+          t: tInvoicing
+        })
+      );
+    }
+  });
   const { openDeleteDialog, openDownloadDialog } = usePaymentActions();
-    const paymentManager = usePaymentManager();
-  
+  const paymentManager = usePaymentManager();
+
 
   const buttonsWithHandlers: PaymentLifecycle[] = [
     {
@@ -107,30 +120,30 @@ export const PaymentControlSection = ({
       key: 'save',
       onClick: () => {
         handleSubmit && handleSubmit();
-          
+
       },
       loading: false
     },
-   
+
     {
-        ...PAYMENT_LIFECYCLE_ACTIONS.download,
-        key: 'download',
-       onClick: () => setDownloadDialog(true),
-       loading: false
-     },
+      ...PAYMENT_LIFECYCLE_ACTIONS.download,
+      key: 'download',
+      onClick: () => setDownloadDialog(true),
+      loading: false
+    },
     {
-        ...PAYMENT_LIFECYCLE_ACTIONS.modify,
-        key: 'modify',
-        onClick: async() => {
-          if (!hasModifyPermission) {
-            toast.error(tCommon('403.insufficient_permissions'));
-            return;
-          }
-          reset()
+      ...PAYMENT_LIFECYCLE_ACTIONS.modify,
+      key: 'modify',
+      onClick: async () => {
+        if (!hasModifyPermission) {
+          toast.error(tCommon('403.insufficient_permissions'));
+          return;
+        }
+        reset()
         await router.push(`/buying/payment/${paymentManager.id}/edit`);
-        },
-        loading: false
       },
+      loading: false
+    },
     {
       ...PAYMENT_LIFECYCLE_ACTIONS.delete,
       key: 'delete',
@@ -154,15 +167,15 @@ export const PaymentControlSection = ({
   ];
   const hasModifyPermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_UPDATE]);
   const hasDeletePermission = useHasPermissions([PERMISSIONS.BUYING_PAYMENT_DELETE]);
-  
+
   const shouldDisplayButton = (key: string): boolean => {
     switch (key) {
-      case 'save' : return isDataAltered===undefined  ||  edit;
-      case 'download' : return isDataAltered!==undefined ;
-      case 'modify' : return isDataAltered!==undefined && !edit;
-      case 'delete' : return isDataAltered!==undefined  ;
-      case 'reset' : return isDataAltered===undefined || edit;
-   
+      case 'save': return isDataAltered === undefined || edit;
+      case 'download': return isDataAltered !== undefined;
+      case 'modify': return isDataAltered !== undefined && !edit;
+      case 'delete': return isDataAltered !== undefined;
+      case 'reset': return isDataAltered === undefined || edit;
+
       default:
         return false;
     }
@@ -170,46 +183,46 @@ export const PaymentControlSection = ({
   return (
     <>
 
-       <PaymentDownloadDialog
-                  id={paymentManager?.id || 0}
-                  open={downloadDialog}
-                  downloadPayment={(template: string) => {
-                    paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
-                  }}
-                  isDownloadPending={isDownloadPending}
-                  onClose={() => setDownloadDialog(false)}
-            />
-            <PaymentDeleteDialog
-              id={paymentManager?.id}
-              open={deleteDialog}
-              deletePayment={() => {
-                paymentManager?.id && removePayment(paymentManager?.id);
-              }}
-              isDeletionPending={isDeletePending}
-              onClose={() => setDeleteDialog(false)}
-            />
-    <div className={cn(className, mobile ? 'p-2' : 'border-b')}>
+      <PaymentDownloadDialog
+        id={paymentManager?.id || 0}
+        open={downloadDialog}
+        downloadPayment={(template: string) => {
+          paymentManager?.id && downloadPayment({ id: paymentManager?.id, template });
+        }}
+        isDownloadPending={isDownloadPending}
+        onClose={() => setDownloadDialog(false)}
+      />
+      <PaymentDeleteDialog
+        id={paymentManager?.id}
+        open={deleteDialog}
+        deletePayment={() => {
+          paymentManager?.id && removePayment(paymentManager?.id);
+        }}
+        isDeletionPending={isDeletePending}
+        onClose={() => setDeleteDialog(false)}
+      />
+      <div className={cn(className, mobile ? 'p-2' : 'border-b')}>
         <div className="flex flex-col overflow-hidden border-b w-full gap-2 pb-5">
           {buttonsWithHandlers.map((lifecycle: PaymentLifecycle) => {
             const disabled = isDataAltered && ['save', 'reset'].includes(lifecycle.key);
-           if(shouldDisplayButton(lifecycle.key))
-              return(
-              <Button
-              disabled={disabled}
-              variant={lifecycle.variant}
-              key={lifecycle.label}
-              className="flex items-center"
-              onClick={lifecycle.onClick}>
-              {lifecycle.icon}
-              <span className="mx-1">{tCommon(lifecycle.label)}</span>
-              <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
-            </Button>)
-            
+            if (shouldDisplayButton(lifecycle.key))
+              return (
+                <Button
+                  disabled={disabled}
+                  variant={lifecycle.variant}
+                  key={lifecycle.label}
+                  className="flex items-center"
+                  onClick={lifecycle.onClick}>
+                  {lifecycle.icon}
+                  <span className="mx-1">{tCommon(lifecycle.label)}</span>
+                  <Spinner className="ml-2" size={'small'} show={lifecycle.loading} />
+                </Button>)
+
           })}
         </div>
       </div>
-        
-           
+
+
     </>
   );
 };

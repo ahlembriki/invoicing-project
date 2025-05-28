@@ -18,8 +18,8 @@ const findPaginated = async (
 ): Promise<PagedPaymentCondition> => {
   const generalFilter = search
     ? Object.values(PAYMENT_CONDITION_FILTER_ATTRIBUTES)
-        .map((key) => `${key}||$cont||${search}`)
-        .join('||$or||')
+      .map((key) => `${key}||$cont||${search}`)
+      .join('||$or||')
     : '';
   const response = await axios.get<PagedPaymentCondition>(
     `public/payment-condition/list?sort=${sortKey},${order}&filter=${generalFilter}&limit=${size}&page=${page}`
@@ -48,15 +48,17 @@ const update = async (paymentMethod: UpdatePaymentConditionDto): Promise<Payment
 const validate = (
   paymentCondition: CreatePaymentConditionDto | UpdatePaymentConditionDto
 ): ToastValidation => {
-  if (
-    paymentCondition &&
-    paymentCondition?.label &&
-    paymentCondition?.label?.length > 3 &&
-    isAlphabeticOrSpace(paymentCondition?.label)
-  ) {
-    return { message: '' };
+  if (!paymentCondition.label) {
+    return { message: 'api.payment_condition.required_label' }
   }
-  return { message: 'Veuillez entrer un titre valide' };
+  if (paymentCondition.label.length < 3) {
+    return { message: 'api.payment_condition.min_label_length' }
+  }
+  if (!isAlphabeticOrSpace(paymentCondition?.label)) {
+    return { message: 'api.payment_condition.label_alpha' }
+  }
+  return { message: '' };
+
 };
 
 const remove = async (id: number) => {

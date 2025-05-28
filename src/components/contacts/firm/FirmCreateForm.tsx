@@ -22,6 +22,7 @@ import { AbstractCopyAddressHandler } from './utils/AbstractCopyAddressHandler';
 import { Address, AddressType, CreateFirmDto } from '@/types';
 import { useBreadcrumb } from '@/components/layout/BreadcrumbContext';
 import { Separator } from '@/components/ui/separator';
+import { AxiosError } from 'axios';
 
 interface FirmFormProps {
   className?: string;
@@ -42,7 +43,7 @@ export const FirmCreateForm = ({ className }: FirmFormProps) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.contacts'), href: '/contacts' },
+      { title: tCommon('menu.contacts') },
       { title: tCommon('submenu.firms'), href: '/contacts/firms' },
       { title: tContact('firm.new') }
     ]);
@@ -66,9 +67,15 @@ export const FirmCreateForm = ({ className }: FirmFormProps) => {
       router.push(`/contacts/firms`);
       toast.success(tContact('firm.action_add_success'));
     },
-    onError: (error): void => {
-      const message = getErrorMessage('contacts', error, tContact('firm.action_add_failure'));
-      toast.error(message);
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'firm.action_add_failure',
+          t: tContact
+        })
+      );
     }
   });
 
@@ -76,7 +83,11 @@ export const FirmCreateForm = ({ className }: FirmFormProps) => {
   const handleSubmit = () => {
     const data = firmManager.getFirm() as CreateFirmDto;
     const validation = api.firm.validate(data);
-    if (validation.message) toast.error(tContact(validation.message));
+    if (validation.message) {
+      const full_message = validation.supp_message ? tCommon(validation.message) + ' : ' + tCommon(validation.supp_message)
+        : tCommon(validation.message)
+      toast.error(full_message);
+    }
     else {
       createFirm(data);
       firmManager.reset();

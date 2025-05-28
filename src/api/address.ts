@@ -11,11 +11,11 @@ const factory = (): Address => {
 };
 
 const validate = (address: Partial<Address>): ToastValidation => {
-  if (address.address == '') return { message: 'Adresse est obligatoire' };
+  if (address.address == '') return { message: 'api.address.address_required' };
   if (address?.zipcode && isNaN(parseInt(address.zipcode)))
-    return { message: 'Code postal doit être un nombre' };
+    return { message: 'api.address.postal_code_numeric' };
   if (address?.zipcode && address.zipcode.length > 5)
-    return { message: 'Code postal doit avoir 5 chiffres au maximum' };
+    return { message: 'api.address.postal_code_max_length'};
   return { message: '' };
 };
 

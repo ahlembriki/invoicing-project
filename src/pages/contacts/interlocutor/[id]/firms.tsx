@@ -13,11 +13,10 @@ export default function Page() {
   const { t: tContact } = useTranslation('contacts');
 
   const routes = [
-    { title: tCommon('menu.contacts'), href: '/contacts' },
-    { title: tContact('interlocutor.plural'), href: '/contacts/interlocutor' },
+    { title: tCommon('menu.contacts') },
+    { title: tContact('interlocutor.plural'), href: '/contacts/interlocutors' },
     {
       title: `${tContact('interlocutor.singular')} N°${id}`,
-      href: '/contacts/interlocutor?id=' + id
     }
   ];
 

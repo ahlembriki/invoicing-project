@@ -17,6 +17,7 @@ import { InvoiceDuplicateDialog } from './dialogs/InvoiceDuplicateDialog';
 import { InvoiceDownloadDialog } from './dialogs/InvoiceDownloadDialog';
 import { InvoiceActionsContext } from './data-table/ActionsContext';
 import { getInvoiceColumns } from './data-table/columns';
+import { AxiosError } from 'axios';
 
 interface InvoiceEmbeddedMainProps {
   className?: string;
@@ -120,23 +121,35 @@ export const InvoiceEmbeddedMain: React.FC<InvoiceEmbeddedMainProps> = ({
       refetchInvoices();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_remove_failure',
+          t: tInvoicing
+        })
+      );
     }
   });
 
   //Duplicate Invoice
   const { mutate: duplicateInvoice, isPending: isDuplicationPending } = useMutation({
-    mutationFn: (duplicateInvoiceDto:DuplicateBuyingInvoiceDto) =>
+    mutationFn: (duplicateInvoiceDto: DuplicateBuyingInvoiceDto) =>
       api.buyingInvoice.duplicate(duplicateInvoiceDto),
     onSuccess: async (data) => {
       toast.success(tInvoicing('invoice.action_duplicate_success'));
       await router.push(`/buying/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
+    onError: (error: AxiosError<any>) => {
       toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
+        getErrorMessage({
+          error,
+          namespace: 'invoicing',
+          fallbackKey: 'invoice.action_duplicate_failure',
+          t: tInvoicing
+        })
       );
     }
   });

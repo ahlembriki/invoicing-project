@@ -7,7 +7,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/api';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errors';
-import {  DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
+import { DuplicateBuyingInvoiceDto } from '@/types/invoices/buying-invoice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useInvoiceManager } from './hooks/useInvoiceManager';
 import { InvoiceDeleteDialog } from './dialogs/InvoiceDeleteDialog';
@@ -16,6 +16,7 @@ import { InvoiceDownloadDialog } from './dialogs/InvoiceDownloadDialog';
 import { InvoiceActionsContext } from './data-table/ActionsContext';
 import { DataTable } from './data-table/data-table';
 import { getInvoiceColumns } from './data-table/columns';
+import { AxiosError } from 'axios';
 
 interface InvoiceMainProps {
   className?: string;
@@ -28,7 +29,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
   const { setRoutes } = useBreadcrumb();
   React.useEffect(() => {
     setRoutes([
-      { title: tCommon('menu.buying'), href: '/buying' },
+      { title: tCommon('menu.buying') },
       { title: tCommon('submenu.invoices') }
     ]);
   }, [router.locale]);
@@ -52,7 +53,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
 
   const [deleteDialog, setDeleteDialog] = React.useState(false);
   const [duplicateDialog, setDuplicateDialog] = React.useState(false);
- // const [downloadDialog, setDownloadDialog] = React.useState(false);
+  // const [downloadDialog, setDownloadDialog] = React.useState(false);
 
   const {
     isPending: isFetchPending,
@@ -87,7 +88,7 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
     //dialogs
     openDeleteDialog: () => setDeleteDialog(true),
     openDuplicateDialog: () => setDuplicateDialog(true),
- //   openDownloadDialog: () => setDownloadDialog(true),
+    //   openDownloadDialog: () => setDownloadDialog(true),
     //search, filtering, sorting & paging
     searchTerm,
     setSearchTerm,
@@ -110,9 +111,16 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       refetchInvoices();
       setDeleteDialog(false);
     },
-    onError: (error) => {
-      toast.error(getErrorMessage('invoicing', error, tInvoicing('invoice.action_remove_failure')));
-    }
+    onError: (error: AxiosError<any>) => {
+         toast.error(
+           getErrorMessage({
+             error,
+             namespace: 'invoicing',
+             fallbackKey: 'invoice.action_remove_failure',
+             t: tInvoicing
+           })
+         );
+       }
   });
 
   //Duplicate Invoice
@@ -124,28 +132,17 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
       await router.push(`/buying/invoice/${data.id}/edit`);
       setDuplicateDialog(false);
     },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_duplicate_failure'))
-      );
-    }
+     onError: (error: AxiosError<any>) => {
+          toast.error(
+            getErrorMessage({
+              error,
+              namespace: 'invoicing',
+              fallbackKey: 'invoice.action_duplicate_failure',
+              t: tInvoicing
+            })
+          );
+        }
   });
-
-  //Download Invoice
-  /*
-  const { mutate: downloadInvoice, isPending: isDownloadPending } = useMutation({
-    mutationFn: (data: { id: number; template: string }) =>
-      api.buyingInvoice.download(data.id, data.template),
-    onSuccess: () => {
-      toast.success(tInvoicing('invoice.action_download_success'));
-      setDownloadDialog(false);
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage('invoicing', error, tInvoicing('invoice.action_download_failure'))
-      );
-    }
-  });*/
 
   const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
 
@@ -197,7 +194,8 @@ export const InvoiceMain: React.FC<InvoiceMainProps> = ({ className }) => {
           </CardHeader>
           <CardContent>
             <DataTable
-              className="my-5"
+              className="my-5 flex flex-col flex-1 overflow-hidden p-1"
+              containerClassName="overflow-auto"
               data={invoices}
               columns={getInvoiceColumns(tInvoicing, router)}
               isPending={isPending}
