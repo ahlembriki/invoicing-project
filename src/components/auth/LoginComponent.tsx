@@ -16,10 +16,15 @@ interface LoginComponentProps {
   className?: string;
   login: () => void;
   isPending: boolean;
-   onForgotPasswordClick: () => void;
+  onForgotPasswordClick: () => void;
 }
 
-export default function LoginComponent({ className, login, isPending,onForgotPasswordClick }: LoginComponentProps) {
+export default function LoginComponent({
+  className,
+  login,
+  isPending,
+  onForgotPasswordClick
+}: LoginComponentProps) {
   const authManager = useAuthManager();
   const [showPassword, setShowPassword] = React.useState(false);
   const { t: tCommon } = useTranslation('common');
@@ -31,9 +36,7 @@ export default function LoginComponent({ className, login, isPending,onForgotPas
     <div className={cn(className)}>
       <div className="grid gap-2 text-center">
         <h1 className="text-3xl font-bold">{tCommon('auth.login.title')}</h1>
-        <p className="text-balance text-muted-foreground">
-          {tCommon('auth.login.subtitle')}
-        </p>
+        <p className="text-balance text-muted-foreground">{tCommon('auth.login.subtitle')}</p>
       </div>
       <div className="grid gap-4 mt-4">
         <div className="grid gap-2 text-left">
@@ -49,7 +52,7 @@ export default function LoginComponent({ className, login, isPending,onForgotPas
         <div className="grid gap-2 ">
           <div className="flex items-center justify-between text-left">
             <Label htmlFor="password">{tCommon('auth.login.password')}</Label>
-            <Button variant={"link"}  onClick={onForgotPasswordClick} className="text-sm underline">
+            <Button variant={'link'} onClick={onForgotPasswordClick} className="text-sm underline">
               {tCommon('auth.login.forgot_password')}
             </Button>
           </div>

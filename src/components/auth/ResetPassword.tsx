@@ -5,20 +5,17 @@ import { api } from '@/api';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
-import { ChangePasswordDto } from '@/types/user';
 import { Button } from '../ui/button';
-import { LanguageSwitcher, Spinner } from "@/components/common";
+import { LanguageSwitcher, Spinner } from '@/components/common';
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
+import { Eye, EyeOff } from 'lucide-react';
+import React from 'react';
 
-import { Eye, EyeOff } from "lucide-react";
-import React from "react";
-
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
-import { useAuthStore } from '@/stores/authStore';
 import { useBreadcrumb } from '../layout/BreadcrumbContext';
 import { AxiosError } from 'axios';
 import { getErrorMessage } from '@/utils/errors';
@@ -42,12 +39,12 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm<FormData>({
     defaultValues: {
-      password: "",
-      confirmPassword: "",
-    },
+      password: '',
+      confirmPassword: ''
+    }
   });
 
   const router = useRouter();
@@ -56,9 +53,9 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
     setRoutes([]);
   }, [router.locale]);
 
-
   const { mutate: resetPassword, isPending: isResetPasswordPending } = useMutation({
-    mutationFn: async (data: { resetPasswordDto: ResetPasswordDto }) => api.auth.resetpassword(data.resetPasswordDto),
+    mutationFn: async (data: { resetPasswordDto: ResetPasswordDto }) =>
+      api.auth.resetpassword(data.resetPasswordDto),
     onSuccess: () => {
       toast.success(tSettings('auth.reset_password.success'));
       router.push('/dashboard');
@@ -75,7 +72,6 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
     }
   });
 
-
   const onSubmit = (data: FormData) => {
     const result = resetPasswordSchema.safeParse({
       newPassword: data.password,
@@ -83,63 +79,55 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
     });
     if (!result.success) {
       const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
-      toast.error(tCommon(errorMessage))
-
-    }
-    else {
-      resetPassword(
-        {
-          resetPasswordDto: {
-            token,
-            password: data.password,
-          }
-
+      toast.error(tCommon(errorMessage));
+    } else {
+      resetPassword({
+        resetPasswordDto: {
+          token,
+          password: data.password
         }
-      );
+      });
     }
   };
 
-  const { t: tSettings } = useTranslation("settings");
-  const { t: tCommon } = useTranslation("common");
-
-
+  const { t: tSettings } = useTranslation('settings');
+  const { t: tCommon } = useTranslation('common');
 
   const [showPassword, setShowPassword] = React.useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
-
-
   return (
-    <div className={cn('min-h-screen flex items-center justify-center bg-transparent px-4', className)}>
-
-
-      <Card className="w-full xl:min-w-[540px] max-w-xl shadow-2xl border rounded-2xl p-6
+    <div
+      className={cn(
+        'min-h-screen flex items-center justify-center bg-transparent px-4',
+        className
+      )}>
+      <Card
+        className="w-full xl:min-w-[540px] max-w-xl shadow-2xl border rounded-2xl p-6
        bg-white/20 dark:bg-white/30 backdrop-blur-md text-slate-50
        border-slate-200 dark:text-slate-50 dark:border-slate-200">
-        
- <div className=" w-fit my-5">
-            <LanguageSwitcher  size='min'/>
-          </div>        <CardHeader className="space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">{tCommon('auth.reset_password.title')}</h1>
+        <div className=" w-fit my-5">
+          <LanguageSwitcher size="min" />
+        </div>{' '}
+        <CardHeader className="space-y-2 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {tCommon('auth.reset_password.title')}
+          </h1>
           <p className="text-sm text-muted-foreground">
             {tCommon('auth.reset_password.description')}
           </p>
         </CardHeader>
-
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="min-w-[300px] max-h-[500px] my-auto overflow-auto no-scrollbar w-30vw flex flex-col gap-6 p-4">
-
-
-
-
-
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="min-w-[300px] max-h-[500px] my-auto overflow-auto no-scrollbar w-30vw flex flex-col gap-6 p-4">
             <Label>{tSettings('users.attributes.password')}</Label>
             <div className="mt-1 relative">
               <Input
                 type={showPassword ? 'text' : 'password'}
                 className="pr-10  bg-white/0 dark:bg-white/0 backdrop-blur-md"
-                {...register("password")}
+                {...register('password')}
               />
               <Button
                 type="button"
@@ -155,7 +143,7 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
               <Input
                 type={showConfirmPassword ? 'text' : 'password'}
                 className="pr-10  bg-white/0 dark:bg-white/0 backdrop-blur-md"
-                {...register("confirmPassword")}
+                {...register('confirmPassword')}
               />
               <Button
                 type="button"
@@ -166,18 +154,23 @@ export default function ResetPasswordComponent({ className, token }: ResetPasswo
               </Button>
             </div>
 
-
-
-            <Button type="submit" disabled={isResetPasswordPending} className="mt-4 
+            <Button
+              type="submit"
+              disabled={isResetPasswordPending}
+              className="mt-4 
             dark:bg-gray-50 dark:text-slate-900 dark:hover:bg-slate-50/90
             bg-gray-50 text-slate-900 hover:bg-slate-50/90
             ">
-              {isResetPasswordPending ? (<>
-                {tCommon('commands.save')} <Spinner show={isResetPasswordPending} />
-              </>)
-                : (<>{tCommon('commands.save')}</>)}
+              {isResetPasswordPending ? (
+                <>
+                  {tCommon('commands.save')} <Spinner show={isResetPasswordPending} />
+                </>
+              ) : (
+                <>{tCommon('commands.save')}</>
+              )}
             </Button>
-          </form>        </CardContent>
+          </form>{' '}
+        </CardContent>
       </Card>
     </div>
   );

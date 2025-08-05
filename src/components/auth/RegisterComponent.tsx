@@ -36,9 +36,7 @@ export default function RegisterComponent({
     <div className={cn(className)}>
       <div className="grid gap-2 text-center">
         <h1 className="text-3xl font-bold">{tCommon('auth.register.title')}</h1>
-        <p className="text-balance text-muted-foreground">
-          {tCommon('auth.register.subtitle')}
-        </p>
+        <p className="text-balance text-muted-foreground">{tCommon('auth.register.subtitle')}</p>
       </div>
       {/* Username */}
       <div className="grid gap-4 mt-4">
@@ -96,7 +94,7 @@ export default function RegisterComponent({
           />
         </div>
         <Button className="w-full flex items-center" onClick={register}>
-        {tCommon('auth.register.submit')} {isPending && <Spinner className="h-4 w-4" />}
+          {tCommon('auth.register.submit')} {isPending && <Spinner className="h-4 w-4" />}
         </Button>
       </div>
     </div>

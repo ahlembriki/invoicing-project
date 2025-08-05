@@ -17,7 +17,6 @@ interface ApplicationProps {
   items: IMenuItem[];
 }
 
-
 function Application({ Component, pageProps, items }: ApplicationProps) {
   const { ready } = useTranslation();
   const { theme } = useTheme();
@@ -55,6 +54,5 @@ function Application({ Component, pageProps, items }: ApplicationProps) {
     </>
   );
 }
-
 
 export default Application;

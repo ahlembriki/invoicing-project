@@ -1,49 +1,38 @@
 import { cn } from '@/lib/utils';
 
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { api } from '@/api';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
-import { ChangePasswordDto } from '@/types/user';
 import { Button } from '../ui/button';
-import { LanguageSwitcher, Spinner } from "@/components/common";
+import { Spinner } from '@/components/common';
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
+import React from 'react';
 
-import { Eye, EyeOff } from "lucide-react";
-import React from "react";
-
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
-import { useAuthStore } from '@/stores/authStore';
 import { useBreadcrumb } from '../layout/BreadcrumbContext';
-import { AxiosError } from 'axios';
-import { getErrorMessage } from '@/utils/errors';
-import { chagePasswordSchema, forgotPasswordSchema, resetPasswordSchema } from '@/types/validations/user.validation';
-import { ResetPasswordDto } from '@/types';
+import { forgotPasswordSchema } from '@/types/validations/user.validation';
 interface ForgotPasswordComponentProps {
   className?: string;
 }
 
 interface FormData {
   email: string;
-
 }
 
 export default function ForgotPasswordComponent({ className }: ForgotPasswordComponentProps) {
   const {
     register,
     handleSubmit,
-    control,
-    setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm<FormData>({
     defaultValues: {
-      email: "",
-    },
+      email: ''
+    }
   });
 
   const router = useRouter();
@@ -52,43 +41,30 @@ export default function ForgotPasswordComponent({ className }: ForgotPasswordCom
     setRoutes([]);
   }, [router.locale]);
 
-
   const { mutate: forgotPassword, isPending: isForgotPasswordPending } = useMutation({
     mutationFn: async (data: { email: string }) => {
-
-      await api.auth.forgotpassword(data.email)
+      await api.auth.forgotpassword(data.email);
       toast(tCommon('auth.forgot_password.success'));
       router.push('/dashboard');
     }
   });
 
-
   const onSubmit = (data: FormData) => {
     const result = forgotPasswordSchema.safeParse({
-      email: data.email,
+      email: data.email
     });
     if (!result.success) {
       const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
-      toast.error(tCommon(errorMessage))
-
-    }
-    else {
-      forgotPassword(
-        {
-          email: data.email
-
-        }
-      );
+      toast.error(tCommon(errorMessage));
+    } else {
+      forgotPassword({
+        email: data.email
+      });
     }
   };
 
-  const { t: tSettings } = useTranslation("settings");
-  const { t: tCommon } = useTranslation("common");
-
-
-
-
-
+  const { t: tSettings } = useTranslation('settings');
+  const { t: tCommon } = useTranslation('common');
 
   return (
     <div className={cn(className)}>
@@ -99,32 +75,24 @@ export default function ForgotPasswordComponent({ className }: ForgotPasswordCom
         </p>
       </div>
       <div className="grid gap-4 mt-4">
-        <form onSubmit={handleSubmit(onSubmit)} >
-
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className="grid gap-2 text-left">
             <Label>{tSettings('users.attributes.email')}</Label>
             <div className="mt-1 relative">
-              <Input
-                type={'email'}
-                placeholder="john@example.com"
-
-                {...register("email")}
-              />
+              <Input type={'email'} placeholder="john@example.com" {...register('email')} />
             </div>
-
           </div>
           <Button type="submit" disabled={isForgotPasswordPending} className="mt-4">
-            {isForgotPasswordPending ? (<>
-              {tCommon('commands.send_link')} <Spinner show={isForgotPasswordPending} />
-            </>)
-              : (<>{tCommon('commands.send_link')}</>)}
+            {isForgotPasswordPending ? (
+              <>
+                {tCommon('commands.send_link')} <Spinner show={isForgotPasswordPending} />
+              </>
+            ) : (
+              <>{tCommon('commands.send_link')}</>
+            )}
           </Button>
         </form>
       </div>
     </div>
-
-
-
-
   );
 }

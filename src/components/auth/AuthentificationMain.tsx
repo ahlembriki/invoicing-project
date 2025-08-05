@@ -62,7 +62,6 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
       toast.success(tCommon('auth.register.action_register_success'));
 
       router.push('/dashboard');
-
     },
     onError: (error: AxiosError<any>) => {
       toast.error(
@@ -86,9 +85,7 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
     if (!result.success) {
       const errorMessage = Object.values(result.error.flatten().fieldErrors).flat()[0];
       toast.error(tCommon(errorMessage));
-
-    }
-    else {
+    } else {
       login(dto);
     }
   };
@@ -127,7 +124,6 @@ export default function AuthenticationPage({ className }: AuthenticationPageProp
             <LanguageSwitcher />
             <ModeToggle />
           </div>
-
 
           <div className="flex flex-col w-[500px] text-center  h-fit my-28">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

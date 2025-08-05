@@ -21,17 +21,13 @@ interface FirmMainProps {
 
 export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   const router = useRouter();
-
   const { setRoutes } = useBreadcrumb();
   const { t: tCommon } = useTranslation('common');
   const { t: tContacts } = useTranslation('contacts');
   const { t: tCurrency } = useTranslation('currency');
 
   React.useEffect(() => {
-    setRoutes([
-      { title: tCommon('menu.contacts') },
-      { title: tCommon('submenu.firms') }
-    ]);
+    setRoutes([{ title: tCommon('menu.contacts') }, { title: tCommon('submenu.firms') }]);
   }, [router.locale]);
 
   const firmManager = useFirmManager();
@@ -99,7 +95,7 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   };
 
   const { mutate: removeFirm, isPending: isDeletePending } = useMutation({
-    mutationFn: ({ id, password }: { id: number; password: string }) => 
+    mutationFn: ({ id, password }: { id: number; password: string }) =>
       api.firm.remove(id, password),
     onSuccess: () => {
       if (firms?.length == 1 && page > 1) setPage(page - 1);
@@ -107,16 +103,16 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
       refetchFirms();
       firmManager.reset();
     },
-   onError: (error: AxiosError<any>) => {
-         toast.error(
-           getErrorMessage({
-             error,
-             namespace: 'contacts',
-             fallbackKey: 'firm.action_remove_failure',
-             t: tContacts
-           })
-         );
-       }
+    onError: (error: AxiosError<any>) => {
+      toast.error(
+        getErrorMessage({
+          error,
+          namespace: 'contacts',
+          fallbackKey: 'firm.action_remove_failure',
+          t: tContacts
+        })
+      );
+    }
   });
 
   const isPending = isFetchPending || isDeletePending || paging || resizing || searching || sorting;
@@ -124,25 +120,25 @@ export const FirmMain: React.FC<FirmMainProps> = ({ className }) => {
   if (error) return 'An error has occurred: ' + error.message;
   return (
     <>
-     <FirmDeleteDialog
-  open={deleteDialog}
-  password={password}
-  setPassword={setPassword}
-  deleteFirm={async (enteredPassword) => {
-    try {
-      await removeFirm({ 
-        id: firmManager.id ||0, 
-        password: enteredPassword 
-      });
-      setDeleteDialog(false);
-    } catch (error) {
-      // L'erreur est déjà gérée dans la mutation
-    }
-  }}
-  isDeletionPending={isDeletePending}
-  label={firmManager?.name}
-  onClose={() => setDeleteDialog(false)}
-/>
+      <FirmDeleteDialog
+        open={deleteDialog}
+        password={password}
+        setPassword={setPassword}
+        deleteFirm={async (enteredPassword) => {
+          try {
+            await removeFirm({
+              id: firmManager.id || 0,
+              password: enteredPassword
+            });
+            setDeleteDialog(false);
+          } catch (error) {
+            // L'erreur est déjà gérée dans la mutation
+          }
+        }}
+        isDeletionPending={isDeletePending}
+        label={firmManager?.name}
+        onClose={() => setDeleteDialog(false)}
+      />
       <FirmActionsContext.Provider value={context}>
         <Card className={className}>
           <CardHeader>

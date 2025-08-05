@@ -39,8 +39,7 @@ const App = ({ Component, pageProps }: AppProps) => {
             attribute="class"
             defaultTheme="white"
             enableSystem
-            disableTransitionOnChange
-          >
+            disableTransitionOnChange>
             <ChatProvider>
               {isLayoutDisabled ? (
                 <Component {...pageProps} />
